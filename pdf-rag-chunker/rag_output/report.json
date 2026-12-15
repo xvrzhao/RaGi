@@ -1,0 +1,3457 @@
+{
+  "parser_version": "1.0.0",
+  "doc_id": "0742d2952dd0474f0bd8d913674f5b9aa991abaf71bcf84cb8851236de2ec2ed",
+  "source_file": "SSL 2 声卡用户指南.pdf",
+  "configuration": {
+    "embedding_model": "BAAI/bge-m3",
+    "tokenizer": "XLMRobertaTokenizer",
+    "target_min_tokens": 500,
+    "target_max_tokens": 800,
+    "hard_max_tokens": 8192,
+    "min_chunk_tokens": 100,
+    "overlap_ratio": 0.1,
+    "ocr_render_scale": 4.0,
+    "ocr_languages": [
+      "zh-Hans",
+      "en-US"
+    ],
+    "excluded_halves_config": "cover, credits, TOC and back cover; running headers/footers removed by margins"
+  },
+  "counts": {
+    "text": 15,
+    "table": 12,
+    "image": 27,
+    "total": 54,
+    "tables_distinct": 12,
+    "figures_distinct": 27
+  },
+  "document_features": {
+    "file_name": "SSL 2 声卡用户指南.pdf",
+    "file_size_bytes": 7834272,
+    "page_count": 14,
+    "metadata": {
+      "format": "PDF 1.7",
+      "title": "",
+      "author": "",
+      "subject": "",
+      "keywords": "",
+      "creator": "Adobe InDesign 15.1 (Windows)",
+      "producer": "Adobe PDF Library 15.0",
+      "creationDate": "D:20201001105540+01'00'",
+      "modDate": "D:20201001105551+01'00'",
+      "trapped": "",
+      "encryption": null
+    },
+    "is_encrypted": false,
+    "pdf_bookmarks": 0,
+    "has_pdf_outline": false,
+    "is_scanned_raster": false,
+    "body_text_note": "Not a raster scan. Most pages are vector-outlined (fill-path glyphs) with only running headers/footers in the live text layer; pages 3(R), 12 and 13(L) carry live body text. OCR is applied to the outlined pages.",
+    "spread_layout": "2-up spreads (1190.6 x 841.9 pt) except the 595.3 x 841.9 pt cover",
+    "two_column_pages": [
+      "pdf 5 left (Mac/Windows install steps)",
+      "pdf 6 left (Pro Tools / Ableton Live Lite)"
+    ],
+    "live_text_halves": [
+      "12L",
+      "12R",
+      "13L",
+      "3R"
+    ],
+    "fonts_seen_live_pages": [
+      "CDPNMT+PingFangTC-Semibold",
+      "DRHDAR+SimSun",
+      "KWVTUD+HelveticaLTStd-Light",
+      "LIOLHB+GillSans-Light",
+      "MSPVWZ+SimSun",
+      "NQLQKX+PingFangTC-Medium",
+      "SSAZCN+HelveticaLTStd-Bold",
+      "TRPFQL+MyriadPro-Regular"
+    ],
+    "table_count_expected": 12,
+    "embedded_image_occurrences": 34,
+    "pages": [
+      {
+        "pdf_page": 1,
+        "width_pt": 595.3,
+        "height_pt": 841.9,
+        "is_spread": false,
+        "rotation": 0,
+        "live_text_chars": 39,
+        "image_objects": 2,
+        "drawing_objects": 3,
+        "book_pages": [
+          null
+        ]
+      },
+      {
+        "pdf_page": 2,
+        "width_pt": 1190.6,
+        "height_pt": 841.9,
+        "is_spread": true,
+        "rotation": 0,
+        "live_text_chars": 38,
+        "image_objects": 2,
+        "drawing_objects": 50,
+        "book_pages": [
+          null,
+          1
+        ]
+      },
+      {
+        "pdf_page": 3,
+        "width_pt": 1190.6,
+        "height_pt": 841.9,
+        "is_spread": true,
+        "rotation": 0,
+        "live_text_chars": 1007,
+        "image_objects": 0,
+        "drawing_objects": 186,
+        "book_pages": [
+          2,
+          3
+        ]
+      },
+      {
+        "pdf_page": 4,
+        "width_pt": 1190.6,
+        "height_pt": 841.9,
+        "is_spread": true,
+        "rotation": 0,
+        "live_text_chars": 91,
+        "image_objects": 3,
+        "drawing_objects": 64,
+        "book_pages": [
+          4,
+          5
+        ]
+      },
+      {
+        "pdf_page": 5,
+        "width_pt": 1190.6,
+        "height_pt": 841.9,
+        "is_spread": true,
+        "rotation": 0,
+        "live_text_chars": 50,
+        "image_objects": 7,
+        "drawing_objects": 43,
+        "book_pages": [
+          6,
+          7
+        ]
+      },
+      {
+        "pdf_page": 6,
+        "width_pt": 1190.6,
+        "height_pt": 841.9,
+        "is_spread": true,
+        "rotation": 0,
+        "live_text_chars": 63,
+        "image_objects": 3,
+        "drawing_objects": 64,
+        "book_pages": [
+          8,
+          9
+        ]
+      },
+      {
+        "pdf_page": 7,
+        "width_pt": 1190.6,
+        "height_pt": 841.9,
+        "is_spread": true,
+        "rotation": 0,
+        "live_text_chars": 78,
+        "image_objects": 2,
+        "drawing_objects": 76,
+        "book_pages": [
+          10,
+          11
+        ]
+      },
+      {
+        "pdf_page": 8,
+        "width_pt": 1190.6,
+        "height_pt": 841.9,
+        "is_spread": true,
+        "rotation": 0,
+        "live_text_chars": 82,
+        "image_objects": 2,
+        "drawing_objects": 43,
+        "book_pages": [
+          12,
+          13
+        ]
+      },
+      {
+        "pdf_page": 9,
+        "width_pt": 1190.6,
+        "height_pt": 841.9,
+        "is_spread": true,
+        "rotation": 0,
+        "live_text_chars": 82,
+        "image_objects": 4,
+        "drawing_objects": 38,
+        "book_pages": [
+          14,
+          15
+        ]
+      },
+      {
+        "pdf_page": 10,
+        "width_pt": 1190.6,
+        "height_pt": 841.9,
+        "is_spread": true,
+        "rotation": 0,
+        "live_text_chars": 82,
+        "image_objects": 4,
+        "drawing_objects": 51,
+        "book_pages": [
+          16,
+          17
+        ]
+      },
+      {
+        "pdf_page": 11,
+        "width_pt": 1190.6,
+        "height_pt": 841.9,
+        "is_spread": true,
+        "rotation": 0,
+        "live_text_chars": 82,
+        "image_objects": 4,
+        "drawing_objects": 58,
+        "book_pages": [
+          18,
+          19
+        ]
+      },
+      {
+        "pdf_page": 12,
+        "width_pt": 1190.6,
+        "height_pt": 841.9,
+        "is_spread": true,
+        "rotation": 0,
+        "live_text_chars": 1098,
+        "image_objects": 0,
+        "drawing_objects": 410,
+        "book_pages": [
+          20,
+          21
+        ]
+      },
+      {
+        "pdf_page": 13,
+        "width_pt": 1190.6,
+        "height_pt": 841.9,
+        "is_spread": true,
+        "rotation": 0,
+        "live_text_chars": 327,
+        "image_objects": 0,
+        "drawing_objects": 152,
+        "book_pages": [
+          22,
+          23
+        ]
+      },
+      {
+        "pdf_page": 14,
+        "width_pt": 1190.6,
+        "height_pt": 841.9,
+        "is_spread": true,
+        "rotation": 0,
+        "live_text_chars": 55,
+        "image_objects": 1,
+        "drawing_objects": 40,
+        "book_pages": [
+          24,
+          25
+        ]
+      }
+    ]
+  },
+  "page_analysis": [
+    {
+      "pdf_page": 1,
+      "half": "S",
+      "book_page": null,
+      "role": "front_cover",
+      "extraction": "excluded",
+      "x_range": [
+        0.0,
+        595.3
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": false,
+      "excluded_reason": "front cover (non-content)",
+      "line_accounting": {}
+    },
+    {
+      "pdf_page": 2,
+      "half": "L",
+      "book_page": null,
+      "role": "credits",
+      "extraction": "excluded",
+      "x_range": [
+        0.0,
+        595.3
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": false,
+      "excluded_reason": "copyright / credits page (non-content)",
+      "line_accounting": {}
+    },
+    {
+      "pdf_page": 2,
+      "half": "R",
+      "book_page": 1,
+      "role": "content",
+      "extraction": "ocr_vector_outline",
+      "x_range": [
+        595.3,
+        1190.6
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": true,
+      "ocr_engine": "macos_vision",
+      "ocr_render_scale": 4.0,
+      "ocr_line_total": 28,
+      "ocr_line_used_for_body": 26,
+      "ocr_avg_confidence": 0.6731,
+      "ocr_low_confidence_ratio": 0.0,
+      "line_accounting": {
+        "margin_header_footer": 2,
+        "heading": 5,
+        "body": 21
+      }
+    },
+    {
+      "pdf_page": 3,
+      "half": "L",
+      "book_page": 2,
+      "role": "toc",
+      "extraction": "excluded",
+      "x_range": [
+        0.0,
+        595.3
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": false,
+      "excluded_reason": "table of contents page (removed per requirement)",
+      "line_accounting": {}
+    },
+    {
+      "pdf_page": 3,
+      "half": "R",
+      "book_page": 3,
+      "role": "content",
+      "extraction": "live_text",
+      "x_range": [
+        595.3,
+        1190.6
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": false,
+      "extraction_note": "live text layer (+ vector table borders)",
+      "live_text_chars": 960,
+      "line_accounting": {
+        "heading": 4,
+        "body": 19,
+        "table_cells_spans": 30,
+        "table_caption_spans": 1,
+        "total_body_spans": 63
+      }
+    },
+    {
+      "pdf_page": 4,
+      "half": "L",
+      "book_page": 4,
+      "role": "content",
+      "extraction": "ocr_vector_outline",
+      "x_range": [
+        0.0,
+        595.3
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": true,
+      "ocr_engine": "macos_vision",
+      "ocr_render_scale": 4.0,
+      "ocr_line_total": 38,
+      "ocr_line_used_for_body": 27,
+      "ocr_avg_confidence": 0.7519,
+      "ocr_low_confidence_ratio": 0.037,
+      "line_accounting": {
+        "margin_header_footer": 3,
+        "figure_region": 8,
+        "heading": 6,
+        "body": 21
+      },
+      "warnings": [
+        {
+          "type": "figure_ocr_low_confidence_dropped",
+          "page": 4,
+          "half": "L",
+          "xref": 39,
+          "count": 2,
+          "message": "low-confidence OCR lines inside figure omitted from figure ocr_text"
+        }
+      ]
+    },
+    {
+      "pdf_page": 4,
+      "half": "R",
+      "book_page": 5,
+      "role": "content",
+      "extraction": "ocr_vector_outline",
+      "x_range": [
+        595.3,
+        1190.6
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": true,
+      "ocr_engine": "macos_vision",
+      "ocr_render_scale": 4.0,
+      "ocr_line_total": 28,
+      "ocr_line_used_for_body": 20,
+      "ocr_avg_confidence": 0.575,
+      "ocr_low_confidence_ratio": 0.0,
+      "line_accounting": {
+        "margin_header_footer": 3,
+        "figure_region": 4,
+        "figure_caption": 1,
+        "heading": 6,
+        "body": 14
+      }
+    },
+    {
+      "pdf_page": 5,
+      "half": "L",
+      "book_page": 6,
+      "role": "content",
+      "extraction": "ocr_vector_outline",
+      "x_range": [
+        0.0,
+        595.3
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": true,
+      "ocr_engine": "macos_vision",
+      "ocr_render_scale": 4.0,
+      "ocr_line_total": 48,
+      "ocr_line_used_for_body": 9,
+      "ocr_avg_confidence": 0.6111,
+      "ocr_low_confidence_ratio": 0.0,
+      "line_accounting": {
+        "margin_header_footer": 3,
+        "figure_region": 36,
+        "heading": 1,
+        "body": 8
+      },
+      "warnings": [
+        {
+          "type": "figure_ocr_low_confidence_dropped",
+          "page": 5,
+          "half": "L",
+          "xref": 72,
+          "count": 2,
+          "message": "low-confidence OCR lines inside figure omitted from figure ocr_text"
+        },
+        {
+          "type": "figure_ocr_low_confidence_dropped",
+          "page": 5,
+          "half": "L",
+          "xref": 78,
+          "count": 9,
+          "message": "low-confidence OCR lines inside figure omitted from figure ocr_text"
+        },
+        {
+          "type": "figure_ocr_low_confidence_dropped",
+          "page": 5,
+          "half": "L",
+          "xref": 83,
+          "count": 4,
+          "message": "low-confidence OCR lines inside figure omitted from figure ocr_text"
+        },
+        {
+          "type": "figure_ocr_low_confidence_dropped",
+          "page": 5,
+          "half": "L",
+          "xref": 80,
+          "count": 5,
+          "message": "low-confidence OCR lines inside figure omitted from figure ocr_text"
+        }
+      ]
+    },
+    {
+      "pdf_page": 5,
+      "half": "R",
+      "book_page": 7,
+      "role": "content",
+      "extraction": "ocr_vector_outline",
+      "x_range": [
+        595.3,
+        1190.6
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": true,
+      "ocr_engine": "macos_vision",
+      "ocr_render_scale": 4.0,
+      "ocr_line_total": 17,
+      "ocr_line_used_for_body": 4,
+      "ocr_avg_confidence": 0.75,
+      "ocr_low_confidence_ratio": 0.0,
+      "line_accounting": {
+        "margin_header_footer": 3,
+        "figure_region": 10,
+        "heading": 1,
+        "body": 3
+      },
+      "warnings": [
+        {
+          "type": "figure_ocr_low_confidence_dropped",
+          "page": 5,
+          "half": "R",
+          "xref": 82,
+          "count": 1,
+          "message": "low-confidence OCR lines inside figure omitted from figure ocr_text"
+        }
+      ]
+    },
+    {
+      "pdf_page": 6,
+      "half": "L",
+      "book_page": 8,
+      "role": "content",
+      "extraction": "ocr_vector_outline",
+      "x_range": [
+        0.0,
+        595.3
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": true,
+      "ocr_engine": "macos_vision",
+      "ocr_render_scale": 4.0,
+      "ocr_line_total": 56,
+      "ocr_line_used_for_body": 18,
+      "ocr_avg_confidence": 0.5556,
+      "ocr_low_confidence_ratio": 0.0,
+      "line_accounting": {
+        "margin_header_footer": 3,
+        "figure_region": 35,
+        "heading": 3,
+        "body": 15
+      },
+      "warnings": [
+        {
+          "type": "figure_ocr_low_confidence_dropped",
+          "page": 6,
+          "half": "L",
+          "xref": 114,
+          "count": 20,
+          "message": "low-confidence OCR lines inside figure omitted from figure ocr_text"
+        }
+      ]
+    },
+    {
+      "pdf_page": 6,
+      "half": "R",
+      "book_page": 9,
+      "role": "content",
+      "extraction": "ocr_vector_outline",
+      "x_range": [
+        595.3,
+        1190.6
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": true,
+      "ocr_engine": "macos_vision",
+      "ocr_render_scale": 4.0,
+      "ocr_line_total": 48,
+      "ocr_line_used_for_body": 31,
+      "ocr_avg_confidence": 0.6935,
+      "ocr_low_confidence_ratio": 0.0,
+      "line_accounting": {
+        "margin_header_footer": 3,
+        "figure_region": 14,
+        "heading": 8,
+        "body": 23
+      },
+      "warnings": [
+        {
+          "type": "figure_ocr_low_confidence_dropped",
+          "page": 6,
+          "half": "R",
+          "xref": 116,
+          "count": 3,
+          "message": "low-confidence OCR lines inside figure omitted from figure ocr_text"
+        }
+      ]
+    },
+    {
+      "pdf_page": 7,
+      "half": "L",
+      "book_page": 10,
+      "role": "content",
+      "extraction": "ocr_vector_outline",
+      "x_range": [
+        0.0,
+        595.3
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": true,
+      "ocr_engine": "macos_vision",
+      "ocr_render_scale": 4.0,
+      "ocr_line_total": 34,
+      "ocr_line_used_for_body": 22,
+      "ocr_avg_confidence": 0.9091,
+      "ocr_low_confidence_ratio": 0.0,
+      "line_accounting": {
+        "margin_header_footer": 3,
+        "figure_region": 9,
+        "heading": 5,
+        "body": 17
+      }
+    },
+    {
+      "pdf_page": 7,
+      "half": "R",
+      "book_page": 11,
+      "role": "content",
+      "extraction": "ocr_vector_outline",
+      "x_range": [
+        595.3,
+        1190.6
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": true,
+      "ocr_engine": "macos_vision",
+      "ocr_render_scale": 4.0,
+      "ocr_line_total": 31,
+      "ocr_line_used_for_body": 16,
+      "ocr_avg_confidence": 0.7375,
+      "ocr_low_confidence_ratio": 0.0625,
+      "line_accounting": {
+        "margin_header_footer": 3,
+        "figure_region": 8,
+        "absorbed_callout": 4,
+        "heading": 6,
+        "body": 10
+      },
+      "warnings": [
+        {
+          "type": "figure_ocr_low_confidence_dropped",
+          "page": 7,
+          "half": "R",
+          "xref": 135,
+          "count": 2,
+          "message": "low-confidence OCR lines inside figure omitted from figure ocr_text"
+        }
+      ]
+    },
+    {
+      "pdf_page": 8,
+      "half": "L",
+      "book_page": 12,
+      "role": "content",
+      "extraction": "ocr_vector_outline",
+      "x_range": [
+        0.0,
+        595.3
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": true,
+      "ocr_engine": "macos_vision",
+      "ocr_render_scale": 4.0,
+      "ocr_line_total": 20,
+      "ocr_line_used_for_body": 9,
+      "ocr_avg_confidence": 0.6667,
+      "ocr_low_confidence_ratio": 0.0,
+      "line_accounting": {
+        "margin_header_footer": 3,
+        "figure_region": 8,
+        "heading": 2,
+        "body": 7
+      },
+      "warnings": [
+        {
+          "type": "figure_ocr_low_confidence_dropped",
+          "page": 8,
+          "half": "L",
+          "xref": 139,
+          "count": 1,
+          "message": "low-confidence OCR lines inside figure omitted from figure ocr_text"
+        }
+      ]
+    },
+    {
+      "pdf_page": 8,
+      "half": "R",
+      "book_page": 13,
+      "role": "content",
+      "extraction": "ocr_vector_outline",
+      "x_range": [
+        595.3,
+        1190.6
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": true,
+      "ocr_engine": "macos_vision",
+      "ocr_render_scale": 4.0,
+      "ocr_line_total": 17,
+      "ocr_line_used_for_body": 4,
+      "ocr_avg_confidence": 0.875,
+      "ocr_low_confidence_ratio": 0.0,
+      "line_accounting": {
+        "margin_header_footer": 3,
+        "figure_region": 10,
+        "heading": 1,
+        "body": 3
+      },
+      "warnings": [
+        {
+          "type": "figure_ocr_low_confidence_dropped",
+          "page": 8,
+          "half": "R",
+          "xref": 140,
+          "count": 2,
+          "message": "low-confidence OCR lines inside figure omitted from figure ocr_text"
+        }
+      ]
+    },
+    {
+      "pdf_page": 9,
+      "half": "L",
+      "book_page": 14,
+      "role": "content",
+      "extraction": "ocr_vector_outline",
+      "x_range": [
+        0.0,
+        595.3
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": true,
+      "ocr_engine": "macos_vision",
+      "ocr_render_scale": 4.0,
+      "ocr_line_total": 62,
+      "ocr_line_used_for_body": 13,
+      "ocr_avg_confidence": 0.7308,
+      "ocr_low_confidence_ratio": 0.0,
+      "line_accounting": {
+        "margin_header_footer": 3,
+        "figure_region": 46,
+        "heading": 3,
+        "body": 10
+      },
+      "warnings": [
+        {
+          "type": "figure_ocr_low_confidence_dropped",
+          "page": 9,
+          "half": "L",
+          "xref": 146,
+          "count": 5,
+          "message": "low-confidence OCR lines inside figure omitted from figure ocr_text"
+        },
+        {
+          "type": "figure_ocr_low_confidence_dropped",
+          "page": 9,
+          "half": "L",
+          "xref": 144,
+          "count": 1,
+          "message": "low-confidence OCR lines inside figure omitted from figure ocr_text"
+        }
+      ]
+    },
+    {
+      "pdf_page": 9,
+      "half": "R",
+      "book_page": 15,
+      "role": "content",
+      "extraction": "ocr_vector_outline",
+      "x_range": [
+        595.3,
+        1190.6
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": true,
+      "ocr_engine": "macos_vision",
+      "ocr_render_scale": 4.0,
+      "ocr_line_total": 29,
+      "ocr_line_used_for_body": 11,
+      "ocr_avg_confidence": 0.7273,
+      "ocr_low_confidence_ratio": 0.0,
+      "line_accounting": {
+        "margin_header_footer": 3,
+        "figure_region": 15,
+        "heading": 2,
+        "body": 9
+      },
+      "warnings": [
+        {
+          "type": "figure_ocr_low_confidence_dropped",
+          "page": 9,
+          "half": "R",
+          "xref": 148,
+          "count": 2,
+          "message": "low-confidence OCR lines inside figure omitted from figure ocr_text"
+        },
+        {
+          "type": "figure_ocr_low_confidence_dropped",
+          "page": 9,
+          "half": "R",
+          "xref": 150,
+          "count": 2,
+          "message": "low-confidence OCR lines inside figure omitted from figure ocr_text"
+        }
+      ]
+    },
+    {
+      "pdf_page": 10,
+      "half": "L",
+      "book_page": 16,
+      "role": "content",
+      "extraction": "ocr_vector_outline",
+      "x_range": [
+        0.0,
+        595.3
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": true,
+      "ocr_engine": "macos_vision",
+      "ocr_render_scale": 4.0,
+      "ocr_line_total": 32,
+      "ocr_line_used_for_body": 11,
+      "ocr_avg_confidence": 0.7273,
+      "ocr_low_confidence_ratio": 0.0,
+      "line_accounting": {
+        "margin_header_footer": 3,
+        "figure_region": 18,
+        "heading": 2,
+        "body": 9
+      },
+      "warnings": [
+        {
+          "type": "figure_ocr_low_confidence_dropped",
+          "page": 10,
+          "half": "L",
+          "xref": 163,
+          "count": 3,
+          "message": "low-confidence OCR lines inside figure omitted from figure ocr_text"
+        }
+      ]
+    },
+    {
+      "pdf_page": 10,
+      "half": "R",
+      "book_page": 17,
+      "role": "content",
+      "extraction": "ocr_vector_outline",
+      "x_range": [
+        595.3,
+        1190.6
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": true,
+      "ocr_engine": "macos_vision",
+      "ocr_render_scale": 4.0,
+      "ocr_line_total": 44,
+      "ocr_line_used_for_body": 19,
+      "ocr_avg_confidence": 0.8684,
+      "ocr_low_confidence_ratio": 0.0,
+      "line_accounting": {
+        "margin_header_footer": 3,
+        "figure_region": 22,
+        "heading": 5,
+        "body": 14
+      },
+      "warnings": [
+        {
+          "type": "figure_ocr_low_confidence_dropped",
+          "page": 10,
+          "half": "R",
+          "xref": 169,
+          "count": 5,
+          "message": "low-confidence OCR lines inside figure omitted from figure ocr_text"
+        },
+        {
+          "type": "figure_ocr_low_confidence_dropped",
+          "page": 10,
+          "half": "R",
+          "xref": 171,
+          "count": 2,
+          "message": "low-confidence OCR lines inside figure omitted from figure ocr_text"
+        }
+      ]
+    },
+    {
+      "pdf_page": 11,
+      "half": "L",
+      "book_page": 18,
+      "role": "content",
+      "extraction": "ocr_vector_outline",
+      "x_range": [
+        0.0,
+        595.3
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": true,
+      "ocr_engine": "macos_vision",
+      "ocr_render_scale": 4.0,
+      "ocr_line_total": 121,
+      "ocr_line_used_for_body": 17,
+      "ocr_avg_confidence": 0.9118,
+      "ocr_low_confidence_ratio": 0.0,
+      "line_accounting": {
+        "margin_header_footer": 3,
+        "figure_region": 97,
+        "figure_caption": 4,
+        "heading": 2,
+        "body": 15
+      },
+      "warnings": [
+        {
+          "type": "figure_ocr_low_confidence_dropped",
+          "page": 11,
+          "half": "L",
+          "xref": 205,
+          "count": 29,
+          "message": "low-confidence OCR lines inside figure omitted from figure ocr_text"
+        },
+        {
+          "type": "figure_ocr_low_confidence_dropped",
+          "page": 11,
+          "half": "L",
+          "xref": 288,
+          "count": 2,
+          "message": "low-confidence OCR lines inside figure omitted from figure ocr_text"
+        },
+        {
+          "type": "figure_ocr_low_confidence_dropped",
+          "page": 11,
+          "half": "L",
+          "xref": 207,
+          "count": 21,
+          "message": "low-confidence OCR lines inside figure omitted from figure ocr_text"
+        }
+      ]
+    },
+    {
+      "pdf_page": 11,
+      "half": "R",
+      "book_page": 19,
+      "role": "content",
+      "extraction": "ocr_vector_outline",
+      "x_range": [
+        595.3,
+        1190.6
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": true,
+      "ocr_engine": "macos_vision",
+      "ocr_render_scale": 4.0,
+      "ocr_line_total": 37,
+      "ocr_line_used_for_body": 20,
+      "ocr_avg_confidence": 0.8,
+      "ocr_low_confidence_ratio": 0.0,
+      "line_accounting": {
+        "margin_header_footer": 3,
+        "figure_region": 14,
+        "heading": 6,
+        "body": 14
+      },
+      "warnings": [
+        {
+          "type": "figure_ocr_low_confidence_dropped",
+          "page": 11,
+          "half": "R",
+          "xref": 209,
+          "count": 3,
+          "message": "low-confidence OCR lines inside figure omitted from figure ocr_text"
+        }
+      ]
+    },
+    {
+      "pdf_page": 12,
+      "half": "L",
+      "book_page": 20,
+      "role": "content",
+      "extraction": "live_text",
+      "x_range": [
+        0.0,
+        595.3
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": false,
+      "extraction_note": "live text layer (+ vector table borders)",
+      "live_text_chars": 578,
+      "line_accounting": {
+        "heading": 6,
+        "body": 5,
+        "table_cells_spans": 50,
+        "table_caption_spans": 0,
+        "total_body_spans": 61
+      }
+    },
+    {
+      "pdf_page": 12,
+      "half": "R",
+      "book_page": 21,
+      "role": "content",
+      "extraction": "live_text",
+      "x_range": [
+        595.3,
+        1190.6
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": false,
+      "extraction_note": "live text layer (+ vector table borders)",
+      "live_text_chars": 462,
+      "line_accounting": {
+        "heading": 5,
+        "table_cells_spans": 43,
+        "table_caption_spans": 0,
+        "total_body_spans": 48
+      }
+    },
+    {
+      "pdf_page": 13,
+      "half": "L",
+      "book_page": 22,
+      "role": "content",
+      "extraction": "live_text",
+      "x_range": [
+        0.0,
+        595.3
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": false,
+      "extraction_note": "live text layer (+ vector table borders)",
+      "live_text_chars": 270,
+      "line_accounting": {
+        "heading": 4,
+        "body": 2,
+        "table_cells_spans": 18,
+        "table_caption_spans": 0,
+        "total_body_spans": 24
+      }
+    },
+    {
+      "pdf_page": 13,
+      "half": "R",
+      "book_page": 23,
+      "role": "content",
+      "extraction": "ocr_vector_outline",
+      "x_range": [
+        595.3,
+        1190.6
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": true,
+      "ocr_engine": "macos_vision",
+      "ocr_render_scale": 4.0,
+      "ocr_line_total": 37,
+      "ocr_line_used_for_body": 34,
+      "ocr_avg_confidence": 0.8088,
+      "ocr_low_confidence_ratio": 0.0,
+      "line_accounting": {
+        "margin_header_footer": 3,
+        "heading": 6,
+        "body": 28
+      }
+    },
+    {
+      "pdf_page": 14,
+      "half": "L",
+      "book_page": 24,
+      "role": "content",
+      "extraction": "ocr_vector_outline",
+      "x_range": [
+        0.0,
+        595.3
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": true,
+      "ocr_engine": "macos_vision",
+      "ocr_render_scale": 4.0,
+      "ocr_line_total": 22,
+      "ocr_line_used_for_body": 18,
+      "ocr_avg_confidence": 0.7667,
+      "ocr_low_confidence_ratio": 0.0556,
+      "line_accounting": {
+        "margin_header_footer": 3,
+        "vector_icon": 1,
+        "heading": 3,
+        "body": 15
+      }
+    },
+    {
+      "pdf_page": 14,
+      "half": "R",
+      "book_page": 25,
+      "role": "back_cover",
+      "extraction": "excluded",
+      "x_range": [
+        595.3,
+        1190.6
+      ],
+      "is_scanned_raster": false,
+      "needs_ocr": false,
+      "excluded_reason": "back cover (non-content)",
+      "line_accounting": {}
+    }
+  ],
+  "token_distribution": {
+    "overall": {
+      "count": 54,
+      "min": 38,
+      "max": 795,
+      "mean": 236.2,
+      "median": 151.5,
+      "p90": 619.3,
+      "p95": 732.4,
+      "total": 12755,
+      "buckets": {
+        "0-99": 12,
+        "100-499": 33,
+        "500-800": 9
+      }
+    },
+    "by_type": {
+      "text": {
+        "count": 15,
+        "min": 38,
+        "max": 795,
+        "mean": 498.4,
+        "median": 572,
+        "p90": 752.8,
+        "p95": 767.7,
+        "total": 7476,
+        "buckets": {
+          "0-99": 1,
+          "100-499": 5,
+          "500-800": 9
+        }
+      },
+      "table": {
+        "count": 12,
+        "min": 80,
+        "max": 367,
+        "mean": 169.7,
+        "median": 152.0,
+        "p90": 264.7,
+        "p95": 315.8,
+        "total": 2036,
+        "buckets": {
+          "0-99": 1,
+          "100-499": 11
+        }
+      },
+      "image": {
+        "count": 27,
+        "min": 45,
+        "max": 179,
+        "mean": 120.1,
+        "median": 122,
+        "p90": 164.2,
+        "p95": 171.6,
+        "total": 3243,
+        "buckets": {
+          "0-99": 10,
+          "100-499": 17
+        }
+      }
+    },
+    "text_embedding_with_overlap": {
+      "count": 15,
+      "min": 38,
+      "max": 795,
+      "mean": 498.4,
+      "median": 572,
+      "p90": 752.8,
+      "p95": 767.7,
+      "total": 7476,
+      "buckets": {
+        "0-99": 1,
+        "100-499": 5,
+        "500-800": 9
+      }
+    },
+    "note": "token_count uses BGE-M3 tokenizer on embedding_text (heading path + content) and includes overlap."
+  },
+  "overlap": {
+    "applied_count": 4,
+    "ratio_of_prev_min": 0.051,
+    "ratio_of_prev_max": 0.093,
+    "chunks": [
+      {
+        "chunk_id": "text-0742d295-0017",
+        "prev_chunk_id": "text-0742d295-0015",
+        "overlap_tokens": 35,
+        "ratio_of_prev": 0.055,
+        "text": "这个章节描述了在监听部件上我们能够找到的控制器。这些控制会影响你从监听设备和耳机中听到的声音。"
+      },
+      {
+        "chunk_id": "text-0742d295-0028",
+        "prev_chunk_id": "text-0742d295-0021",
+        "overlap_tokens": 37,
+        "ratio_of_prev": 0.051,
+        "text": "当录制电吉他或贝斯时，同时打开HI-Z开关和LINE开关来匹配阻抗。这样你可以获得更多高频细节的保留。"
+      },
+      {
+        "chunk_id": "text-0742d295-0033",
+        "prev_chunk_id": "text-0742d295-0028",
+        "overlap_tokens": 70,
+        "ratio_of_prev": 0.093,
+        "text": "使用MONITOR MIX控制器就可以平衡你所听到的实时输出信号和DAW里的声音。正确地使用这个功能，能让你自己和演奏者都得到一个良好的体验。简单来说，往左边旋转就能听到更多自己的声音，往右边旋转就能听到更多其他音轨的声音。"
+      },
+      {
+        "chunk_id": "text-0742d295-0053",
+        "prev_chunk_id": "text-0742d295-0052",
+        "overlap_tokens": 38,
+        "ratio_of_prev": 0.066,
+        "text": "如需获得更多有关在何处放置废弃产品以供循环再造的更多信息，请联络当地市政管理有关部门、居民垃圾回收处理部门或联系经销商。"
+      }
+    ],
+    "adjacent_text_pairs": [
+      {
+        "prev_chunk_id": "text-0742d295-0003",
+        "chunk_id": "text-0742d295-0007",
+        "chapter": "开始使用",
+        "overlap_applied": false,
+        "overlap_tokens": 0,
+        "ratio_of_prev": 0,
+        "note": "previous chunk ends with a list item / label lacking terminal sentence punctuation; suffix-overlap skipped"
+      },
+      {
+        "prev_chunk_id": "text-0742d295-0015",
+        "chunk_id": "text-0742d295-0017",
+        "chapter": "前控制面板",
+        "overlap_applied": true,
+        "overlap_tokens": 35,
+        "ratio_of_prev": 0.055,
+        "note": ""
+      },
+      {
+        "prev_chunk_id": "text-0742d295-0021",
+        "chunk_id": "text-0742d295-0028",
+        "chapter": "连接示范",
+        "overlap_applied": true,
+        "overlap_tokens": 37,
+        "ratio_of_prev": 0.051,
+        "note": ""
+      },
+      {
+        "prev_chunk_id": "text-0742d295-0028",
+        "chunk_id": "text-0742d295-0033",
+        "chapter": "连接示范",
+        "overlap_applied": true,
+        "overlap_tokens": 70,
+        "ratio_of_prev": 0.093,
+        "note": ""
+      },
+      {
+        "prev_chunk_id": "text-0742d295-0052",
+        "chunk_id": "text-0742d295-0053",
+        "chapter": "重要的安全提示",
+        "overlap_applied": true,
+        "overlap_tokens": 38,
+        "ratio_of_prev": 0.066,
+        "note": ""
+      }
+    ],
+    "note": "Overlap uses complete trailing sentences of the previous text chunk, budget = 10% of previous chunk tokens, capped so embedding_text stays within target_max. Missing/short overlap occurs when the previous chunk has no trailing complete sentence or the next chunk is already near target_max."
+  },
+  "merged_chapters": {
+    "count": 14,
+    "chunks": [
+      {
+        "chunk_id": "text-0742d295-0000",
+        "heading_path": [
+          "SSL 2 入门简介"
+        ],
+        "heading_paths": [
+          [
+            "SSL 2 入门简介"
+          ],
+          [
+            "SSL 2 入门简介",
+            "从Abbey Road到你的桌面"
+          ],
+          [
+            "SSL 2 入门简介",
+            "技术卓越成就尽兴创作"
+          ],
+          [
+            "SSL 2 入门简介",
+            "站在巨人的肩膀上"
+          ],
+          [
+            "SSL 2 入门简介",
+            "开始你的SSL旅程"
+          ]
+        ]
+      },
+      {
+        "chunk_id": "text-0742d295-0001",
+        "heading_path": [
+          "总览"
+        ],
+        "heading_paths": [
+          [
+            "总览"
+          ],
+          [
+            "总览",
+            "什么是SSL 2？"
+          ],
+          [
+            "总览",
+            "功能"
+          ],
+          [
+            "总览",
+            "SSL 2 对比 SSL 2+"
+          ]
+        ]
+      },
+      {
+        "chunk_id": "text-0742d295-0003",
+        "heading_path": [
+          "开始使用"
+        ],
+        "heading_paths": [
+          [
+            "开始使用"
+          ],
+          [
+            "开始使用",
+            "开箱"
+          ],
+          [
+            "开始使用",
+            "USB线缆和电源"
+          ],
+          [
+            "开始使用",
+            "USB 拓展器"
+          ],
+          [
+            "开始使用",
+            "安全须知"
+          ],
+          [
+            "开始使用",
+            "系统要求"
+          ],
+          [
+            "开始使用",
+            "注册你的SSL 2"
+          ],
+          [
+            "开始使用",
+            "SSL Production Pack 是什么？"
+          ],
+          [
+            "开始使用",
+            "SSL Production Pack 是什么？",
+            "内含什么？"
+          ],
+          [
+            "开始使用",
+            "SSL Production Pack 是什么？",
+            "内含什么？",
+            "DAW"
+          ],
+          [
+            "开始使用",
+            "SSL Production Pack 是什么？",
+            "内含什么？",
+            "虚拟软件、采样和采样播放器"
+          ],
+          [
+            "开始使用",
+            "SSL Production Pack 是什么？",
+            "内含什么？",
+            "SSL 原生插件"
+          ]
+        ]
+      },
+      {
+        "chunk_id": "text-0742d295-0007",
+        "heading_path": [
+          "开始使用"
+        ],
+        "heading_paths": [
+          [
+            "开始使用",
+            "快速开始/安装"
+          ],
+          [
+            "开始使用",
+            "什么都听不到？"
+          ],
+          [
+            "开始使用",
+            "选择SSL 2作为你的DAW音频设备"
+          ],
+          [
+            "开始使用",
+            "选择SSL 2作为你的DAW音频设备",
+            "Pro Tools | First 设置"
+          ],
+          [
+            "开始使用",
+            "选择SSL 2作为你的DAW音频设备",
+            "Ableton Live Lite 设置"
+          ]
+        ]
+      },
+      {
+        "chunk_id": "text-0742d295-0015",
+        "heading_path": [
+          "前控制面板"
+        ],
+        "heading_paths": [
+          [
+            "前控制面板"
+          ],
+          [
+            "前控制面板",
+            "Input Channels 输入通道"
+          ],
+          [
+            "前控制面板",
+            "Input Channels 输入通道",
+            "+48V"
+          ],
+          [
+            "前控制面板",
+            "Input Channels 输入通道",
+            "LINE"
+          ],
+          [
+            "前控制面板",
+            "Input Channels 输入通道",
+            "HI-Z"
+          ],
+          [
+            "前控制面板",
+            "Input Channels 输入通道",
+            "LED METERING"
+          ],
+          [
+            "前控制面板",
+            "Input Channels 输入通道",
+            "GAIN"
+          ],
+          [
+            "前控制面板",
+            "Input Channels 输入通道",
+            "LEGACY 4K - 模拟增强效果"
+          ],
+          [
+            "前控制面板",
+            "监听部分"
+          ]
+        ]
+      },
+      {
+        "chunk_id": "text-0742d295-0017",
+        "heading_path": [
+          "前控制面板",
+          "监听部分"
+        ],
+        "heading_paths": [
+          [
+            "前控制面板",
+            "监听部分",
+            "MONITOR MIX（右上角的控制器）"
+          ],
+          [
+            "前控制面板",
+            "监听部分",
+            "绿色USB灯"
+          ],
+          [
+            "前控制面板",
+            "监听部分",
+            "MONITOR LEVEL"
+          ],
+          [
+            "前控制面板",
+            "监听部分",
+            "PHONES"
+          ]
+        ]
+      },
+      {
+        "chunk_id": "text-0742d295-0019",
+        "heading_path": [
+          "后面板连接"
+        ],
+        "heading_paths": [
+          [
+            "后面板连接"
+          ],
+          [
+            "后面板连接",
+            "1 - INPUTS 1& 2: Combo XLR / 1/4\" Jack Input Sockets"
+          ],
+          [
+            "后面板连接",
+            "2 - BALANCED LINE OUTPUTS 1& 2: 1/4\" TRS Jack Output Sockets"
+          ],
+          [
+            "后面板连接",
+            "3 - PHONES: 1/4\" Output Jack"
+          ],
+          [
+            "后面板连接",
+            "4 - USB 2.0 Port: 'C' Type Connector"
+          ],
+          [
+            "后面板连接",
+            "5 - K: Kensington Security Slot"
+          ]
+        ]
+      },
+      {
+        "chunk_id": "text-0742d295-0021",
+        "heading_path": [
+          "连接示范"
+        ],
+        "heading_paths": [
+          [
+            "连接示范"
+          ],
+          [
+            "连接示范",
+            "连接总览"
+          ],
+          [
+            "连接示范",
+            "连接你的音箱和耳机"
+          ],
+          [
+            "连接示范",
+            "选择你的输入并设置音量"
+          ],
+          [
+            "连接示范",
+            "选择你的输入并设置音量",
+            "动圈话筒"
+          ],
+          [
+            "连接示范",
+            "选择你的输入并设置音量",
+            "电容话筒"
+          ],
+          [
+            "连接示范",
+            "选择你的输入并设置音量",
+            "键盘和其他线路信号的信号源"
+          ],
+          [
+            "连接示范",
+            "选择你的输入并设置音量",
+            "电吉他和贝斯（高阻音源）"
+          ]
+        ]
+      },
+      {
+        "chunk_id": "text-0742d295-0028",
+        "heading_path": [
+          "连接示范"
+        ],
+        "heading_paths": [
+          [
+            "连接示范",
+            "监听你的输入信号"
+          ],
+          [
+            "连接示范",
+            "监听你的输入信号",
+            "如何使用STEREO按钮"
+          ],
+          [
+            "连接示范",
+            "设置你的DAW以开始录音"
+          ],
+          [
+            "连接示范",
+            "设置你的DAW以开始录音",
+            "设置你的DAW曲目"
+          ],
+          [
+            "连接示范",
+            "设置你的DAW以开始录音",
+            "低延时 - 使用Monitor Mix控制器"
+          ],
+          [
+            "连接示范",
+            "设置你的DAW以开始录音",
+            "对于录制来说，延迟是一个什么样的存在？"
+          ],
+          [
+            "连接示范",
+            "设置你的DAW以开始录音",
+            "如何在录音和回放时使用Monitor Mix Control"
+          ]
+        ]
+      },
+      {
+        "chunk_id": "text-0742d295-0033",
+        "heading_path": [
+          "连接示范"
+        ],
+        "heading_paths": [
+          [
+            "连接示范",
+            "听到了两个声音？"
+          ],
+          [
+            "连接示范",
+            "DAW缓冲大小"
+          ],
+          [
+            "连接示范",
+            "采样率"
+          ],
+          [
+            "连接示范",
+            "采样率",
+            "采样率是什么意思？"
+          ],
+          [
+            "连接示范",
+            "采样率",
+            "我需要变更采样率吗？"
+          ],
+          [
+            "连接示范",
+            "采样率",
+            "我要如何改变采样率？"
+          ]
+        ]
+      },
+      {
+        "chunk_id": "text-0742d295-0037",
+        "heading_path": [
+          "SSL USB 控制面板（仅Windows）"
+        ],
+        "heading_paths": [
+          [
+            "SSL USB 控制面板（仅Windows）"
+          ],
+          [
+            "SSL USB 控制面板（仅Windows）",
+            "安全模式"
+          ]
+        ]
+      },
+      {
+        "chunk_id": "text-0742d295-0039",
+        "heading_path": [
+          "技术参数"
+        ],
+        "heading_paths": [
+          [
+            "技术参数"
+          ],
+          [
+            "技术参数",
+            "音频性能参数"
+          ]
+        ]
+      },
+      {
+        "chunk_id": "text-0742d295-0052",
+        "heading_path": [
+          "重要的安全提示"
+        ],
+        "heading_paths": [
+          [
+            "重要的安全提示"
+          ],
+          [
+            "重要的安全提示",
+            "通常的安全提示"
+          ],
+          [
+            "重要的安全提示",
+            "欧洲合格认证"
+          ],
+          [
+            "重要的安全提示",
+            "电磁兼容"
+          ],
+          [
+            "重要的安全提示",
+            "RoHS 相关信息"
+          ],
+          [
+            "重要的安全提示",
+            "关于欧盟用户处理废电子电机设备指令的说明"
+          ]
+        ]
+      },
+      {
+        "chunk_id": "text-0742d295-0053",
+        "heading_path": [
+          "重要的安全提示"
+        ],
+        "heading_paths": [
+          [
+            "重要的安全提示",
+            "美国联邦通信委员会认证"
+          ],
+          [
+            "重要的安全提示",
+            "加拿大工业标准认证"
+          ],
+          [
+            "重要的安全提示",
+            "环境"
+          ]
+        ]
+      }
+    ],
+    "note": "Sibling sections within the same level-1 chapter are greedily merged toward the 500-800 token target; no chunk crosses a level-1 chapter."
+  },
+  "tables": [
+    {
+      "table_id": "table_p03_01",
+      "title": "SSL 2与SSL 2+简单比一比",
+      "page": 3,
+      "book_page": 3,
+      "heading_path": [
+        "总览",
+        "SSL 2 对比 SSL 2+"
+      ],
+      "rows": 9,
+      "columns": [
+        "功能",
+        "SSL 2",
+        "SSL 2+"
+      ],
+      "parts": 1,
+      "image_uri": "assets/tables/table_p03_01.png",
+      "has_printed_header": true
+    },
+    {
+      "table_id": "table_p12_01",
+      "title": "话筒输入",
+      "page": 12,
+      "book_page": 20,
+      "heading_path": [
+        "技术参数",
+        "音频性能参数",
+        "话筒输入"
+      ],
+      "rows": 7,
+      "columns": [
+        "参数",
+        "值"
+      ],
+      "parts": 1,
+      "image_uri": "assets/tables/table_p12_01.png",
+      "has_printed_header": false
+    },
+    {
+      "table_id": "table_p12_02",
+      "title": "线路输入",
+      "page": 12,
+      "book_page": 20,
+      "heading_path": [
+        "技术参数",
+        "音频性能参数",
+        "线路输入"
+      ],
+      "rows": 6,
+      "columns": [
+        "参数",
+        "值"
+      ],
+      "parts": 1,
+      "image_uri": "assets/tables/table_p12_02.png",
+      "has_printed_header": false
+    },
+    {
+      "table_id": "table_p12_03",
+      "title": "乐器输入",
+      "page": 12,
+      "book_page": 20,
+      "heading_path": [
+        "技术参数",
+        "音频性能参数",
+        "乐器输入"
+      ],
+      "rows": 6,
+      "columns": [
+        "参数",
+        "值"
+      ],
+      "parts": 1,
+      "image_uri": "assets/tables/table_p12_03.png",
+      "has_printed_header": false
+    },
+    {
+      "table_id": "table_p12_04",
+      "title": "监听输出（平衡）",
+      "page": 12,
+      "book_page": 20,
+      "heading_path": [
+        "技术参数",
+        "音频性能参数",
+        "监听输出（平衡）"
+      ],
+      "rows": 5,
+      "columns": [
+        "参数",
+        "值"
+      ],
+      "parts": 1,
+      "image_uri": "assets/tables/table_p12_04.png",
+      "has_printed_header": false
+    },
+    {
+      "table_id": "table_p12_05",
+      "title": "耳机输出",
+      "page": 12,
+      "book_page": 21,
+      "heading_path": [
+        "技术参数",
+        "音频性能参数",
+        "耳机输出"
+      ],
+      "rows": 5,
+      "columns": [
+        "参数",
+        "值"
+      ],
+      "parts": 1,
+      "image_uri": "assets/tables/table_p12_05.png",
+      "has_printed_header": false
+    },
+    {
+      "table_id": "table_p12_06",
+      "title": "数字音频",
+      "page": 12,
+      "book_page": 21,
+      "heading_path": [
+        "技术参数",
+        "音频性能参数",
+        "数字音频"
+      ],
+      "rows": 5,
+      "columns": [
+        "参数",
+        "值"
+      ],
+      "parts": 1,
+      "image_uri": "assets/tables/table_p12_06.png",
+      "has_printed_header": false
+    },
+    {
+      "table_id": "table_p12_07",
+      "title": "模拟输入1和2",
+      "page": 12,
+      "book_page": 21,
+      "heading_path": [
+        "技术参数",
+        "音频性能参数",
+        "物理接口",
+        "模拟输入1和2"
+      ],
+      "rows": 5,
+      "columns": [
+        "参数",
+        "值"
+      ],
+      "parts": 1,
+      "image_uri": "assets/tables/table_p12_07.png",
+      "has_printed_header": false
+    },
+    {
+      "table_id": "table_p12_08",
+      "title": "模拟输出",
+      "page": 12,
+      "book_page": 21,
+      "heading_path": [
+        "技术参数",
+        "音频性能参数",
+        "物理接口",
+        "模拟输出"
+      ],
+      "rows": 6,
+      "columns": [
+        "参数",
+        "值"
+      ],
+      "parts": 1,
+      "image_uri": "assets/tables/table_p12_08.png",
+      "has_printed_header": false
+    },
+    {
+      "table_id": "table_p13_01",
+      "title": "后面板其他接口",
+      "page": 13,
+      "book_page": 22,
+      "heading_path": [
+        "技术参数",
+        "音频性能参数",
+        "后面板其他接口"
+      ],
+      "rows": 2,
+      "columns": [
+        "参数",
+        "值"
+      ],
+      "parts": 1,
+      "image_uri": "assets/tables/table_p13_01.png",
+      "has_printed_header": false
+    },
+    {
+      "table_id": "table_p13_02",
+      "title": "前面板LED灯",
+      "page": 13,
+      "book_page": 22,
+      "heading_path": [
+        "技术参数",
+        "音频性能参数",
+        "前面板LED灯"
+      ],
+      "rows": 3,
+      "columns": [
+        "参数",
+        "值"
+      ],
+      "parts": 1,
+      "image_uri": "assets/tables/table_p13_02.png",
+      "has_printed_header": false
+    },
+    {
+      "table_id": "table_p13_03",
+      "title": "重量&长宽高",
+      "page": 13,
+      "book_page": 22,
+      "heading_path": [
+        "技术参数",
+        "音频性能参数",
+        "重量&长宽高"
+      ],
+      "rows": 4,
+      "columns": [
+        "参数",
+        "值"
+      ],
+      "parts": 1,
+      "image_uri": "assets/tables/table_p13_03.png",
+      "has_printed_header": false
+    }
+  ],
+  "table_notes": {
+    "cross_page_tables_merged": 0,
+    "cross_page_table_note": "No table spans a page break in this guide; all 12 bordered tables are complete on a single logical page.",
+    "merged_cells": "none present in the source tables",
+    "multi_level_headers": "none present; the comparison table has one printed header row, specification tables have no printed header row and use synthesized 参数/值 headers for row strings.",
+    "html_policy": "table_html is the complete extracted table (no synthetic header inserted into HTML when the printed table has none); row strings always prefix every cell with their column label.",
+    "tables_referenced_by_text_placeholder": 1,
+    "standalone_tables_without_text_placeholder": [
+      "table_p12_01",
+      "table_p12_02",
+      "table_p12_03",
+      "table_p12_04",
+      "table_p12_05",
+      "table_p12_06",
+      "table_p12_07",
+      "table_p12_08",
+      "table_p13_01",
+      "table_p13_02",
+      "table_p13_03"
+    ],
+    "standalone_tables_note": "Specification tables sit directly under their heading with no prose in the same section; each is a standalone chunk at its exact reading-order position (heading_path carries the heading), so no text-chunk placeholder exists for them. The comparison table on page 3 is referenced by [表: table_p03_01]."
+  },
+  "images": [
+    {
+      "image_id": "image_p04_01",
+      "page": 4,
+      "book_page": 4,
+      "xref": 39,
+      "uri": "assets/images/image_p04_01.png",
+      "caption": "",
+      "heading_path": [
+        "开始使用",
+        "USB线缆和电源"
+      ],
+      "ocr_lines": 6,
+      "ocr_confidence": 0.6667
+    },
+    {
+      "image_id": "image_p04_02",
+      "page": 4,
+      "book_page": 5,
+      "xref": 41,
+      "uri": "assets/images/image_p04_02.png",
+      "caption": "",
+      "heading_path": [
+        "开始使用",
+        "注册你的SSL 2"
+      ],
+      "ocr_lines": 2,
+      "ocr_confidence": 0.5
+    },
+    {
+      "image_id": "image_p04_03",
+      "page": 4,
+      "book_page": 5,
+      "xref": 43,
+      "uri": "assets/images/image_p04_03.png",
+      "caption": "请注意：序列号以 S2 起头",
+      "heading_path": [
+        "开始使用",
+        "注册你的SSL 2"
+      ],
+      "ocr_lines": 2,
+      "ocr_confidence": 0.75
+    },
+    {
+      "image_id": "image_p05_01",
+      "page": 5,
+      "book_page": 6,
+      "xref": 72,
+      "uri": "assets/images/image_p05_01.png",
+      "caption": "",
+      "heading_path": [
+        "开始使用",
+        "快速开始/安装"
+      ],
+      "ocr_lines": 1,
+      "ocr_confidence": 1.0
+    },
+    {
+      "image_id": "image_p05_02",
+      "page": 5,
+      "book_page": 6,
+      "xref": 78,
+      "uri": "assets/images/image_p05_02.png",
+      "caption": "",
+      "heading_path": [
+        "开始使用",
+        "快速开始/安装"
+      ],
+      "ocr_lines": 5,
+      "ocr_confidence": 0.5
+    },
+    {
+      "image_id": "image_p05_03",
+      "page": 5,
+      "book_page": 6,
+      "xref": 83,
+      "uri": "assets/images/image_p05_03.png",
+      "caption": "",
+      "heading_path": [
+        "开始使用",
+        "快速开始/安装"
+      ],
+      "ocr_lines": 9,
+      "ocr_confidence": 0.5
+    },
+    {
+      "image_id": "image_p05_04",
+      "page": 5,
+      "book_page": 6,
+      "xref": 80,
+      "uri": "assets/images/image_p05_04.png",
+      "caption": "",
+      "heading_path": [
+        "开始使用",
+        "快速开始/安装"
+      ],
+      "ocr_lines": 1,
+      "ocr_confidence": 0.5
+    },
+    {
+      "image_id": "image_p05_05",
+      "page": 5,
+      "book_page": 7,
+      "xref": 82,
+      "uri": "assets/images/image_p05_05.png",
+      "caption": "",
+      "heading_path": [
+        "开始使用",
+        "什么都听不到？"
+      ],
+      "ocr_lines": 9,
+      "ocr_confidence": 0.8333
+    },
+    {
+      "image_id": "image_p06_01",
+      "page": 6,
+      "book_page": 8,
+      "xref": 288,
+      "uri": "assets/images/image_p06_01.png",
+      "caption": "",
+      "heading_path": [
+        "开始使用",
+        "选择SSL 2作为你的DAW音频设备",
+        "Pro Tools | First 设置"
+      ],
+      "ocr_lines": 9,
+      "ocr_confidence": 0.5
+    },
+    {
+      "image_id": "image_p06_02",
+      "page": 6,
+      "book_page": 8,
+      "xref": 114,
+      "uri": "assets/images/image_p06_02.png",
+      "caption": "",
+      "heading_path": [
+        "开始使用",
+        "选择SSL 2作为你的DAW音频设备",
+        "Ableton Live Lite 设置"
+      ],
+      "ocr_lines": 6,
+      "ocr_confidence": 0.5
+    },
+    {
+      "image_id": "image_p06_03",
+      "page": 6,
+      "book_page": 9,
+      "xref": 116,
+      "uri": "assets/images/image_p06_03.png",
+      "caption": "",
+      "heading_path": [
+        "前控制面板",
+        "Input Channels 输入通道"
+      ],
+      "ocr_lines": 11,
+      "ocr_confidence": 0.6818
+    },
+    {
+      "image_id": "image_p07_01",
+      "page": 7,
+      "book_page": 10,
+      "xref": 134,
+      "uri": "assets/images/image_p07_01.png",
+      "caption": "",
+      "heading_path": [
+        "前控制面板",
+        "监听部分",
+        "MONITOR MIX（右上角的控制器）"
+      ],
+      "ocr_lines": 9,
+      "ocr_confidence": 0.6667
+    },
+    {
+      "image_id": "image_p07_02",
+      "page": 7,
+      "book_page": 11,
+      "xref": 135,
+      "uri": "assets/images/image_p07_02.png",
+      "caption": "",
+      "heading_path": [
+        "后面板连接"
+      ],
+      "ocr_lines": 10,
+      "ocr_confidence": 0.75
+    },
+    {
+      "image_id": "image_p08_01",
+      "page": 8,
+      "book_page": 12,
+      "xref": 139,
+      "uri": "assets/images/image_p08_01.png",
+      "caption": "",
+      "heading_path": [
+        "连接示范",
+        "连接总览"
+      ],
+      "ocr_lines": 7,
+      "ocr_confidence": 0.7143
+    },
+    {
+      "image_id": "image_p08_02",
+      "page": 8,
+      "book_page": 13,
+      "xref": 140,
+      "uri": "assets/images/image_p08_02.png",
+      "caption": "",
+      "heading_path": [
+        "连接示范",
+        "连接你的音箱和耳机"
+      ],
+      "ocr_lines": 8,
+      "ocr_confidence": 0.75
+    },
+    {
+      "image_id": "image_p09_01",
+      "page": 9,
+      "book_page": 14,
+      "xref": 146,
+      "uri": "assets/images/image_p09_01.png",
+      "caption": "",
+      "heading_path": [
+        "连接示范",
+        "选择你的输入并设置音量",
+        "动圈话筒"
+      ],
+      "ocr_lines": 20,
+      "ocr_confidence": 0.7188
+    },
+    {
+      "image_id": "image_p09_02",
+      "page": 9,
+      "book_page": 14,
+      "xref": 144,
+      "uri": "assets/images/image_p09_02.png",
+      "caption": "",
+      "heading_path": [
+        "连接示范",
+        "选择你的输入并设置音量",
+        "电容话筒"
+      ],
+      "ocr_lines": 8,
+      "ocr_confidence": 0.75
+    },
+    {
+      "image_id": "image_p09_03",
+      "page": 9,
+      "book_page": 15,
+      "xref": 148,
+      "uri": "assets/images/image_p09_03.png",
+      "caption": "",
+      "heading_path": [
+        "连接示范",
+        "选择你的输入并设置音量",
+        "键盘和其他线路信号的信号源"
+      ],
+      "ocr_lines": 6,
+      "ocr_confidence": 0.8333
+    },
+    {
+      "image_id": "image_p09_04",
+      "page": 9,
+      "book_page": 15,
+      "xref": 150,
+      "uri": "assets/images/image_p09_04.png",
+      "caption": "",
+      "heading_path": [
+        "连接示范",
+        "选择你的输入并设置音量",
+        "电吉他和贝斯（高阻音源）"
+      ],
+      "ocr_lines": 5,
+      "ocr_confidence": 0.8
+    },
+    {
+      "image_id": "image_p10_01",
+      "page": 10,
+      "book_page": 16,
+      "xref": 163,
+      "uri": "assets/images/image_p10_01.png",
+      "caption": "",
+      "heading_path": [
+        "连接示范",
+        "监听你的输入信号"
+      ],
+      "ocr_lines": 10,
+      "ocr_confidence": 0.5909
+    },
+    {
+      "image_id": "image_p10_02",
+      "page": 10,
+      "book_page": 16,
+      "xref": 165,
+      "uri": "assets/images/image_p10_02.png",
+      "caption": "",
+      "heading_path": [
+        "连接示范",
+        "监听你的输入信号",
+        "如何使用STEREO按钮"
+      ],
+      "ocr_lines": 4,
+      "ocr_confidence": 0.875
+    },
+    {
+      "image_id": "image_p10_03",
+      "page": 10,
+      "book_page": 17,
+      "xref": 169,
+      "uri": "assets/images/image_p10_03.png",
+      "caption": "",
+      "heading_path": [
+        "连接示范",
+        "设置你的DAW以开始录音",
+        "设置你的DAW曲目"
+      ],
+      "ocr_lines": 6,
+      "ocr_confidence": 0.5
+    },
+    {
+      "image_id": "image_p10_04",
+      "page": 10,
+      "book_page": 17,
+      "xref": 171,
+      "uri": "assets/images/image_p10_04.png",
+      "caption": "",
+      "heading_path": [
+        "连接示范",
+        "设置你的DAW以开始录音",
+        "如何在录音和回放时使用Monitor Mix Control"
+      ],
+      "ocr_lines": 7,
+      "ocr_confidence": 0.7143
+    },
+    {
+      "image_id": "image_p11_01",
+      "page": 11,
+      "book_page": 18,
+      "xref": 205,
+      "uri": "assets/images/image_p11_01.png",
+      "caption": "录制音轨静音中",
+      "heading_path": [
+        "连接示范",
+        "听到了两个声音？"
+      ],
+      "ocr_lines": 19,
+      "ocr_confidence": 0.5962
+    },
+    {
+      "image_id": "image_p11_02",
+      "page": 11,
+      "book_page": 18,
+      "xref": 288,
+      "uri": "assets/images/image_p11_02.png",
+      "caption": "Pro Tools | First 提供了’录音’（小缓冲区）或’回放’（更大的缓冲区）",
+      "heading_path": [
+        "连接示范",
+        "DAW缓冲大小"
+      ],
+      "ocr_lines": 7,
+      "ocr_confidence": 0.5
+    },
+    {
+      "image_id": "image_p11_03",
+      "page": 11,
+      "book_page": 18,
+      "xref": 207,
+      "uri": "assets/images/image_p11_03.png",
+      "caption": "Ableton Live Lite中将Example设置到256 Samples",
+      "heading_path": [
+        "连接示范",
+        "DAW缓冲大小"
+      ],
+      "ocr_lines": 12,
+      "ocr_confidence": 0.5
+    },
+    {
+      "image_id": "image_p11_04",
+      "page": 11,
+      "book_page": 19,
+      "xref": 209,
+      "uri": "assets/images/image_p11_04.png",
+      "caption": "",
+      "heading_path": [
+        "SSL USB 控制面板（仅Windows）",
+        "安全模式"
+      ],
+      "ocr_lines": 11,
+      "ocr_confidence": 0.5
+    }
+  ],
+  "code_blocks_detected": 0,
+  "code_summary": "No code blocks exist in this hardware user guide; text chunks carry contains_code=false and code_languages=[]; fence pairing check ran and passed.",
+  "excluded_halves": [
+    {
+      "page": 1,
+      "half": "S",
+      "role": "front_cover",
+      "book_page": null,
+      "x_range": [
+        0.0,
+        595.3
+      ],
+      "reason": "front cover (non-content)"
+    },
+    {
+      "page": 2,
+      "half": "L",
+      "role": "credits",
+      "book_page": null,
+      "x_range": [
+        0.0,
+        595.3
+      ],
+      "reason": "copyright / credits page (non-content)"
+    },
+    {
+      "page": 3,
+      "half": "L",
+      "role": "toc",
+      "book_page": 2,
+      "x_range": [
+        0.0,
+        595.3
+      ],
+      "reason": "table of contents page (removed per requirement)"
+    },
+    {
+      "page": 14,
+      "half": "R",
+      "role": "back_cover",
+      "book_page": 25,
+      "x_range": [
+        595.3,
+        1190.6
+      ],
+      "reason": "back cover (non-content)"
+    }
+  ],
+  "excluded_margins": {
+    "header_footer_ocr_lines_removed": 56,
+    "per_page": {
+      "2": {
+        "header_footer_lines": 2
+      },
+      "3": {
+        "header_footer_lines": 0
+      },
+      "4": {
+        "header_footer_lines": 6
+      },
+      "5": {
+        "header_footer_lines": 6
+      },
+      "6": {
+        "header_footer_lines": 6
+      },
+      "7": {
+        "header_footer_lines": 6
+      },
+      "8": {
+        "header_footer_lines": 6
+      },
+      "9": {
+        "header_footer_lines": 6
+      },
+      "10": {
+        "header_footer_lines": 6
+      },
+      "11": {
+        "header_footer_lines": 6
+      },
+      "12": {
+        "header_footer_lines": 0
+      },
+      "13": {
+        "header_footer_lines": 3
+      },
+      "14": {
+        "header_footer_lines": 3
+      }
+    },
+    "note": "Running headers, page numbers and footers are excluded via top/bottom margins (and live-text span filters); TOC page, cover, credits and back cover are excluded entirely."
+  },
+  "filtered_assets": {
+    "embedded_image_occurrences_filtered": [
+      {
+        "page": 1,
+        "half": "S",
+        "xref": 360,
+        "bbox": [
+          45.7,
+          253.2,
+          572.2,
+          588.7
+        ],
+        "pixel_size": [
+          1053,
+          671
+        ],
+        "reason": "excluded_half:front_cover (front cover (non-content))"
+      },
+      {
+        "page": 1,
+        "half": "S",
+        "xref": 347,
+        "bbox": [
+          401.8,
+          777.7,
+          557.7,
+          810.1
+        ],
+        "pixel_size": [
+          312,
+          65
+        ],
+        "reason": "excluded_half:front_cover (front cover (non-content))"
+      },
+      {
+        "page": 2,
+        "half": "L",
+        "xref": 13,
+        "bbox": [
+          237.8,
+          464.3,
+          340.8,
+          560.0
+        ],
+        "pixel_size": [
+          206,
+          192
+        ],
+        "reason": "excluded_half:credits (copyright / credits page (non-content))"
+      },
+      {
+        "page": 2,
+        "half": "L",
+        "xref": 11,
+        "bbox": [
+          185.7,
+          81.4,
+          403.1,
+          142.2
+        ],
+        "pixel_size": [
+          435,
+          122
+        ],
+        "reason": "excluded_half:credits (copyright / credits page (non-content))"
+      },
+      {
+        "page": 5,
+        "half": "L",
+        "xref": 74,
+        "bbox": [
+          131.4,
+          238.6,
+          187.2,
+          302.9
+        ],
+        "pixel_size": [
+          112,
+          129
+        ],
+        "reason": "logo_or_icon: Operating-system brand logo (Apple) used as a column icon"
+      },
+      {
+        "page": 5,
+        "half": "L",
+        "xref": 76,
+        "bbox": [
+          388.8,
+          239.6,
+          448.3,
+          299.7
+        ],
+        "pixel_size": [
+          119,
+          121
+        ],
+        "reason": "logo_or_icon: Operating-system brand logo (Windows) used as a column icon"
+      },
+      {
+        "page": 14,
+        "half": "R",
+        "xref": 347,
+        "bbox": [
+          997.1,
+          777.7,
+          1153.0,
+          810.1
+        ],
+        "pixel_size": [
+          312,
+          65
+        ],
+        "reason": "excluded_half:back_cover (back cover (non-content))"
+      }
+    ],
+    "vector_icons_filtered": [
+      {
+        "page": 13,
+        "half": "R",
+        "bbox": [
+          645.1,
+          447.8,
+          687.7,
+          478.8
+        ],
+        "label": "CE mark",
+        "reason": "certification_icon"
+      },
+      {
+        "page": 13,
+        "half": "R",
+        "bbox": [
+          637.8,
+          680.6,
+          689.7,
+          754.3
+        ],
+        "label": "WEEE crossed-out bin",
+        "reason": "certification_icon"
+      },
+      {
+        "page": 14,
+        "half": "L",
+        "bbox": [
+          499.2,
+          521.6,
+          552.8,
+          575.2
+        ],
+        "label": "altitude <= 2000 m symbol",
+        "reason": "environment_icon"
+      },
+      {
+        "page": 14,
+        "half": "L",
+        "bbox": [
+          502.4,
+          618.7,
+          552.8,
+          669.0
+        ],
+        "label": "temperate climate symbol",
+        "reason": "environment_icon"
+      }
+    ],
+    "vector_figure_candidates": [],
+    "vector_drawing_classification": {
+      "vertical_or_horizontal_rules": 331,
+      "inside_table_region": 255,
+      "inside_embedded_figure": 0,
+      "inside_icon_region": 13,
+      "outlined_text": 393,
+      "callout_lines_and_other": 212,
+      "vector_figure_candidates": 0
+    },
+    "embedded_images_kept": 27,
+    "note": "All meaningful diagrams in this guide are embedded raster images (with PDF soft masks). Vector drawings are outlined text, table borders, blue header/footer rules, thin dividers, callout leader lines and certification/environment icons; no standalone vector flowchart or architecture diagram was found. Icons/logos and decorative rules are excluded from chunks."
+  },
+  "ocr": {
+    "engine": "macOS Vision (VNRecognizeTextRequest, accurate, revision 3) via compiled Swift helper",
+    "languages": [
+      "zh-Hans",
+      "en-US"
+    ],
+    "render_scale": 4.0,
+    "pages_requiring_ocr": [
+      {
+        "pdf_page": 2,
+        "half": "R",
+        "book_page": 1,
+        "reason": "body text converted to vector outlines; live text layer only has header/footer",
+        "avg_confidence": 0.6731,
+        "low_confidence_ratio": 0.0
+      },
+      {
+        "pdf_page": 4,
+        "half": "L",
+        "book_page": 4,
+        "reason": "body text converted to vector outlines; live text layer only has header/footer",
+        "avg_confidence": 0.7519,
+        "low_confidence_ratio": 0.037
+      },
+      {
+        "pdf_page": 4,
+        "half": "R",
+        "book_page": 5,
+        "reason": "body text converted to vector outlines; live text layer only has header/footer",
+        "avg_confidence": 0.575,
+        "low_confidence_ratio": 0.0
+      },
+      {
+        "pdf_page": 5,
+        "half": "L",
+        "book_page": 6,
+        "reason": "body text converted to vector outlines; live text layer only has header/footer",
+        "avg_confidence": 0.6111,
+        "low_confidence_ratio": 0.0
+      },
+      {
+        "pdf_page": 5,
+        "half": "R",
+        "book_page": 7,
+        "reason": "body text converted to vector outlines; live text layer only has header/footer",
+        "avg_confidence": 0.75,
+        "low_confidence_ratio": 0.0
+      },
+      {
+        "pdf_page": 6,
+        "half": "L",
+        "book_page": 8,
+        "reason": "body text converted to vector outlines; live text layer only has header/footer",
+        "avg_confidence": 0.5556,
+        "low_confidence_ratio": 0.0
+      },
+      {
+        "pdf_page": 6,
+        "half": "R",
+        "book_page": 9,
+        "reason": "body text converted to vector outlines; live text layer only has header/footer",
+        "avg_confidence": 0.6935,
+        "low_confidence_ratio": 0.0
+      },
+      {
+        "pdf_page": 7,
+        "half": "L",
+        "book_page": 10,
+        "reason": "body text converted to vector outlines; live text layer only has header/footer",
+        "avg_confidence": 0.9091,
+        "low_confidence_ratio": 0.0
+      },
+      {
+        "pdf_page": 7,
+        "half": "R",
+        "book_page": 11,
+        "reason": "body text converted to vector outlines; live text layer only has header/footer",
+        "avg_confidence": 0.7375,
+        "low_confidence_ratio": 0.0625
+      },
+      {
+        "pdf_page": 8,
+        "half": "L",
+        "book_page": 12,
+        "reason": "body text converted to vector outlines; live text layer only has header/footer",
+        "avg_confidence": 0.6667,
+        "low_confidence_ratio": 0.0
+      },
+      {
+        "pdf_page": 8,
+        "half": "R",
+        "book_page": 13,
+        "reason": "body text converted to vector outlines; live text layer only has header/footer",
+        "avg_confidence": 0.875,
+        "low_confidence_ratio": 0.0
+      },
+      {
+        "pdf_page": 9,
+        "half": "L",
+        "book_page": 14,
+        "reason": "body text converted to vector outlines; live text layer only has header/footer",
+        "avg_confidence": 0.7308,
+        "low_confidence_ratio": 0.0
+      },
+      {
+        "pdf_page": 9,
+        "half": "R",
+        "book_page": 15,
+        "reason": "body text converted to vector outlines; live text layer only has header/footer",
+        "avg_confidence": 0.7273,
+        "low_confidence_ratio": 0.0
+      },
+      {
+        "pdf_page": 10,
+        "half": "L",
+        "book_page": 16,
+        "reason": "body text converted to vector outlines; live text layer only has header/footer",
+        "avg_confidence": 0.7273,
+        "low_confidence_ratio": 0.0
+      },
+      {
+        "pdf_page": 10,
+        "half": "R",
+        "book_page": 17,
+        "reason": "body text converted to vector outlines; live text layer only has header/footer",
+        "avg_confidence": 0.8684,
+        "low_confidence_ratio": 0.0
+      },
+      {
+        "pdf_page": 11,
+        "half": "L",
+        "book_page": 18,
+        "reason": "body text converted to vector outlines; live text layer only has header/footer",
+        "avg_confidence": 0.9118,
+        "low_confidence_ratio": 0.0
+      },
+      {
+        "pdf_page": 11,
+        "half": "R",
+        "book_page": 19,
+        "reason": "body text converted to vector outlines; live text layer only has header/footer",
+        "avg_confidence": 0.8,
+        "low_confidence_ratio": 0.0
+      },
+      {
+        "pdf_page": 13,
+        "half": "R",
+        "book_page": 23,
+        "reason": "body text converted to vector outlines; live text layer only has header/footer",
+        "avg_confidence": 0.8088,
+        "low_confidence_ratio": 0.0
+      },
+      {
+        "pdf_page": 14,
+        "half": "L",
+        "book_page": 24,
+        "reason": "body text converted to vector outlines; live text layer only has header/footer",
+        "avg_confidence": 0.7667,
+        "low_confidence_ratio": 0.0556
+      }
+    ],
+    "live_text_halves": [
+      "p03R",
+      "p12L",
+      "p12R",
+      "p13L"
+    ],
+    "corrections_applied_count": 35,
+    "corrections_applied": [
+      {
+        "page": 2,
+        "half": "R",
+        "stage": "ocr_line",
+        "before": "恭喜你入手了SSL2 USB音频设备。现在，不论你是想录制还是创作，一切都将变得唾手可得。是不是已经跃跃欲试？那么这本《",
+        "after": "恭喜你入手了SSL 2 USB音频设备。现在，不论你是想录制还是创作，一切都将变得唾手可得。是不是已经跃跃欲试？那么这本《",
+        "notes": [
+          "'(?<![A-Za-z0-9])SSL2(?![A-Za-z0-9])' -> 'SSL 2' (missing space in product name)"
+        ]
+      },
+      {
+        "page": 2,
+        "half": "R",
+        "stage": "ocr_line",
+        "before": "MAbbey Road到你的桌面",
+        "after": "从Abbey Road到你的桌面",
+        "notes": [
+          "'^M[Aa]bbey Road到你的桌面$' -> '从Abbey Road到你的桌面' (OCR misread 从 as M in heading)"
+        ]
+      },
+      {
+        "page": 2,
+        "half": "R",
+        "stage": "ocr_line",
+        "before": "Michael Jackson的传奇专辑《Dangerous》诞生地或Conway Recording Studios这样，定期接待Taylor Swift，Pharrel1 Williams和",
+        "after": "Michael Jackson的传奇专辑《Dangerous》诞生地或Conway Recording Studios这样，定期接待Taylor Swift，Pharrell Williams和",
+        "notes": [
+          "'Pharrel1' -> 'Pharrell' (OCR ll→1)"
+        ]
+      },
+      {
+        "page": 2,
+        "half": "R",
+        "stage": "ocr_line",
+        "before": "当然如今，你不需要再去大型商业工作室录制音乐了—一你只需要一台笔记本，一个麦克风和音频设备⋯⋯终于到了SSL 2登场的",
+        "after": "当然如今，你不需要再去大型商业工作室录制音乐了——你只需要一台笔记本，一个麦克风和音频设备⋯⋯终于到了SSL 2登场的",
+        "notes": [
+          "'—一' -> '——' (OCR em dash misread)"
+        ]
+      },
+      {
+        "page": 2,
+        "half": "R",
+        "stage": "ocr_line",
+        "before": "了SSL 2，你可以在自己的电脑上随心所欲地开展音乐之旅⋯•⋯无论身在何处！",
+        "after": "了SSL 2，你可以在自己的电脑上随心所欲地开展音乐之旅⋯⋯无论身在何处！",
+        "notes": [
+          "'⋯•⋯' -> '⋯⋯' (OCR ellipsis artefact)"
+        ]
+      },
+      {
+        "page": 2,
+        "half": "R",
+        "stage": "ocr_line",
+        "before": "真聆听，用实力营造口碑。让技术为创作者提供平台，帮助而非阻碍音乐的表现，因归根结底，没有了出色的呈现，一首歌再好",
+        "after": "真聆听，用实力营造口碑。让技术为创作者提供平台，帮助而非阻碍音乐的表现，因为归根结底，没有了出色的呈现，一首歌再好",
+        "notes": [
+          "'因归根结底' -> '因为归根结底' (OCR dropped 为)"
+        ]
+      },
+      {
+        "page": 4,
+        "half": "L",
+        "stage": "ocr_line",
+        "before": "Im长C to C USB线缆",
+        "after": "1m长C to C USB线缆",
+        "notes": [
+          "'^Im长' -> '1m长' (OCR 1m→Im)"
+        ]
+      },
+      {
+        "page": 4,
+        "half": "L",
+        "stage": "ocr_line",
+        "before": "Im长A to C USB线缆",
+        "after": "1m长A to C USB线缆",
+        "notes": [
+          "'^Im长' -> '1m长' (OCR 1m→Im)"
+        ]
+      },
+      {
+        "page": 4,
+        "half": "L",
+        "stage": "ocr_line",
+        "before": "请使用我们提供的USB线缆（Cto C或者是Cto A）来连接SSL2到你的电脑。SSL 2背后的数据接口是一个C",
+        "after": "请使用我们提供的USB线缆（C to C或者是C to A）来连接SSL 2到你的电脑。SSL 2背后的数据接口是一个C",
+        "notes": [
+          "'(?<![A-Za-z0-9])SSL2(?![A-Za-z0-9])' -> 'SSL 2' (missing space in product name)",
+          "'Cto C' -> 'C to C' (missing spaces around 'to')",
+          "'Cto A' -> 'C to A' (missing spaces around 'to')"
+        ]
+      },
+      {
+        "page": 4,
+        "half": "R",
+        "stage": "ocr_line",
+        "before": "- Ableton® Live Lite™M",
+        "after": "- Ableton® Live Lite™",
+        "notes": [
+          "'Live Lite™M' -> 'Live Lite™' (OCR trailing M artefact)"
+        ]
+      },
+      {
+        "page": 4,
+        "half": "R",
+        "stage": "ocr_line",
+        "before": "虛拟软件、采样和采样播放器",
+        "after": "虚拟软件、采样和采样播放器",
+        "notes": [
+          "'虛拟软件' -> '虚拟软件' (traditional glyph variant)"
+        ]
+      },
+      {
+        "page": 5,
+        "half": "L",
+        "stage": "ocr_line",
+        "before": "2. 去到「系统设置」-「声音」中选择SSL 2作力输入和",
+        "after": "2. 去到「系统设置」-「声音」中选择SSL 2作为输入和",
+        "notes": [
+          "'作力输入' -> '作为输入' (OCR 为→力)"
+        ]
+      },
+      {
+        "page": 5,
+        "half": "L",
+        "stage": "ocr_line",
+        "before": "SSL2",
+        "after": "SSL 2",
+        "notes": [
+          "'(?<![A-Za-z0-9])SSL2(?![A-Za-z0-9])' -> 'SSL 2' (missing space in product name)"
+        ]
+      },
+      {
+        "page": 5,
+        "half": "R",
+        "stage": "ocr_line",
+        "before": "在你的DAW中，请确保你在音频设置中己经选择了SSL 2作为播放设备",
+        "after": "在你的DAW中，请确保你在音频设置中已经选择了SSL 2作为播放设备",
+        "notes": [
+          "'己经' -> '已经' (OCR 已→己)"
+        ]
+      },
+      {
+        "page": 6,
+        "half": "L",
+        "stage": "ocr_line",
+        "before": "为你准备了Pro Tools First和Ableton Live Lite的软件，不过你也可以使用任何一个支持Core Audio或是ASIO/WDN的软件。",
+        "after": "为你准备了Pro Tools | First和Ableton Live Lite的软件，不过你也可以使用任何一个支持Core Audio或是ASIO/WDM的软件。",
+        "notes": [
+          "'ASIO/WDN' -> 'ASIO/WDM' (OCR M→N)",
+          "'Pro Tools First' -> 'Pro Tools | First' (thin vertical bar missed by OCR)"
+        ]
+      },
+      {
+        "page": 6,
+        "half": "L",
+        "stage": "ocr_line",
+        "before": "无论你使用的是哪一个DAW，你需要确保你已经将SSL 2选择为了你的音频设备。下面我们展示了如何在Pro Tools First和Ableton",
+        "after": "无论你使用的是哪一个DAW，你需要确保你已经将SSL 2选择为了你的音频设备。下面我们展示了如何在Pro Tools | First和Ableton",
+        "notes": [
+          "'Pro Tools First' -> 'Pro Tools | First' (thin vertical bar missed by OCR)"
+        ]
+      },
+      {
+        "page": 6,
+        "half": "L",
+        "stage": "ocr_line",
+        "before": "Pro Tools| First 设置",
+        "after": "Pro Tools | First 设置",
+        "notes": [
+          "'Pro Tools\\\\|\\\\s+First' -> 'Pro Tools | First' (normalize spacing in product name)"
+        ]
+      },
+      {
+        "page": 6,
+        "half": "L",
+        "stage": "ocr_line",
+        "before": "注意：在Windows中，确保Driver Type设置次了ASIO以",
+        "after": "注意：在Windows中，确保Driver Type设置为了ASIO以",
+        "notes": [
+          "'设置次了ASIO' -> '设置为了ASIO' (OCR 为→次)"
+        ]
+      },
+      {
+        "page": 6,
+        "half": "L",
+        "stage": "paragraph",
+        "before": "打开Live Lite并且定位到设置面板中。确保SSL 2已经选择Audio input Device和Audio Output Device",
+        "after": "打开Live Lite并且定位到设置面板中。确保SSL 2已经选择为Audio input Device和Audio Output Device",
+        "notes": [
+          "'选择Audio input Device' -> '选择为Audio input Device' (OCR dropped 为 before Audio input Device)"
+        ]
+      },
+      {
+        "page": 6,
+        "half": "R",
+        "stage": "ocr_line",
+        "before": "现力。我们发现它用在人身和木吉他上时会十分好听。这个加强的效果完全是在",
+        "after": "现力。我们发现它用在人声和木吉他上时会十分好听。这个加强的效果完全是在",
+        "notes": [
+          "'人身和木吉他' -> '人声和木吉他' (OCR 声→身)"
+        ]
+      },
+      {
+        "page": 6,
+        "half": "R",
+        "stage": "ocr_line",
+        "before": "是历史上特别具有地位的一套机器，因它们的声音、灵活度和完备的自动化功能都十分优秀。很多4K主机今",
+        "after": "是历史上特别具有地位的一套机器，因为它们的声音、灵活度和完备的自动化功能都十分优秀。很多4K主机今",
+        "notes": [
+          "'因它们的声音' -> '因为它们的声音' (OCR 为→它们)"
+        ]
+      },
+      {
+        "page": 6,
+        "half": "R",
+        "stage": "paragraph",
+        "before": "4K是对于SSL 4000系列主机的一个缩写。4000系列主机是生产于1978年至2003年间的一套设备，并被广泛认是历史上特别具有地位的一套机器，因为它们的声音、灵活度和完备的自动化功能都十分优秀。很多4K主机今天还在服役，比如说Chris Lord-Alge（Green Day,Muse,Keith Urban），Andy Wallace（Biffy Clyro, Linkin Park,Coldplay）和Alan Moulder（The Killers, Foo Fighters, Them Crooked Vultures）",
+        "after": "4K是对于SSL 4000系列主机的一个缩写。4000系列主机是生产于1978年至2003年间的一套设备，并被广泛认为是历史上特别具有地位的一套机器，因为它们的声音、灵活度和完备的自动化功能都十分优秀。很多4K主机今天还在服役，比如说Chris Lord-Alge（Green Day,Muse,Keith Urban），Andy Wallace（Biffy Clyro, Linkin Park,Coldplay）和Alan Moulder（The Killers, Foo Fighters, Them Crooked Vultures）",
+        "notes": [
+          "'被广泛认是' -> '被广泛认为是' (OCR dropped 为 at line start)"
+        ]
+      },
+      {
+        "page": 7,
+        "half": "R",
+        "stage": "ocr_line",
+        "before": "了。combo XIR / 1/4”接口内含有一个XLR接口和一个 1/4”接口。如果你正在连接一个话筒，那么就使用一个XLR线缆。如果你想",
+        "after": "了。combo XLR / 1/4”接口内含有一个XLR接口和一个 1/4”接口。如果你正在连接一个话筒，那么就使用一个XLR线缆。如果你想",
+        "notes": [
+          "'combo XIR' -> 'combo XLR' (OCR L→I)"
+        ]
+      },
+      {
+        "page": 7,
+        "half": "R",
+        "stage": "ocr_line",
+        "before": "大的蓝色旋钮的控制。为了得到最佳的表现，使用1/4'TRS接口线缆来连接你的音箱。",
+        "after": "大的蓝色旋钮的控制。为了得到最佳的表现，使用1/4\" TRS接口线缆来连接你的音箱。",
+        "notes": [
+          "\"1/4'TRS\" -> '1/4\" TRS' (OCR quote artefact)"
+        ]
+      },
+      {
+        "page": 8,
+        "half": "R",
+        "stage": "ocr_line",
+        "before": "前面板那块大的MONITOR LEVBL控制器会影响平衡TRS输出L和R的音量。我们建议你将你的监听音箱连接到这些接口上去。",
+        "after": "前面板那块大的MONITOR LEVEL控制器会影响平衡TRS输出L和R的音量。我们建议你将你的监听音箱连接到这些接口上去。",
+        "notes": [
+          "'MONITOR LEVBL' -> 'MONITOR LEVEL' (OCR E→B)"
+        ]
+      },
+      {
+        "page": 9,
+        "half": "L",
+        "stage": "ocr_line",
+        "before": "关。LINE和HI-2需要保持在关闭状态。你会看到顶部的红色灯光闪烁，这表示幻象电源已经启",
+        "after": "关。LINE和HI-Z需要保持在关闭状态。你会看到顶部的红色灯光闪烁，这表示幻象电源已经启",
+        "notes": [
+          "'HI-2' -> 'HI-Z' (OCR Z→2)"
+        ]
+      },
+      {
+        "page": 10,
+        "half": "L",
+        "stage": "ocr_line",
+        "before": "然后，提升PHONES旋钮就可以在耳机上听到声音。如果你想用监听音箱来听，那么就调高MONITOR LEVEL.控制器。",
+        "after": "然后，提升PHONES旋钮就可以在耳机上听到声音。如果你想用监听音箱来听，那么就调高MONITOR LEVEL控制器。",
+        "notes": [
+          "'MONITOR LEVEL\\\\.控制器' -> 'MONITOR LEVEL控制器' (OCR punctuation artefact)"
+        ]
+      },
+      {
+        "page": 10,
+        "half": "L",
+        "stage": "ocr_line",
+        "before": "注意！如果你正在使用话筒，那么在使用监听音箱监听的时候要主要不要产生回授。你需要保持一个较低的监听音",
+        "after": "注意！如果你正在使用话筒，那么在使用监听音箱监听的时候要注意不要产生回授。你需要保持一个较低的监听音",
+        "notes": [
+          "'的时候要主要不要产生回授' -> '的时候要注意不要产生回授' (OCR 注意→主要)"
+        ]
+      },
+      {
+        "page": 10,
+        "half": "R",
+        "stage": "paragraph",
+        "before": "现在你选择好了你的输入，设置好了音量并且可以开始监听它们了，是时候开始在DAW中录音了。接下来的几张图片是在Pro Tools First的界面中截取的，不过其中的一些步骤也同样适用于其他的DAW。请遵循你的DAW用户手册以进行合适的操作。如果你还没有这么做，请确保SSL 2已经在你的DAW中被选择为了音频设备。",
+        "after": "现在你选择好了你的输入，设置好了音量并且可以开始监听它们了，是时候开始在DAW中录音了。接下来的几张图片是在Pro Tools | First的界面中截取的，不过其中的一些步骤也同样适用于其他的DAW。请遵循你的DAW用户手册以进行合适的操作。如果你还没有这么做，请确保SSL 2已经在你的DAW中被选择为了音频设备。",
+        "notes": [
+          "'Pro Tools First' -> 'Pro Tools | First' (thin vertical bar missed by OCR)"
+        ]
+      },
+      {
+        "page": 11,
+        "half": "L",
+        "stage": "ocr_line",
+        "before": "SSL2",
+        "after": "SSL 2",
+        "notes": [
+          "'(?<![A-Za-z0-9])SSL2(?![A-Za-z0-9])' -> 'SSL 2' (missing space in product name)"
+        ]
+      },
+      {
+        "page": 11,
+        "half": "R",
+        "stage": "ocr_line",
+        "before": "你的DAW最常用的采样率是44.1kHz，这意味着模拟信号每秒钟会被采样44100次。SSL2支持所有主流的采样率，包括44.1 kHlz,48",
+        "after": "你的DAW最常用的采样率是44.1kHz，这意味着模拟信号每秒钟会被采样44100次。SSL 2支持所有主流的采样率，包括44.1 kHz,48",
+        "notes": [
+          "'kHlz' -> 'kHz' (OCR z→l)",
+          "'SSL2支持' -> 'SSL 2支持' (missing space in product name)"
+        ]
+      },
+      {
+        "page": 11,
+        "half": "R",
+        "stage": "ocr_line",
+        "before": "如果你是在Windows平台上工作，并且己经安装了USB音频驱动，你会注意到SSL USB Control Panel也会被安装到你的电脑上。这",
+        "after": "如果你是在Windows平台上工作，并且已经安装了USB音频驱动，你会注意到SSL USB Control Panel也会被安装到你的电脑上。这",
+        "notes": [
+          "'己经' -> '已经' (OCR 已→己)"
+        ]
+      },
+      {
+        "page": 11,
+        "half": "R",
+        "stage": "ocr_line",
+        "before": "你在SSL USB控制面板里面还能执行一项操作就是可以勾选一个叫做安全模式的东西。安全模式默认是钩上的，不过也可以不勾",
+        "after": "你在SSL USB控制面板里面还能执行一项操作就是可以勾选一个叫做安全模式的东西。安全模式默认是勾上的，不过也可以不勾",
+        "notes": [
+          "'钩上的' -> '勾上的' (OCR 勾→钩)"
+        ]
+      },
+      {
+        "page": 13,
+        "half": "R",
+        "stage": "ocr_line",
+        "before": "EN 55032:2015, Environment: Class B, EN 55103-2:2009, Environments: E1- E4.",
+        "after": "EN 55032:2015, Environment: Class B, EN 55103-2:2009, Environments: E1 - E4.",
+        "notes": [
+          "'E1-\\\\s*E4' -> 'E1 - E4' (missing spaces around dash)"
+        ]
+      },
+      {
+        "page": 13,
+        "half": "R",
+        "stage": "ocr_line",
+        "before": "和环境的方式循环再造。如需得更多有关在何处放置废弃产品以供循环再造的更多信息，请联络当地市政管理有关部门、居民垃",
+        "after": "和环境的方式循环再造。如需获得更多有关在何处放置废弃产品以供循环再造的更多信息，请联络当地市政管理有关部门、居民垃",
+        "notes": [
+          "'如需得更多' -> '如需获得更多' (OCR dropped 获)"
+        ]
+      }
+    ],
+    "low_confidence_line_rule": "confidence <= 0.35"
+  },
+  "warnings": {
+    "over_hard_limit": [],
+    "over_target_max": [],
+    "under_min_chunk_text": [
+      {
+        "chunk_id": "text-0742d295-0051",
+        "token_count": 38,
+        "heading_path": [
+          "问题帮助 & FAQ"
+        ],
+        "reason": "text chunk below min_chunk_tokens (38 < 100); no same-chapter text neighbour (chapter boundary)"
+      }
+    ],
+    "text_chunks_below_target_min": [
+      {
+        "chunk_id": "text-0742d295-0017",
+        "token_count": 312,
+        "heading_path": [
+          "前控制面板",
+          "监听部分"
+        ]
+      },
+      {
+        "chunk_id": "text-0742d295-0019",
+        "token_count": 351,
+        "heading_path": [
+          "后面板连接"
+        ]
+      },
+      {
+        "chunk_id": "text-0742d295-0037",
+        "token_count": 174,
+        "heading_path": [
+          "SSL USB 控制面板（仅Windows）"
+        ]
+      },
+      {
+        "chunk_id": "text-0742d295-0039",
+        "token_count": 101,
+        "heading_path": [
+          "技术参数"
+        ]
+      },
+      {
+        "chunk_id": "text-0742d295-0051",
+        "token_count": 38,
+        "heading_path": [
+          "问题帮助 & FAQ"
+        ]
+      },
+      {
+        "chunk_id": "text-0742d295-0053",
+        "token_count": 443,
+        "heading_path": [
+          "重要的安全提示"
+        ]
+      }
+    ],
+    "suspected_broken_tables": [],
+    "suspected_broken_code": [],
+    "low_confidence_pages": [
+      {
+        "type": "low_confidence_page",
+        "page": 4,
+        "half": "R",
+        "book_page": 5,
+        "avg_confidence": 0.575,
+        "low_confidence_ratio": 0.0,
+        "line_count": 20,
+        "message": "OCR average confidence is low; review this page manually"
+      },
+      {
+        "type": "low_confidence_page",
+        "page": 6,
+        "half": "L",
+        "book_page": 8,
+        "avg_confidence": 0.5556,
+        "low_confidence_ratio": 0.0,
+        "line_count": 18,
+        "message": "OCR average confidence is low; review this page manually"
+      }
+    ],
+    "low_confidence_lines": [
+      {
+        "type": "low_confidence_line",
+        "page": 4,
+        "half": "L",
+        "bbox": [
+          52.6,
+          154.2,
+          78.2,
+          165.2
+        ],
+        "confidence": 0.3,
+        "text": "SSL 2",
+        "message": "OCR line kept in chunk content but flagged for manual review"
+      },
+      {
+        "type": "low_confidence_line",
+        "page": 7,
+        "half": "R",
+        "bbox": [
+          636.8,
+          489.4,
+          806.7,
+          499.3
+        ],
+        "confidence": 0.3,
+        "text": "4 - USB 2.0 Port ：’C’Type Connector",
+        "message": "OCR line kept in chunk content but flagged for manual review"
+      },
+      {
+        "type": "low_confidence_line",
+        "page": 14,
+        "half": "L",
+        "bbox": [
+          35.5,
+          486.9,
+          58.7,
+          498.0
+        ],
+        "confidence": 0.3,
+        "text": "气温：",
+        "message": "OCR line kept in chunk content but flagged for manual review"
+      }
+    ],
+    "unmapped_headings": [],
+    "figure_ocr_text_low_confidence": [
+      {
+        "image_id": "image_p04_02",
+        "page": 4,
+        "ocr_confidence": 0.5
+      },
+      {
+        "image_id": "image_p05_02",
+        "page": 5,
+        "ocr_confidence": 0.5
+      },
+      {
+        "image_id": "image_p05_03",
+        "page": 5,
+        "ocr_confidence": 0.5
+      },
+      {
+        "image_id": "image_p05_04",
+        "page": 5,
+        "ocr_confidence": 0.5
+      },
+      {
+        "image_id": "image_p06_01",
+        "page": 6,
+        "ocr_confidence": 0.5
+      },
+      {
+        "image_id": "image_p06_02",
+        "page": 6,
+        "ocr_confidence": 0.5
+      },
+      {
+        "image_id": "image_p10_01",
+        "page": 10,
+        "ocr_confidence": 0.5909
+      },
+      {
+        "image_id": "image_p10_03",
+        "page": 10,
+        "ocr_confidence": 0.5
+      },
+      {
+        "image_id": "image_p11_01",
+        "page": 11,
+        "ocr_confidence": 0.5962
+      },
+      {
+        "image_id": "image_p11_02",
+        "page": 11,
+        "ocr_confidence": 0.5
+      },
+      {
+        "image_id": "image_p11_03",
+        "page": 11,
+        "ocr_confidence": 0.5
+      },
+      {
+        "image_id": "image_p11_04",
+        "page": 11,
+        "ocr_confidence": 0.5
+      }
+    ],
+    "other_warnings": [],
+    "vector_figure_candidates": [],
+    "note": "OCR confidence warnings use Vision's coarse buckets (1.0/0.5/0.3); 0.5 is normal for mixed Chinese-Latin lines, <=0.35 is treated as uncertain."
+  },
+  "validation": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "chunk_ids_unique",
+        "passed": true,
+        "detail": "54 chunks"
+      },
+      {
+        "name": "chunk_index_contiguous",
+        "passed": true,
+        "detail": "indices 0..53"
+      },
+      {
+        "name": "chunk_type_partition",
+        "passed": true,
+        "detail": "each output file contains only its chunk type"
+      },
+      {
+        "name": "required_fields_present",
+        "passed": true,
+        "detail": "missing=[]"
+      },
+      {
+        "name": "no_chunk_over_hard_max",
+        "passed": true,
+        "detail": "hard_max=8192; over=[]"
+      },
+      {
+        "name": "token_count_matches_tokenizer",
+        "passed": true,
+        "detail": "mismatches=[]"
+      },
+      {
+        "name": "embedding_text_is_heading_path_plus_content",
+        "passed": true,
+        "detail": "mismatches=[]"
+      },
+      {
+        "name": "content_hash_matches",
+        "passed": true,
+        "detail": "mismatches=[]"
+      },
+      {
+        "name": "code_fences_balanced",
+        "passed": true,
+        "detail": "unbalanced=[]"
+      },
+      {
+        "name": "prev_next_chain_consistent",
+        "passed": true,
+        "detail": "broken=[]"
+      },
+      {
+        "name": "related_chunk_ids_exist",
+        "passed": true,
+        "detail": "bad=[]"
+      },
+      {
+        "name": "table_structure_and_assets",
+        "passed": true,
+        "detail": "problems=[]"
+      },
+      {
+        "name": "image_assets_and_ids",
+        "passed": true,
+        "detail": "problems=[]"
+      },
+      {
+        "name": "placeholders_and_related_ids_bidirectional",
+        "passed": true,
+        "detail": "problems=[]"
+      },
+      {
+        "name": "no_empty_content",
+        "passed": true,
+        "detail": "empty=[]"
+      },
+      {
+        "name": "page_ranges_valid",
+        "passed": true,
+        "detail": "bad=[]"
+      },
+      {
+        "name": "doc_id_source_parser_consistent",
+        "passed": true,
+        "detail": "bad=[]"
+      },
+      {
+        "name": "text_code_metadata_consistent",
+        "passed": true,
+        "detail": "bad=[]"
+      }
+    ],
+    "errors": [],
+    "chunk_count": 54
+  },
+  "outputs": {
+    "text_chunks": "text_chunks.json",
+    "table_chunks": "table_chunks.json",
+    "image_chunks": "image_chunks.json",
+    "preview": "preview.md",
+    "report": "report.json",
+    "images_dir": "assets/images",
+    "tables_dir": "assets/tables"
+  }
+}

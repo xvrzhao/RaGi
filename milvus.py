@@ -326,14 +326,14 @@ if __name__ == "__main__":
     operator = MilvusOperator(collection_name="chunks")
     operator.create_collection()
 
-    # 1. 从单独的 JSON 文件加载 chunk 数据
-    chunks_path = Path(__file__).with_name("chunks.json")
-    chunks = load_chunks(chunks_path)
-    print(f">>> 从 {chunks_path.name} 加载 {len(chunks)} 条 chunks")
+    # # 1. 从单独的 JSON 文件加载 chunk 数据
+    # chunks_path = Path(__file__).with_name("chunks.json")
+    # chunks = load_chunks(chunks_path)
+    # print(f">>> 从 {chunks_path.name} 加载 {len(chunks)} 条 chunks")
 
-    # 2. 向量化并入库
-    n = operator.insert_chunks(chunks)
-    print(f">>> 入库 {n} 条")
+    # # 2. 向量化并入库
+    # n = operator.insert_chunks(chunks)
+    # print(f">>> 入库 {n} 条")
 
     # 3. 四种检索方式对比
     query = "milvus如何查看和操作数据"
