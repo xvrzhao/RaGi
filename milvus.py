@@ -16,8 +16,14 @@ Milvus 向量数据库操作：主 collection（text + table）与 image collect
      * ``dense_embedding``：caption 的 BGE-M3 稠密向量；
      * ``sparse_embedding``：caption 的 BGE-M3 稀疏向量；
      * ``image_embedding``：图片自身的 CLIP 类多模态向量；
-   - 由于 VLM/CLIP 方案尚未接入，**image 相关的插入/检索方法只接收现成参数**：
-     调用方需要自己准备好 caption 文本、标量字段以及已经算好的三个向量。
+   - 检索时三路都用**用户文本 query** 的向量：
+     * ``dense_embedding`` / ``sparse_embedding``：用 BGE-M3 编码 query，
+       与主 collection 一样在类内调用 BGE-M3 完成编码；
+     * ``image_embedding``：用与入库图片同一 CLIP 类模型的**文本编码器**编码 query，
+       使查询文本和图片向量处于同一向量空间（即文本搜图，而不是以图搜图）。
+   - 由于 VLM/CLIP 方案尚未接入，image collection 的**插入**以及**多模态查询向量**
+     只接收现成参数：调用方需要自己准备好 caption 文本、标量字段、三个入库向量，
+     以及 CLIP 文本编码器生成的查询向量。
 
 设计约定（很重要）：
 - 本文件**不导入/解析任何 JSON 数据**，也不知道上游 JSON 的字段结构；
@@ -344,69 +350,13 @@ class MilvusOperator:
 
         return index_params
 
-    def _validate_existing_collection(
-        self,
-        collection_name: str,
-        expected_fields: list[str],
-        expected_vector_dims: dict[str, int] | None = None,
-    ) -> None:
-        """检查已存在的 collection 是否与当前 schema 兼容。
+    def create_main_collection(self) -> None:
+        """创建主 collection（text + table）。
 
-        为什么要检查：Milvus 的 collection 一旦创建，schema 不能直接修改。
-        如果本地已经存在旧版 ``chunks`` collection（字段名/维度不同），
-        直接插入会报错。这里默认给出明确错误，只有调用方显式传 recreate=True
-        才会删表重建，避免误删数据。
-        """
-        description = self.client.describe_collection(collection_name)
-        fields = description.get("fields", []) if isinstance(description, dict) else []
-        existing_names = {field.get("name") for field in fields}
-
-        if existing_names != set(expected_fields):
-            raise RuntimeError(
-                f"collection '{collection_name}' 已存在但 schema 不兼容。"
-                f"现有字段: {sorted(existing_names)}; 期望字段: {sorted(expected_fields)}。"
-                f"如需重建，请显式调用 create_*_collection(recreate=True)。"
-            )
-
-        if expected_vector_dims:
-            for field in fields:
-                name = field.get("name")
-                if name not in expected_vector_dims:
-                    continue
-                params = field.get("params") or {}
-                dim = params.get("dim")
-                if dim is not None and int(dim) != expected_vector_dims[name]:
-                    raise RuntimeError(
-                        f"collection '{collection_name}' 的字段 '{name}' 维度为 {dim}，"
-                        f"期望 {expected_vector_dims[name]}；请用 recreate=True 重建。"
-                    )
-
-    def create_main_collection(self, recreate: bool = False) -> None:
-        """创建/加载主 collection（text + table）。
-
-        参数：
-        - recreate: 为 True 时先删除同名 collection 再按新 schema 创建；
-          默认 False：若同名 collection 已存在且 schema 兼容则直接复用，
-          不兼容则抛错，避免静默 destructive 操作。
+        约定：调用前该 collection 不存在（例如首次初始化时调用一次）。
         """
         schema = self._build_main_schema()
         index_params = self._build_main_index_params()
-
-        if self.client.has_collection(self.main_collection_name):
-            if recreate:
-                print(f">>> 删除旧 collection: {self.main_collection_name}")
-                self.client.drop_collection(self.main_collection_name)
-            else:
-                # 只做字段名和向量维度校验，不修改已有数据
-                expected_fields = [field.name for field in schema.fields]
-                self._validate_existing_collection(
-                    self.main_collection_name,
-                    expected_fields,
-                    {self.DENSE_FIELD: self.TEXT_DENSE_DIM},
-                )
-                self.client.load_collection(self.main_collection_name)
-                print(f">>> 复用已存在的 collection: {self.main_collection_name}")
-                return
 
         print(f">>> 创建主 collection: {self.main_collection_name}")
         self.client.create_collection(
@@ -781,33 +731,13 @@ class MilvusOperator:
 
         return index_params
 
-    def create_image_collection(self, recreate: bool = False) -> None:
-        """创建/加载 image collection（image_chunks）。
+    def create_image_collection(self) -> None:
+        """创建 image collection（image_chunks）。
 
-        参数：
-        - recreate: True 时先删除同名 collection 再按新 schema 创建；
-          False 时若已存在且 schema 兼容则复用，不兼容则报错。
+        约定：调用前该 collection 不存在（例如首次初始化时调用一次）。
         """
         schema = self._build_image_schema()
         index_params = self._build_image_index_params()
-
-        if self.client.has_collection(self.image_collection_name):
-            if recreate:
-                print(f">>> 删除旧 collection: {self.image_collection_name}")
-                self.client.drop_collection(self.image_collection_name)
-            else:
-                expected_fields = [field.name for field in schema.fields]
-                self._validate_existing_collection(
-                    self.image_collection_name,
-                    expected_fields,
-                    {
-                        self.DENSE_FIELD: self.TEXT_DENSE_DIM,
-                        self.IMAGE_VECTOR_FIELD: self.multimodal_dim,
-                    },
-                )
-                self.client.load_collection(self.image_collection_name)
-                print(f">>> 复用已存在的 collection: {self.image_collection_name}")
-                return
 
         print(f">>> 创建 image collection: {self.image_collection_name}")
         self.client.create_collection(
@@ -907,24 +837,28 @@ class MilvusOperator:
 
     def image_dense_search(
         self,
-        query_dense: list[float],
+        query: str,
         top_k: int = 3,
         filter: str = "",
         score_threshold: float | None = None,
     ) -> list[dict[str, Any]]:
-        """image collection：用 caption 的稠密向量检索图片。
+        """image collection：用用户文本 query 检索 caption 的稠密向量。
+
+        本方法内部用 BGE-M3 把 query 编码成 1024 维稠密向量，
+        再与入库时 caption 的 ``dense_embedding`` 做 COSINE 相似度检索。
 
         参数：
-        - query_dense: 已算好的查询稠密向量（1024 维；由调用方使用 BGE-M3 生成）；
+        - query: 用户文本 query；
         - top_k: 返回数量；
         - filter: Milvus 过滤表达式（可选）；
         - score_threshold: 低于该余弦分数的结果不返回。
         """
+        dense_vector, _ = self._encode_query(query)
         self.client.load_collection(self.image_collection_name)
 
         hits = self.client.search(
             collection_name=self.image_collection_name,
-            data=[query_dense],
+            data=[dense_vector],
             anns_field=self.DENSE_FIELD,
             limit=top_k,
             filter=filter,
@@ -942,17 +876,28 @@ class MilvusOperator:
 
     def image_sparse_search(
         self,
-        query_sparse: dict[int, float],
+        query: str,
         top_k: int = 3,
         filter: str = "",
         score_threshold: float | None = None,
     ) -> list[dict[str, Any]]:
-        """image collection：用 caption 的稀疏向量检索图片（IP 内积）。"""
+        """image collection：用用户文本 query 检索 caption 的稀疏向量（IP 内积）。
+
+        本方法内部用 BGE-M3 把 query 编码成稀疏词权重（dict[token_id, weight]），
+        再与入库时 caption 的 ``sparse_embedding`` 做 IP 相似度检索。
+
+        参数：
+        - query: 用户文本 query；
+        - top_k: 返回数量；
+        - filter: Milvus 过滤表达式（可选）；
+        - score_threshold: 低于该内积分数的结果不返回。
+        """
+        _, sparse_vector = self._encode_query(query)
         self.client.load_collection(self.image_collection_name)
 
         hits = self.client.search(
             collection_name=self.image_collection_name,
-            data=[query_sparse],
+            data=[sparse_vector],
             anns_field=self.SPARSE_FIELD,
             limit=top_k,
             filter=filter,
@@ -970,23 +915,30 @@ class MilvusOperator:
 
     def image_multimodal_search(
         self,
-        query_image_embedding: list[float],
+        query_multimodal_embedding: list[float],
         top_k: int = 3,
         filter: str = "",
         score_threshold: float | None = None,
     ) -> list[dict[str, Any]]:
-        """image collection：用图片自身的多模态向量检索图片（以图搜图）。
+        """image collection：用查询文本的多模态向量检索图片（文本搜图）。
+
+        注意：这里检索的是 ``image_embedding`` 字段（入库时由 CLIP 类模型的
+        图像编码器对图片编码得到），但查询向量必须是**同一模型的文本编码器**
+        对用户文本 query 编码得到的向量。这样文本向量和图片向量处在同一个
+        多模态向量空间中，才能直接用余弦相似度匹配。
+        不能传入 BGE-M3 的向量（它在另一个语义空间，维度也可能不同）。
 
         参数：
-        - query_image_embedding: 已算好的查询图片向量（由调用方用 CLIP 类模型生成），
-          维度必须等于建表时的 ``multimodal_dim``；
+        - query_multimodal_embedding: 已算好的查询文本多模态向量
+          （由调用方用 CLIP 类模型的文本编码器生成），维度必须等于建表时的
+          ``multimodal_dim``；
         - score_threshold: 低于该余弦分数的结果不返回。
         """
         self.client.load_collection(self.image_collection_name)
 
         hits = self.client.search(
             collection_name=self.image_collection_name,
-            data=[query_image_embedding],
+            data=[query_multimodal_embedding],
             anns_field=self.IMAGE_VECTOR_FIELD,
             limit=top_k,
             filter=filter,
@@ -1004,126 +956,99 @@ class MilvusOperator:
 
     def image_hybrid_search(
         self,
-        query_dense: list[float] | None = None,
-        query_sparse: dict[int, float] | None = None,
-        query_image_embedding: list[float] | None = None,
+        query: str,
+        query_multimodal_embedding: list[float] | None = None,
         top_k: int = 3,
         candidate_k: int | None = None,
         rrf_k: int = 60,
         filter: str = "",
-        route_score_thresholds: dict[str, float] | None = None,
         score_threshold: float | None = None,
     ) -> list[dict[str, Any]]:
-        """image collection 三路检索 + RRF 融合。
+        """image collection 三路文本检索 + Milvus 内置 RRF 融合。
 
-        image collection 的检索由三路组成：
-        1. dense  ：caption 的稠密向量（BGE-M3，COSINE）；
-        2. sparse ：caption 的稀疏向量（BGE-M3，IP）；
-        3. image  ：图片自身的多模态向量（CLIP 类，COSINE）。
+        三路都来自**同一个用户文本 query**，只是用不同模型编码：
+        1. dense  ：BGE-M3 稠密向量 → 匹配 ``dense_embedding``（caption 向量，COSINE）；
+        2. sparse ：BGE-M3 稀疏向量 → 匹配 ``sparse_embedding``（caption 向量，IP）；
+        3. 多模态 ：CLIP 类模型的文本编码器向量 → 匹配 ``image_embedding``
+           （图片向量，COSINE；与图片编码器共享同一个向量空间）。
 
-        调用方至少提供一路查询向量；提供几路就融合几路。
-        注意：三路原始分数含义不同，不能直接相加，因此用 RRF 只按排名融合。
+        dense / sparse 两路的查询向量由本方法内部调用 BGE-M3 编码 ``query`` 得到；
+        多模态一路依赖尚未接入的 CLIP 类模型，因此由调用方传入
+        ``query_multimodal_embedding``。传入该向量时执行三路检索，不传则只做
+        caption 的 dense + sparse 两路融合。
+
+        本方法直接使用 Milvus 内置的 ``hybrid_search`` + ``RRFRanker``：
+        多路检索和 RRF 融合都在 Milvus 服务端完成，客户端只需拿最终 top_k。
+
+        RRF（Reciprocal Rank Fusion）公式：
+            RRF(d) = Σ_i 1 / (rrf_k + rank_i(d))
+        因为各路分数的含义和量纲不同（COSINE / IP / 多模态 COSINE），
+        不能直接相加，所以只按各路排名融合。
 
         参数：
-        - query_dense / query_sparse / query_image_embedding: 已算好的查询向量；
+        - query: 用户文本 query；
+        - query_multimodal_embedding: 已算好的查询文本多模态向量
+          （由调用方用 CLIP 类模型的文本编码器生成），维度等于 ``multimodal_dim``；
         - top_k: 最终返回数量；
-        - candidate_k: 每一路先取的候选数量，默认 top_k * 4；
+        - candidate_k: 每一路在服务端先取的候选数量，默认 top_k * 4；
         - rrf_k: RRF 平滑参数（常取 60）；
-        - filter: Milvus 标量过滤表达式；
-        - route_score_thresholds: 对单路原始分数做阈值过滤，key 使用
-          ``"dense"`` / ``"sparse"`` / ``"image"``，例如 {"dense": 0.6}；
-        - score_threshold: 对最终 RRF 融合分 ``score`` 做阈值过滤。
-          注意 RRF 分数量纲（通常约 0.01~0.05）与余弦/内积不同，阈值请按 RRF 设定。
+        - filter: Milvus 标量过滤表达式（每路都会应用）；
+        - score_threshold: 拿到融合结果后，在客户端按最终 RRF 分 ``score`` 过滤。
+          注意 RRF 分数量纲（通常约 0.01~0.1）与余弦/内积不同，阈值请按 RRF 设定。
 
-        返回：按融合分 ``score``（等于 ``rrf_score``）降序排列的图片结果，
-        每条结果还保留各路 ``*_rank`` / ``*_score`` 便于调试。
+        返回：按融合分 ``score`` 降序排列的图片结果（``rrf_score`` 与 ``score`` 相同）。
         """
-        if query_dense is None and query_sparse is None and query_image_embedding is None:
-            raise ValueError(
-                "image_hybrid_search 至少需要提供一种查询向量："
-                "query_dense、query_sparse 或 query_image_embedding"
-            )
-
         if candidate_k is None:
             candidate_k = top_k * 4
 
-        thresholds = route_score_thresholds or {}
+        # 用同一个文本 query 生成 caption 检索需要的两种 BGE-M3 向量
+        dense_vector, sparse_vector = self._encode_query(query)
 
-        # 收集实际参与检索的路由：(路由名, 该路结果)
-        routes: list[tuple[str, list[dict[str, Any]]]] = []
-        if query_dense is not None:
-            routes.append(
-                (
-                    "dense",
-                    self.image_dense_search(
-                        query_dense,
-                        top_k=candidate_k,
-                        filter=filter,
-                        score_threshold=thresholds.get("dense"),
-                    ),
-                )
-            )
-        if query_sparse is not None:
-            routes.append(
-                (
-                    "sparse",
-                    self.image_sparse_search(
-                        query_sparse,
-                        top_k=candidate_k,
-                        filter=filter,
-                        score_threshold=thresholds.get("sparse"),
-                    ),
-                )
-            )
-        if query_image_embedding is not None:
-            routes.append(
-                (
-                    "image",
-                    self.image_multimodal_search(
-                        query_image_embedding,
-                        top_k=candidate_k,
-                        filter=filter,
-                        score_threshold=thresholds.get("image"),
-                    ),
+        # 每一路封装成一个 AnnSearchRequest（数据、检索字段、参数、候选数、过滤条件）
+        requests = [
+            AnnSearchRequest(
+                data=[dense_vector],
+                anns_field=self.DENSE_FIELD,
+                param={"metric_type": "COSINE", "params": {"ef": 64}},
+                limit=candidate_k,
+                filter=filter or None,
+            ),
+            AnnSearchRequest(
+                data=[sparse_vector],
+                anns_field=self.SPARSE_FIELD,
+                param={"metric_type": "IP", "params": {"drop_ratio_search": 0.2}},
+                limit=candidate_k,
+                filter=filter or None,
+            ),
+        ]
+        if query_multimodal_embedding is not None:
+            requests.append(
+                AnnSearchRequest(
+                    data=[query_multimodal_embedding],
+                    anns_field=self.IMAGE_VECTOR_FIELD,
+                    param={"metric_type": "COSINE", "params": {"ef": 64}},
+                    limit=candidate_k,
+                    filter=filter or None,
                 )
             )
 
-        # 用 image_id 作为融合 key
-        fused: dict[str, dict[str, Any]] = {}
+        self.client.load_collection(self.image_collection_name)
 
-        def merge_route(route_name: str, hits: list[dict[str, Any]]) -> None:
-            for rank, hit in enumerate(hits, start=1):
-                image_id = hit["image_id"]
-                item = fused.get(image_id)
-                if item is None:
-                    base = {k: v for k, v in hit.items() if k != "score"}
-                    item = {
-                        **base,
-                        "score": 0.0,
-                        "rrf_score": 0.0,
-                        "dense_rank": None,
-                        "dense_score": None,
-                        "sparse_rank": None,
-                        "sparse_score": None,
-                        "image_rank": None,
-                        "image_score": None,
-                    }
-                    fused[image_id] = item
-                item[f"{route_name}_rank"] = rank
-                item[f"{route_name}_score"] = hit["score"]
-                item["rrf_score"] += 1.0 / (rrf_k + rank)
+        # Milvus 原生 hybrid_search：服务端执行多路检索并用 RRFRanker 融合
+        hits = self.client.hybrid_search(
+            collection_name=self.image_collection_name,
+            reqs=requests,
+            ranker=RRFRanker(k=rrf_k),
+            limit=top_k,
+            output_fields=self.IMAGE_OUTPUT_FIELDS,
+        )[0]
 
-        for route_name, route_hits in routes:
-            merge_route(route_name, route_hits)
-
-        results = sorted(fused.values(), key=lambda item: item["rrf_score"], reverse=True)
+        results = self._format_hits(hits, "image_id")
         for item in results:
-            item["score"] = item["rrf_score"]
+            # 融合分同时放到 rrf_score，方便与手动 RRF 的字段保持一致
+            item["rrf_score"] = item["score"]
 
-        if score_threshold is not None:
-            results = [item for item in results if item["score"] >= score_threshold]
-
-        return results[:top_k]
+        return self._apply_score_threshold(results, score_threshold)
 
 
 if __name__ == "__main__":
@@ -1221,13 +1146,17 @@ if __name__ == "__main__":
     for row in operator.get_tables_by_ids(["table_p01_01"]):
         print(row["table_id"], row["table_title"], row["content"][:40])
 
-    # ========== image collection 演示（只传现成向量与字段） ==========
+    # ========== image collection 演示 ==========
     operator.create_image_collection()
 
-    # 示例向量：真实场景下 caption 的 dense/sparse 由 BGE-M3 计算，
-    # image_embedding 由 CLIP 类模型计算；这里仅用固定值演示接口。
+    # 入库向量（示例用固定值）：真实场景下 caption 的 dense/sparse 由 BGE-M3 计算，
+    # 入库的 image_embedding 由 CLIP 类模型的图像编码器计算。
+    # 查询时 dense/sparse 由 image_*_search 内部调用 BGE-M3 编码 query；
+    # 多模态查询向量由 CLIP 类模型的文本编码器生成（与入库图片编码器同一模型），
+    # 这里同样用固定值演示接口。
     demo_dense = [1.0 / MilvusOperator.TEXT_DENSE_DIM] * MilvusOperator.TEXT_DENSE_DIM
     demo_image_vec = [1.0 / operator.multimodal_dim] * operator.multimodal_dim
+    demo_multimodal_query = [1.0 / operator.multimodal_dim] * operator.multimodal_dim
     demo_sparse = {101: 1.0, 202: 0.5}
 
     sample_image_rows = [
@@ -1257,20 +1186,19 @@ if __name__ == "__main__":
     inserted_images = operator.insert_image_rows(sample_image_rows)
     print(f"\n>>> image collection 插入 {inserted_images} 行")
 
-    print("\n===== image collection：caption 稠密检索 =====")
-    for hit in operator.image_dense_search(demo_dense, top_k=2, score_threshold=0.0):
+    print("\n===== image collection：caption 稠密检索（文本 query） =====")
+    for hit in operator.image_dense_search(query, top_k=2, score_threshold=0.0):
         print(hit["image_id"], hit["score"], hit["caption"][:50])
-    print("\n===== image collection：caption 稀疏检索 =====")
-    for hit in operator.image_sparse_search(demo_sparse, top_k=2):
+    print("\n===== image collection：caption 稀疏检索（文本 query） =====")
+    for hit in operator.image_sparse_search(query, top_k=2):
         print(hit["image_id"], hit["score"], hit["caption"][:50])
-    print("\n===== image collection：图片多模态检索 =====")
-    for hit in operator.image_multimodal_search(demo_image_vec, top_k=2):
+    print("\n===== image collection：多模态向量检索（文本 query 的 CLIP 文本向量） =====")
+    for hit in operator.image_multimodal_search(demo_multimodal_query, top_k=2):
         print(hit["image_id"], hit["score"], hit["caption"][:50])
-    print("\n===== image collection：三路融合（RRF） =====")
+    print("\n===== image collection：三路文本检索 + 内置 RRF 融合 =====")
     for hit in operator.image_hybrid_search(
-        query_dense=demo_dense,
-        query_sparse=demo_sparse,
-        query_image_embedding=demo_image_vec,
+        query,
+        query_multimodal_embedding=demo_multimodal_query,
         top_k=2,
     ):
         print(hit["image_id"], hit["score"], hit["caption"][:50])
