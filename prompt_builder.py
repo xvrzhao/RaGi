@@ -14,7 +14,11 @@ LangChain message list。
 2. ``build_prompt_messages``：
    - 对 image collection 的检索结果按 score 阈值过滤、按 image_id 去重；
    - 把主结果 text 中的 ``[表: table_id]`` 替换为对应 table chunk 的内容；
-   - 把主结果 text 中的 ``[图: image_id]`` 替换为 LangChain 多模态内容块；
+   - 把主结果 text 中的 ``[图: image_id]`` 替换为 LangChain 多模态内容块：
+     * 优先从过滤后的高分图片结果中按 image_id 匹配（匹配到的图片不再追加到末尾）；
+     * 高分结果里没有该 image_id 时，从 ``image_asset_dir`` 本地目录按
+       ``{image_id}.png`` / .jpg / .jpeg / .webp 查找，读成 base64 data URI 插入；
+     * 本地也找不到时保留原占位符文本并告警；
    - 把未被占位符引用但 score 达标的高分图片追加到上下文末尾；
    - 最终返回 ``list[BaseMessage]``（SystemMessage + HumanMessage）。
 
@@ -34,8 +38,11 @@ LLM 接收图片时，消息的 content 可以是一个“内容块列表”，�
 
 from __future__ import annotations
 
+import base64
 import logging
+import mimetypes
 import re
+from pathlib import Path
 from typing import Any, Callable
 
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
@@ -55,6 +62,9 @@ DEFAULT_SYSTEM_PROMPT = (
     "并在回答中尽量注明参考的页码或章节。若某些图片或表格占位符未能解析，"
     "请根据已有文字信息作答，必要时说明信息缺失，不要编造不存在的内容。"
 )
+
+# 本地回退查找图片时依次尝试的扩展名
+LOCAL_IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".webp")
 
 
 # ---------------------------------------------------------------------------
@@ -170,6 +180,95 @@ def _to_number(value: Any) -> float:
 def _default_image_url(image_result: dict[str, Any]) -> str:
     """默认图片 URL 构造：直接返回 image 结果里的 image_uri。"""
     return str(image_result.get("image_uri") or "")
+
+
+def _load_local_image_data_uri(
+    image_asset_dir: Path,
+    image_id: str,
+) -> str | None:
+    """在本地图片目录中按 image_id 查找图片并转成 base64 data URI。
+
+    依次尝试 ``.png`` / ``.jpg`` / ``.jpeg`` / ``.webp``。
+    找不到、image_id 含路径分隔符或读取失败时返回 None。
+    """
+    # 防止占位符里的 id 带路径分隔符导致越出图片目录
+    if not image_id or Path(image_id).name != image_id:
+        logger.warning("图片 image_id 不合法，跳过本地查找: %r", image_id)
+        return None
+
+    for extension in LOCAL_IMAGE_EXTENSIONS:
+        image_path = image_asset_dir / f"{image_id}{extension}"
+        if not image_path.is_file():
+            continue
+        try:
+            data = image_path.read_bytes()
+        except OSError as exc:
+            logger.warning("读取本地图片失败 %s: %s", image_path, exc)
+            return None
+        mime_type = (
+            mimetypes.guess_type(str(image_path))[0] or "application/octet-stream"
+        )
+        encoded = base64.b64encode(data).decode("ascii")
+        return f"data:{mime_type};base64,{encoded}"
+
+    return None
+
+
+def build_local_image_url_builder(
+    base_dir: str | Path,
+    *,
+    as_data_uri: bool = True,
+) -> Callable[[dict[str, Any]], str]:
+    """构造一个从本地目录读取图片的 ``image_url_builder``。
+
+    使用场景：image collection 中存的 ``image_uri`` 是相对路径
+    （例如 ``assets/images/image_p04_01.png``，相对于 ``rag_output``）。
+    多数 LLM API 不能直接访问本地相对路径，因此这里把图片文件读成 base64
+    data URI，作为 ``image_url`` 内容块的 url 传给 LLM。
+
+    参数：
+    - base_dir: 本地图片根目录，例如 ``pdf-rag-chunker/rag_output``；
+      如果 ``image_uri`` 本身是绝对路径则直接使用该路径。
+    - as_data_uri: True 返回 ``data:image/png;base64,...``；False 返回解析后的
+      绝对路径字符串。
+
+    返回：接收一条图片检索结果、返回 url 字符串的回调；文件不存在或读取失败时
+    记录 warning 并返回空字符串（``build_prompt_messages`` 会保留占位符）。
+    """
+    root = Path(base_dir).resolve()
+
+    def builder(image_result: dict[str, Any]) -> str:
+        image_uri = str(image_result.get("image_uri") or "").strip()
+        if not image_uri:
+            return ""
+
+        # 已经是网络 URL / data URI 时直接透传
+        if image_uri.startswith(("http://", "https://", "data:")):
+            return image_uri
+
+        image_path = Path(image_uri)
+        if not image_path.is_absolute():
+            image_path = root / image_path
+        image_path = image_path.resolve()
+
+        if not image_path.is_file():
+            logger.warning("本地图片文件不存在，无法加载: %s", image_path)
+            return ""
+
+        if not as_data_uri:
+            return str(image_path)
+
+        try:
+            data = image_path.read_bytes()
+        except OSError as exc:
+            logger.warning("读取本地图片失败 %s: %s", image_path, exc)
+            return ""
+
+        mime_type = mimetypes.guess_type(str(image_path))[0] or "application/octet-stream"
+        encoded = base64.b64encode(data).decode("ascii")
+        return f"data:{mime_type};base64,{encoded}"
+
+    return builder
 
 
 def _filter_and_dedupe_images(
@@ -293,6 +392,7 @@ def build_prompt_messages(
     score_key: str = "score",
     system_prompt: str | None = None,
     image_url_builder: Callable[[dict[str, Any]], str] | None = None,
+    image_asset_dir: str | Path | None = None,
 ) -> list[BaseMessage]:
     """把主 collection 与 image collection 的检索结果拼成 LangChain messages。
 
@@ -308,7 +408,12 @@ def build_prompt_messages(
     - score_key: 图片结果中用作 score 比较的字段名，默认 ``"score"``。
     - system_prompt: 自定义系统提示词；不传使用 ``DEFAULT_SYSTEM_PROMPT``。
     - image_url_builder: 自定义图片 URL 构造函数，输入一条图片结果，返回字符串 url
-      （例如把本地路径转成 base64 data URI）。默认直接返回 ``image_uri``。
+      （例如用 ``build_local_image_url_builder(rag_output_dir)`` 把本地相对路径转成
+      base64 data URI）。默认直接返回 ``image_uri``。只用于高分图片结果的图片块。
+    - image_asset_dir: 本地图片目录（例如 ``rag_output/assets/images``）。
+      当 text 中的 ``[图: image_id]`` 在高分图片结果里找不到对应 image_id 时，
+      会在这个目录按 ``{image_id}.png/.jpg/.jpeg/.webp`` 查找并转成 base64
+      data URI 插入；目录中也没有时保留原占位符并告警。传 None 表示不做本地回退。
 
     处理步骤：
     1. 过滤并把 image_results 按 image_id 去重（保留最高分）；
@@ -317,15 +422,18 @@ def build_prompt_messages(
        - table chunk：如果它的 table_id 被某个 text 结果中的 ``[表: ...]`` 引用，
          则跳过独立输出（会在占位处替换出现）；否则单独输出其内容；
        - text chunk：先把 ``[表: table_id]`` 替换成 table 内容（找不到则保留占位符
-         并打 warning）；再把 ``[图: image_id]`` 按位置拆成文本块/图片块
-         （只有匹配到“过滤后高分图片”才插入图片块；否则保留原占位符文本）；
+         并打 warning）；再把 ``[图: image_id]`` 按位置拆成文本块/图片块：
+         * 优先匹配过滤后的高分图片结果，匹配到就插入对应图片块，且该图片不再追加到末尾；
+         * 高分结果中没有该 id 时，尝试从 image_asset_dir 本地目录加载图片并转成
+           base64 data URI 插入；
+         * 本地也找不到时保留原占位符文本并告警；
     4. 过滤后仍未被任何占位符引用的高分图片，按 score 从高到低追加到末尾；
     5. 返回 ``[SystemMessage, HumanMessage]``：
        SystemMessage 放系统指令；
        HumanMessage.content 是 content block 列表：用户问题 + 参考资料文本块 +
        穿插/追加的图片块。
 
-    注意：本函数不调用 Milvus、不编码、不出网；所有数据都来自传入的检索结果。
+    注意：本函数不调用 Milvus、不编码、不出网；所有数据都来自传入的检索结果与本地图片文件。
     """
     # ---------- 1) 图片结果过滤与去重 ----------
     image_by_id = _filter_and_dedupe_images(
@@ -333,6 +441,10 @@ def build_prompt_messages(
         image_score_threshold=image_score_threshold,
         score_key=score_key,
     )
+
+    # 本地回退目录；同一 image_id 在多个占位符出现时缓存读取结果，避免重复读文件
+    asset_dir = Path(image_asset_dir).resolve() if image_asset_dir is not None else None
+    local_image_cache: dict[str, str | None] = {}
 
     # ---------- 2) 收集表格并拼接 table 文本 ----------
     table_map = _build_table_map(main_results)
@@ -447,14 +559,36 @@ def build_prompt_messages(
             image_result = image_by_id.get(image_id)
 
             if image_result is None:
-                # 没检索到图片或分数低于阈值：保留原始占位符文本，不插入图片块
-                if image_id not in warned_missing_images:
-                    warned_missing_images.add(image_id)
-                    logger.warning(
-                        "图片占位符 [图: %s] 未匹配到高分图片结果，保留占位符文本",
-                        image_id,
-                    )
-                text_buffer.append(match.group(0))
+                # 高分图片结果里没有该 image_id：尝试从本地图片目录回退加载
+                local_url: str | None = None
+                if asset_dir is not None:
+                    if image_id in local_image_cache:
+                        local_url = local_image_cache[image_id]
+                    else:
+                        local_url = _load_local_image_data_uri(asset_dir, image_id)
+                        local_image_cache[image_id] = local_url
+
+                if local_url:
+                    # 找到本地图片：和命中高分图片一样，在占位符位置插入图片块
+                    flush_text_buffer()
+                    content_blocks.append(_make_image_block(local_url))
+                else:
+                    # 高分结果和本地文件都没有：保留原始占位符文本
+                    if image_id not in warned_missing_images:
+                        warned_missing_images.add(image_id)
+                        if asset_dir is None:
+                            logger.warning(
+                                "图片占位符 [图: %s] 未匹配到高分图片结果，"
+                                "且未提供 image_asset_dir，保留占位符文本",
+                                image_id,
+                            )
+                        else:
+                            logger.warning(
+                                "图片占位符 [图: %s] 未匹配到高分图片结果，"
+                                "且本地目录中未找到图片文件，保留占位符文本",
+                                image_id,
+                            )
+                    text_buffer.append(match.group(0))
             else:
                 # 匹配到高分图片：先冲出前面的文本，再插入图片块
                 flush_text_buffer()
