@@ -50,6 +50,7 @@
 1. text_chunks.json、table_chunks.json、image_chunks.json（UTF-8，中文不转义）。
 2. preview.md：按阅读顺序展示所有 chunk 及页码、token 数，便于人工核对。
 3. report.json：各类型数量、token 分布，以及告警（超限、疑似断裂的表格/代码、识别置信度低的页面）。
+4. 精简输出示例见 [examples/output_example.md](examples/output_example.md)，对齐其字段结构与文件组织即可；实际生成的大 JSON 按需抽查，不要整文件读取。
 
 # 八、代码要求
 - 解析、清理、分块、输出分模块实现，参数集中配置。

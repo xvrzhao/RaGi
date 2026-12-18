@@ -18,3 +18,8 @@ disable-model-invocation: true
 1. 先检查文档特征（是否扫描件、是否双栏、有无书签、表格和代码的形态）。
 2. 说明解析库选型及理由。
 3. 严格按 [chunking-spec.md](chunking-spec.md) 编写代码并在本地跑通。
+
+## 输出示例
+- 精简示例：[examples/output_example.md](examples/output_example.md)，按《SSL 2 声卡用户指南》的真实输出整理了字段结构、命名和关联关系。
+- 示例内置于 skill，仅用于对齐输出结构和字段格式，不要照搬示例中的文档内容。
+- 实际任务将代码和完整输出写到 `./pdf-rag-chunker/`（输出文件在 `./pdf-rag-chunker/chunk_output/`）；生成后不要一次性把完整 JSON 全部读入上下文，只抽看字段名或单条记录。
