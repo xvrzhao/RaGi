@@ -3,23 +3,27 @@ Prompt 拼接工具：把主 collection / image collection 的检索结果组装
 LangChain message list。
 
 这个模块位于 Milvus 存储层之外，不直接访问数据库、不调用任何模型，只做纯数据
-处理，职责有两块：
+处理。检索结果是按 query 隔离的多 query 分组结构
+``[{"query": 问题, "results": [...]}, ...]``，本模块按每个 query 独立处理：
 
-1. ``complete_main_results_with_tables``：
+1. ``complete_main_results_with_tables`` / ``complete_grouped_main_results_with_tables``：
    检索阶段补查表格。主 collection 的 text chunk 内容里可能出现
    ``[表: table_id]`` 占位符；如果对应的 table chunk 不在本次主检索结果里，
    调用传入的 ``table_fetcher``（通常就是 ``MilvusOperator.get_tables_by_ids``）
-   把缺失的 table 行补进结果集。
+   把缺失的 table 行补进结果集。分组版本逐 query 处理，互不影响。
 
 2. ``build_prompt_messages``：
-   - 对 image collection 的检索结果按 score 阈值过滤、按 image_id 去重；
+   - 接收主检索分组 ``main_groups`` 与图片检索分组 ``image_groups``（按位置对齐）；
+   - 每个 query 独立分段，先输出 ``问题：{query}``，再输出该 query 的参考资料；
+   - 对当前分组图片结果按 score 阈值过滤、按 image_id 去重；
    - 把主结果 text 中的 ``[表: table_id]`` 替换为对应 table chunk 的内容；
    - 把主结果 text 中的 ``[图: image_id]`` 替换为 LangChain 多模态内容块：
-     * 优先从过滤后的高分图片结果中按 image_id 匹配（匹配到的图片不再追加到末尾）；
+     * 优先从当前分组过滤后的高分图片结果中按 image_id 匹配（匹配到的图片不再追加到末尾）；
      * 高分结果里没有该 image_id 时，从 ``image_asset_dir`` 本地目录按
        ``{image_id}.png`` / .jpg / .jpeg / .webp 查找，读成 base64 data URI 插入；
      * 本地也找不到时保留原占位符文本并告警；
-   - 把未被占位符引用但 score 达标的高分图片追加到上下文末尾；
+   - 当前分组未被占位符引用但 score 达标的高分图片追加到该分组末尾；
+   - 不同 query 分组之间不去重，重复内容保留在各自分组中；
    - 最终返回 ``list[BaseMessage]``（SystemMessage + HumanMessage）。
 
 关于 LangChain 多模态 message：
@@ -161,6 +165,54 @@ def complete_main_results_with_tables(
         )
 
     return merged
+
+
+def _validate_query_groups(
+    groups: Any,
+    name: str,
+) -> list[tuple[str, list[dict[str, Any]]]]:
+    """校验多 query 分组结构 [{"query": str, "results": [...]}] 并返回 (query, results) 列表。"""
+    if not isinstance(groups, list):
+        raise TypeError(f"{name} 必须是列表，实际为 {type(groups).__name__}")
+
+    normalized: list[tuple[str, list[dict[str, Any]]]] = []
+    for index, group in enumerate(groups):
+        if not isinstance(group, dict):
+            raise TypeError(f"{name}[{index}] 必须是 dict，实际为 {type(group).__name__}")
+        if "query" not in group or "results" not in group:
+            raise ValueError(f"{name}[{index}] 必须包含 'query' 和 'results' 字段")
+        query = group["query"]
+        results = group["results"]
+        if not isinstance(query, str):
+            raise TypeError(f"{name}[{index}]['query'] 必须是字符串")
+        if not isinstance(results, list):
+            raise TypeError(f"{name}[{index}]['results'] 必须是列表")
+        normalized.append((query, results))
+    return normalized
+
+
+def complete_grouped_main_results_with_tables(
+    query_groups: list[dict[str, Any]],
+    table_fetcher: Callable[[list[str]], list[dict[str, Any]]],
+) -> list[dict[str, Any]]:
+    """多 query 分组版本：逐组补查主检索结果中的 ``[表: table_id]`` 对应 table chunk。
+
+    参数：
+    - query_groups: 形态为 ``[{"query": 问题, "results": [hit, ...]}, ...]``，
+      与 ``MilvusOperator`` 的多 query 检索返回值一致。
+    - table_fetcher: 同 ``complete_main_results_with_tables``，一般传
+      ``MilvusOperator.get_tables_by_ids``。
+
+    返回：新的分组列表，每组保留原来的 ``query`` 和其他字段，只把 ``results``
+    替换为补查表格后的结果；不同 query 的组互不影响，不修改原对象。
+    """
+    normalized = _validate_query_groups(query_groups, "query_groups")
+    completed_groups: list[dict[str, Any]] = []
+    for group, (_, results) in zip(query_groups, normalized):
+        new_group = dict(group)
+        new_group["results"] = complete_main_results_with_tables(results, table_fetcher)
+        completed_groups.append(new_group)
+    return completed_groups
 
 
 # ---------------------------------------------------------------------------
@@ -383,57 +435,24 @@ def _make_image_block(url: str) -> dict[str, Any]:
 # 三、Prompt / Message 拼接
 # ---------------------------------------------------------------------------
 
-def build_prompt_messages(
-    query: str,
+def _build_query_group_blocks(
     main_results: list[dict[str, Any]],
     image_results: list[dict[str, Any]],
     *,
-    image_score_threshold: float | None = None,
-    score_key: str = "score",
-    system_prompt: str | None = None,
-    image_url_builder: Callable[[dict[str, Any]], str] | None = None,
-    image_asset_dir: str | Path | None = None,
-) -> list[BaseMessage]:
-    """把主 collection 与 image collection 的检索结果拼成 LangChain messages。
+    image_score_threshold: float | None,
+    score_key: str,
+    image_url_builder: Callable[[dict[str, Any]], str] | None,
+    asset_dir: Path | None,
+    local_image_cache: dict[str, str | None],
+    warned_missing_images: set[str],
+    warned_missing_tables: set[str],
+) -> list[dict[str, Any]]:
+    """为单个 query 分组生成参考资料 content blocks（不包含外层的“问题：...”标题）。
 
-    参数：
-    - query: 用户问题文本。
-    - main_results: 主 collection 检索结果（text / table chunk 的 dict 列表）。
-      建议先经过 ``complete_main_results_with_tables`` 补齐缺失表格。
-    - image_results: image collection 检索结果（dict 列表，至少包含 image_id、
-      image_uri、caption、score 等字段）。
-    - image_score_threshold: 图片 score 阈值；只有 ``image_result[score_key] >=
-      image_score_threshold`` 的图片才会用于占位符替换或追加到 prompt。
-      传 None 表示不过滤。
-    - score_key: 图片结果中用作 score 比较的字段名，默认 ``"score"``。
-    - system_prompt: 自定义系统提示词；不传使用 ``DEFAULT_SYSTEM_PROMPT``。
-    - image_url_builder: 自定义图片 URL 构造函数，输入一条图片结果，返回字符串 url
-      （例如用 ``build_local_image_url_builder(rag_output_dir)`` 把本地相对路径转成
-      base64 data URI）。默认直接返回 ``image_uri``。只用于高分图片结果的图片块。
-    - image_asset_dir: 本地图片目录（例如 ``rag_output/assets/images``）。
-      当 text 中的 ``[图: image_id]`` 在高分图片结果里找不到对应 image_id 时，
-      会在这个目录按 ``{image_id}.png/.jpg/.jpeg/.webp`` 查找并转成 base64
-      data URI 插入；目录中也没有时保留原占位符并告警。传 None 表示不做本地回退。
-
-    处理步骤：
-    1. 过滤并把 image_results 按 image_id 去重（保留最高分）；
-    2. 从 main_results 中收集 table 内容，按 table_id 建索引；
-    3. 遍历 main_results：
-       - table chunk：如果它的 table_id 被某个 text 结果中的 ``[表: ...]`` 引用，
-         则跳过独立输出（会在占位处替换出现）；否则单独输出其内容；
-       - text chunk：先把 ``[表: table_id]`` 替换成 table 内容（找不到则保留占位符
-         并打 warning）；再把 ``[图: image_id]`` 按位置拆成文本块/图片块：
-         * 优先匹配过滤后的高分图片结果，匹配到就插入对应图片块，且该图片不再追加到末尾；
-         * 高分结果中没有该 id 时，尝试从 image_asset_dir 本地目录加载图片并转成
-           base64 data URI 插入；
-         * 本地也找不到时保留原占位符文本并告警；
-    4. 过滤后仍未被任何占位符引用的高分图片，按 score 从高到低追加到末尾；
-    5. 返回 ``[SystemMessage, HumanMessage]``：
-       SystemMessage 放系统指令；
-       HumanMessage.content 是 content block 列表：用户问题 + 参考资料文本块 +
-       穿插/追加的图片块。
-
-    注意：本函数不调用 Milvus、不编码、不出网；所有数据都来自传入的检索结果与本地图片文件。
+    每个 query 分组都有自己独立的 image_results / main_results：
+    - 图片过滤、占位符匹配、表格替换、本地图片回退都在当前分组内完成；
+    - 当前分组未引用的高分图片只追加到当前分组末尾；
+    - 不同 query 分组之间不去重，同一 chunk/图片可在多个分组中重复出现。
     """
     # ---------- 1) 图片结果过滤与去重 ----------
     image_by_id = _filter_and_dedupe_images(
@@ -441,10 +460,6 @@ def build_prompt_messages(
         image_score_threshold=image_score_threshold,
         score_key=score_key,
     )
-
-    # 本地回退目录；同一 image_id 在多个占位符出现时缓存读取结果，避免重复读文件
-    asset_dir = Path(image_asset_dir).resolve() if image_asset_dir is not None else None
-    local_image_cache: dict[str, str | None] = {}
 
     # ---------- 2) 收集表格并拼接 table 文本 ----------
     table_map = _build_table_map(main_results)
@@ -461,16 +476,11 @@ def build_prompt_messages(
             for match in TABLE_PLACEHOLDER_PATTERN.finditer(content):
                 referenced_table_ids.add(match.group(1).strip())
 
-    # ---------- 3) 开始构造 HumanMessage 的内容块 ----------
+    # ---------- 3) 开始构造当前 query 分组的内容块 ----------
     content_blocks: list[dict[str, Any]] = []
-
-    # 用户问题放在最前面
-    content_blocks.append(_make_text_block(f"用户问题：{query}"))
 
     # 记录已经通过占位符插入过的图片 ID（避免后面重复追加）
     inserted_image_ids: set[str] = set()
-    warned_missing_images: set[str] = set()
-    warned_missing_tables: set[str] = set()
 
     # 记录是否已经开始输出参考资料（用于加一个简单的段落标题）
     has_context = False
@@ -631,7 +641,98 @@ def build_prompt_messages(
                 # 图片块构造失败，至少保留图片 ID 文本，避免内容丢失
                 append_text_block(f"[图片 {image_id} 未能生成可用的图片 URL]")
 
-    # ---------- 5) 组装 LangChain messages ----------
+    # ---------- 5) 返回当前 query 分组的参考资料块 ----------
+    return content_blocks
+
+
+def build_prompt_messages(
+    main_groups: list[dict[str, Any]],
+    image_groups: list[dict[str, Any]] | None = None,
+    *,
+    image_score_threshold: float | None = None,
+    score_key: str = "score",
+    system_prompt: str | None = None,
+    image_url_builder: Callable[[dict[str, Any]], str] | None = None,
+    image_asset_dir: str | Path | None = None,
+) -> list[BaseMessage]:
+    """把多 query 的主检索结果与图片检索结果拼成 LangChain messages。
+
+    多 query 之间完全隔离：每个 query 独立分段、独立做表格/图片占位符替换，
+    不同 query 召回到相同内容时会在各自分组中保留重复。
+
+    参数：
+    - main_groups: 主 collection 多 query 检索结果，形态为
+      ``[{"query": 问题, "results": [main hit, ...]}, ...]``；建议先经过
+      ``complete_grouped_main_results_with_tables`` 补齐缺失表格。
+    - image_groups: image collection 多 query 检索结果，形态同上；每个分组
+      的 ``query`` 必须与 ``main_groups`` 对应位置一致。传 None 或空列表表示
+      所有 query 组都没有图片检索结果（仍会尝试从 image_asset_dir 本地回退）。
+    - image_score_threshold: 图片 score 阈值；每个 query 分组内独立过滤。
+    - score_key: 图片结果中用作 score 比较的字段名，默认 ``"score"``。
+    - system_prompt: 自定义系统提示词；不传使用 ``DEFAULT_SYSTEM_PROMPT``。
+    - image_url_builder: 高分图片结果的 URL 构造函数；默认直接返回 ``image_uri``。
+    - image_asset_dir: 本地图片目录（如 ``rag_output/assets/images``）；占位符在
+      当前 query 分组的高分图片中匹配不到时，从该目录按 ``{image_id}.png/.jpg/
+      .jpeg/.webp`` 查找并转 base64 data URI 插入；找不到时保留占位符并告警。
+
+    返回：``[SystemMessage, HumanMessage]``；HumanMessage.content 是按 query
+    顺序排列的内容块：每个 query 先输出 ``问题：{query}``，随后是该 query 的
+    ``参考资料：`` 文本块及穿插/追加的图片块。
+    """
+    main_normalized = _validate_query_groups(main_groups, "main_groups")
+    if not main_normalized:
+        raise ValueError("main_groups 不能为空")
+
+    if image_groups is None or image_groups == []:
+        image_results_per_group: list[list[dict[str, Any]]] = [
+            [] for _ in main_normalized
+        ]
+    else:
+        image_normalized = _validate_query_groups(image_groups, "image_groups")
+        if len(image_normalized) != len(main_normalized):
+            raise ValueError(
+                f"image_groups 数量 ({len(image_normalized)}) 必须与 main_groups "
+                f"数量 ({len(main_normalized)}) 一致"
+            )
+        for index, ((main_query, _), (image_query, _)) in enumerate(
+            zip(main_normalized, image_normalized)
+        ):
+            if main_query != image_query:
+                raise ValueError(
+                    f"第 {index} 组 query 不一致：main_groups={main_query!r}, "
+                    f"image_groups={image_query!r}"
+                )
+        image_results_per_group = [
+            results for _, results in image_normalized
+        ]
+
+    # 本地图片目录和缓存、告警去重集合在多个 query 组之间共享，
+    # 但每个分组的占位符匹配与图片去重状态是独立的。
+    asset_dir = Path(image_asset_dir).resolve() if image_asset_dir is not None else None
+    local_image_cache: dict[str, str | None] = {}
+    warned_missing_images: set[str] = set()
+    warned_missing_tables: set[str] = set()
+
+    content_blocks: list[dict[str, Any]] = []
+    for (query, main_results), image_results in zip(
+        main_normalized, image_results_per_group
+    ):
+        # 每个 query 独立分段：问题标题 + 该 query 自己的参考资料
+        content_blocks.append(_make_text_block(f"问题：{query}"))
+        content_blocks.extend(
+            _build_query_group_blocks(
+                main_results,
+                image_results,
+                image_score_threshold=image_score_threshold,
+                score_key=score_key,
+                image_url_builder=image_url_builder,
+                asset_dir=asset_dir,
+                local_image_cache=local_image_cache,
+                warned_missing_images=warned_missing_images,
+                warned_missing_tables=warned_missing_tables,
+            )
+        )
+
     messages: list[BaseMessage] = [
         SystemMessage(content=system_prompt or DEFAULT_SYSTEM_PROMPT),
         HumanMessage(content=content_blocks),

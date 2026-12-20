@@ -33,15 +33,81 @@ Milvus 向量数据库操作：主 collection（text + table）与 image collect
   因此放在同一个 ``MilvusOperator`` 类中；方法按“主 collection / image collection”分区。
 - text 中的 ``[表: table_id]``、``[图: image_id]`` 占位符在检索结果中保持原样，
   占位符替换、表格补查与 prompt/message 拼接在 ``prompt_builder.py`` 中完成。
+- 8 个检索方法都支持多 query，返回按 query 隔离的分组列表
+  ``[{"query": 问题, "results": [...]}, ...]``；query 之间结果不融合，
+  混合检索的 RRF 只在单个 query 内部的多路之间进行。
 """
 
 from __future__ import annotations
 
-from typing import Any, Iterable
+from typing import Any, Iterable, TypedDict
 
 import torch
 from FlagEmbedding import BGEM3FlagModel
 from pymilvus import AnnSearchRequest, DataType, MilvusClient, RRFRanker
+
+
+class QuerySearchResult(TypedDict):
+    """多 query 检索时，单个 query 对应的检索结果分组。
+
+    结构：
+        {"query": 用户查询文本, "results": [hit_dict, ...]}
+    每个 query 的结果彼此隔离，query 之间不做融合或去重。
+    """
+
+    query: str
+    results: list[dict[str, Any]]
+
+
+def _normalize_queries(queries: str | list[str]) -> list[str]:
+    """把单个 query 或 query 列表统一规范成非空的 list[str]。"""
+    if isinstance(queries, str):
+        query_list = [queries]
+    else:
+        query_list = list(queries)
+
+    if not query_list:
+        raise ValueError("queries 不能为空")
+
+    for index, query in enumerate(query_list):
+        if not isinstance(query, str) or not query.strip():
+            raise ValueError(f"第 {index} 个 query 必须是非空字符串: {query!r}")
+    return query_list
+
+
+def _normalize_multimodal_embeddings(
+    embeddings: list[float] | list[list[float]] | None,
+    query_count: int,
+) -> list[list[float]] | None:
+    """规范化多模态查询向量，使其与 queries 一一对应。
+
+    - None：不使用多模态一路（仅 image_hybrid_search 允许）。
+    - 单个 list[float]：只允许对应 1 个 query，会包装成 [vector]。
+    - list[list[float]]：长度必须等于 query_count。
+    """
+    if embeddings is None:
+        return None
+
+    embedding_list = list(embeddings)
+    if not embedding_list:
+        raise ValueError("query_multimodal_embeddings 不能为空列表")
+
+    # 单个向量：元素是数字而不是向量（list）
+    if all(isinstance(value, (int, float)) for value in embedding_list):
+        if query_count != 1:
+            raise ValueError(
+                f"传入单个多模态向量时只能对应 1 个 query，实际有 {query_count} 个 query；"
+                "多 query 时请传入与 queries 等长的 list[list[float]]"
+            )
+        return [embedding_list]  # type: ignore[list-item]
+
+    vectors = [list(vector) for vector in embedding_list]
+    if len(vectors) != query_count:
+        raise ValueError(
+            f"query_multimodal_embeddings 数量 ({len(vectors)}) 必须与 queries 数量 "
+            f"({query_count}) 一致"
+        )
+    return vectors
 
 
 class MilvusOperator:
@@ -55,6 +121,9 @@ class MilvusOperator:
     - ``dense_embedding``：稠密向量字段（FLOAT_VECTOR）；
     - ``sparse_embedding``：稀疏向量字段（SPARSE_FLOAT_VECTOR）；
     - image collection 额外有 ``image_embedding``：图片多模态向量字段。
+
+    多 query 检索约定：所有检索方法返回 ``list[QuerySearchResult]``，每个 query
+    对应一个 ``{"query": ..., "results": [...]}`` 分组；query 之间结果隔离。
     """
 
     # ------------------------------------------------------------------
@@ -119,7 +188,7 @@ class MilvusOperator:
         "table_image_uri",
     ]
 
-    # image collection 检索时默认取回的标量字段
+    # image collection 检索时取回的标量字段
     IMAGE_OUTPUT_FIELDS = [
         "image_id",
         "chunk_id",
@@ -231,13 +300,20 @@ class MilvusOperator:
 
         return dense_vectors, sparse_vectors
 
-    def _encode_query(self, query: str) -> tuple[list[float], dict[int, float]]:
-        """把用户查询文本编码成（稠密查询向量，稀疏查询向量）。
+    def _encode_queries(
+        self,
+        queries: list[str],
+    ) -> tuple[list[list[float]], list[dict[int, float]]]:
+        """批量编码多个用户 query，返回与 queries 顺序一致的 dense/sparse 向量。
 
-        只有主 collection 的查询方法会调用此函数；image collection 的查询方法
-        只接收调用方已经算好的查询向量。
+        一次性批量编码比逐个 query 调用模型更高效；主 collection 的所有检索方法
+        以及 image collection 的 dense/sparse/hybrid 检索都会使用该函数。
         """
-        dense_vectors, sparse_vectors = self.encode([query], batch_size=1)
+        return self.encode(queries, batch_size=max(1, len(queries)))
+
+    def _encode_query(self, query: str) -> tuple[list[float], dict[int, float]]:
+        """单个 query 的编码便捷包装（内部保留使用）。"""
+        dense_vectors, sparse_vectors = self._encode_queries([query])
         return dense_vectors[0], sparse_vectors[0]
 
     # ------------------------------------------------------------------
@@ -450,25 +526,13 @@ class MilvusOperator:
             results.append(item)
         return results
 
-    def main_dense_search(
+    def _search_main_dense_vector(
         self,
-        query: str,
-        top_k: int = 3,
+        dense_vector: list[float],
+        top_k: int,
         filter: str = "",
     ) -> list[dict[str, Any]]:
-        """主 collection 稠密向量检索。
-
-        参数：
-        - query: 用户问题文本，本方法内部用 BGE-M3 编码；
-        - top_k: 返回结果数量；
-        - filter: Milvus 标量过滤表达式，原样透传，例如
-          ``chunk_type == "text"`` 或 ``chunk_type in ["text", "table"]``。
-
-        提示：查询方法返回的 ``content`` 仍是带占位符的原文，不会在此处替换。
-        """
-        dense_vector, _ = self._encode_query(query)
-        self.client.load_collection(self.main_collection_name)
-
+        """用单个稠密向量检索主 collection（调用前需保证 collection 已 load）。"""
         hits = self.client.search(
             collection_name=self.main_collection_name,
             data=[dense_vector],
@@ -481,19 +545,15 @@ class MilvusOperator:
                 "params": {"ef": 64},  # 查询阶段 HNSW 的候选列表大小
             },
         )[0]
-
         return self._format_hits(hits, "chunk_id")
 
-    def main_sparse_search(
+    def _search_main_sparse_vector(
         self,
-        query: str,
-        top_k: int = 3,
+        sparse_vector: dict[int, float],
+        top_k: int,
         filter: str = "",
     ) -> list[dict[str, Any]]:
-        """主 collection 稀疏向量检索（类似关键词/术语精确匹配）。"""
-        _, sparse_vector = self._encode_query(query)
-        self.client.load_collection(self.main_collection_name)
-
+        """用单个稀疏向量检索主 collection（调用前需保证 collection 已 load）。"""
         hits = self.client.search(
             collection_name=self.main_collection_name,
             data=[sparse_vector],
@@ -506,18 +566,77 @@ class MilvusOperator:
                 "params": {"drop_ratio_search": 0.2},  # 查询时忽略权重最小的 20% 维度
             },
         )[0]
-
         return self._format_hits(hits, "chunk_id")
 
-    def main_hybrid_search(
+    def main_dense_search(
         self,
-        query: str,
+        queries: str | list[str],
+        top_k: int = 3,
+        filter: str = "",
+    ) -> list[QuerySearchResult]:
+        """主 collection 稠密向量检索（支持多 query，query 之间结果隔离）。
+
+        参数：
+        - queries: 单个 query 字符串或 query 列表；内部用 BGE-M3 批量编码；
+        - top_k: 每个 query 各自返回的结果数量；
+        - filter: Milvus 标量过滤表达式，原样透传，例如
+          ``chunk_type == "text"`` 或 ``chunk_type in ["text", "table"]``。
+
+        返回：每个 query 一个 ``{"query": ..., "results": [...]}`` 分组，
+        不同 query 的结果各自独立、不合并。``content`` 仍保留原始占位符。
+        """
+        query_list = _normalize_queries(queries)
+        dense_vectors, _ = self._encode_queries(query_list)
+        self.client.load_collection(self.main_collection_name)
+
+        return [
+            {
+                "query": query,
+                "results": self._search_main_dense_vector(
+                    dense_vector,
+                    top_k=top_k,
+                    filter=filter,
+                ),
+            }
+            for query, dense_vector in zip(query_list, dense_vectors)
+        ]
+
+    def main_sparse_search(
+        self,
+        queries: str | list[str],
+        top_k: int = 3,
+        filter: str = "",
+    ) -> list[QuerySearchResult]:
+        """主 collection 稀疏向量检索（支持多 query，query 之间结果隔离）。
+
+        类似关键词/术语精确匹配；每个 query 用自己编码的稀疏向量检索，
+        返回与输入 queries 顺序一致的分组结果。
+        """
+        query_list = _normalize_queries(queries)
+        _, sparse_vectors = self._encode_queries(query_list)
+        self.client.load_collection(self.main_collection_name)
+
+        return [
+            {
+                "query": query,
+                "results": self._search_main_sparse_vector(
+                    sparse_vector,
+                    top_k=top_k,
+                    filter=filter,
+                ),
+            }
+            for query, sparse_vector in zip(query_list, sparse_vectors)
+        ]
+
+    def main_hybrid_search_manually(
+        self,
+        queries: str | list[str],
         top_k: int = 3,
         candidate_k: int | None = None,
         rrf_k: int = 60,
         filter: str = "",
-    ) -> list[dict[str, Any]]:
-        """主 collection 混合检索（手动实现 RRF）。
+    ) -> list[QuerySearchResult]:
+        """主 collection 混合检索（手动实现 RRF，支持多 query）。
 
         RRF（Reciprocal Rank Fusion，倒数排名融合）公式：
 
@@ -526,92 +645,131 @@ class MilvusOperator:
         其中 rank_i(d) 是文档 d 在第 i 路检索结果中的排名（从 1 开始）。
         为什么用排名而不是直接相加分数：稠密检索的 COSINE 分数和稀疏检索的 IP
         分数不在同一个量纲上，不能直接相加；RRF 只使用排名，天然规避这个问题。
+
+        多 query 时**每个 query 独立做 dense+sparse 的 RRF 融合**，query 与 query
+        之间不融合；每个 query 的候选数由 candidate_k 控制。
         """
+        query_list = _normalize_queries(queries)
         if candidate_k is None:
             candidate_k = top_k * 4
 
-        dense_hits = self.main_dense_search(query, top_k=candidate_k, filter=filter)
-        sparse_hits = self.main_sparse_search(query, top_k=candidate_k, filter=filter)
+        dense_vectors, sparse_vectors = self._encode_queries(query_list)
+        self.client.load_collection(self.main_collection_name)
 
-        # 用 chunk_id 作为融合的 key
-        fused: dict[str, dict[str, Any]] = {}
+        groups: list[QuerySearchResult] = []
+        for query, dense_vector, sparse_vector in zip(
+            query_list, dense_vectors, sparse_vectors
+        ):
+            dense_hits = self._search_main_dense_vector(
+                dense_vector,
+                top_k=candidate_k,
+                filter=filter,
+            )
+            sparse_hits = self._search_main_sparse_vector(
+                sparse_vector,
+                top_k=candidate_k,
+                filter=filter,
+            )
 
-        def merge(route_name: str, hits: list[dict[str, Any]]) -> None:
-            for rank, hit in enumerate(hits, start=1):
-                chunk_id = hit["chunk_id"]
-                item = fused.get(chunk_id)
-                if item is None:
-                    # 复制基础字段（去掉单路原始 score，稍后用 rrf_score 作为 score）
-                    base = {k: v for k, v in hit.items() if k != "score"}
-                    item = {
-                        **base,
-                        "score": 0.0,
-                        "rrf_score": 0.0,
-                        "dense_rank": None,
-                        "dense_score": None,
-                        "sparse_rank": None,
-                        "sparse_score": None,
-                    }
-                    fused[chunk_id] = item
-                item[f"{route_name}_rank"] = rank
-                item[f"{route_name}_score"] = hit["score"]
-                item["rrf_score"] += 1.0 / (rrf_k + rank)
+            # 用 chunk_id 作为当前 query 内部融合的 key
+            fused: dict[str, dict[str, Any]] = {}
 
-        merge("dense", dense_hits)
-        merge("sparse", sparse_hits)
+            def merge(route_name: str, hits: list[dict[str, Any]]) -> None:
+                for rank, hit in enumerate(hits, start=1):
+                    chunk_id = hit["chunk_id"]
+                    item = fused.get(chunk_id)
+                    if item is None:
+                        # 复制基础字段（去掉单路原始 score，稍后用 rrf_score 作为 score）
+                        base = {k: v for k, v in hit.items() if k != "score"}
+                        item = {
+                            **base,
+                            "score": 0.0,
+                            "rrf_score": 0.0,
+                            "dense_rank": None,
+                            "dense_score": None,
+                            "sparse_rank": None,
+                            "sparse_score": None,
+                        }
+                        fused[chunk_id] = item
+                    item[f"{route_name}_rank"] = rank
+                    item[f"{route_name}_score"] = hit["score"]
+                    item["rrf_score"] += 1.0 / (rrf_k + rank)
 
-        results = sorted(fused.values(), key=lambda item: item["rrf_score"], reverse=True)
-        for item in results:
-            # 统一把融合分放在 score 字段，方便调用方统一按 score 过滤
-            item["score"] = item["rrf_score"]
-        return results[:top_k]
+            merge("dense", dense_hits)
+            merge("sparse", sparse_hits)
 
-    def main_hybrid_search_native(
+            results = sorted(
+                fused.values(),
+                key=lambda item: item["rrf_score"],
+                reverse=True,
+            )
+            for item in results:
+                # 统一把融合分放在 score 字段，方便调用方统一按 score 过滤
+                item["score"] = item["rrf_score"]
+
+            groups.append({"query": query, "results": results[:top_k]})
+
+        return groups
+
+    def main_hybrid_search(
         self,
-        query: str,
+        queries: str | list[str],
         top_k: int = 3,
         candidate_k: int | None = None,
         rrf_k: int = 60,
         filter: str = "",
-    ) -> list[dict[str, Any]]:
-        """主 collection 混合检索（Milvus 原生 hybrid_search + RRFRanker）。
+    ) -> list[QuerySearchResult]:
+        """主 collection 混合检索（默认方式：Milvus 内置 hybrid_search + RRFRanker）。
 
-        与手动 RRF 的区别：两路检索和 RRF 融合都在 Milvus 服务端完成，
-        客户端不需要先取回两路全部候选结果再合并。
+        支持多 query：每个 query 分别构造自己的 dense + sparse 两个
+        AnnSearchRequest，并单独调用 Milvus 内置融合；不同 query 的结果彼此隔离。
+        两路检索和 RRF 融合都在 Milvus 服务端完成，客户端只拿每个 query 的最终 top_k。
         """
+        query_list = _normalize_queries(queries)
         if candidate_k is None:
             candidate_k = top_k * 4
 
-        dense_vector, sparse_vector = self._encode_query(query)
+        dense_vectors, sparse_vectors = self._encode_queries(query_list)
         self.client.load_collection(self.main_collection_name)
 
-        # 每一路检索封装为一个 AnnSearchRequest；filter 可限制 chunk_type
-        requests = [
-            AnnSearchRequest(
-                data=[dense_vector],
-                anns_field=self.DENSE_FIELD,
-                param={"metric_type": "COSINE", "params": {"ef": 64}},
-                limit=candidate_k,
-                filter=filter or None,
-            ),
-            AnnSearchRequest(
-                data=[sparse_vector],
-                anns_field=self.SPARSE_FIELD,
-                param={"metric_type": "IP", "params": {"drop_ratio_search": 0.2}},
-                limit=candidate_k,
-                filter=filter or None,
-            ),
-        ]
+        groups: list[QuerySearchResult] = []
+        for query, dense_vector, sparse_vector in zip(
+            query_list, dense_vectors, sparse_vectors
+        ):
+            # 当前 query 的两路检索封装为 AnnSearchRequest；filter 可限制 chunk_type
+            requests = [
+                AnnSearchRequest(
+                    data=[dense_vector],
+                    anns_field=self.DENSE_FIELD,
+                    param={"metric_type": "COSINE", "params": {"ef": 64}},
+                    limit=candidate_k,
+                    filter=filter or None,
+                ),
+                AnnSearchRequest(
+                    data=[sparse_vector],
+                    anns_field=self.SPARSE_FIELD,
+                    param={"metric_type": "IP", "params": {"drop_ratio_search": 0.2}},
+                    limit=candidate_k,
+                    filter=filter or None,
+                ),
+            ]
 
-        hits = self.client.hybrid_search(
-            collection_name=self.main_collection_name,
-            reqs=requests,
-            ranker=RRFRanker(k=rrf_k),
-            limit=top_k,
-            output_fields=self.MAIN_OUTPUT_FIELDS,
-        )[0]
+            hits = self.client.hybrid_search(
+                collection_name=self.main_collection_name,
+                reqs=requests,
+                ranker=RRFRanker(k=rrf_k),
+                limit=top_k,
+                output_fields=self.MAIN_OUTPUT_FIELDS,
+            )[0]
 
-        return self._format_hits(hits, "chunk_id")
+            groups.append(
+                {
+                    "query": query,
+                    "results": self._format_hits(hits, "chunk_id"),
+                }
+            )
+
+        return groups
 
     def get_tables_by_ids(
         self,
@@ -835,220 +993,248 @@ class MilvusOperator:
             if hit.get("score") is not None and hit["score"] >= score_threshold
         ]
 
-    def image_dense_search(
+    def _search_image_vector(
         self,
-        query: str,
-        top_k: int = 3,
+        query_vector: list[float] | dict[int, float],
+        *,
+        anns_field: str,
+        search_params: dict[str, Any],
+        top_k: int,
         filter: str = "",
         score_threshold: float | None = None,
     ) -> list[dict[str, Any]]:
-        """image collection：用用户文本 query 检索 caption 的稠密向量。
+        """用单个查询向量检索 image collection（调用前需保证 collection 已 load）。
 
-        本方法内部用 BGE-M3 把 query 编码成 1024 维稠密向量，
-        再与入库时 caption 的 ``dense_embedding`` 做 COSINE 相似度检索。
-
-        参数：
-        - query: 用户文本 query；
-        - top_k: 返回数量；
-        - filter: Milvus 过滤表达式（可选）；
-        - score_threshold: 低于该余弦分数的结果不返回。
+        dense / sparse / 多模态三路只是 anns_field、search_params 和查询向量不同，
+        这里统一封装 search + hit 格式化和 score_threshold 过滤。
         """
-        dense_vector, _ = self._encode_query(query)
-        self.client.load_collection(self.image_collection_name)
-
         hits = self.client.search(
             collection_name=self.image_collection_name,
-            data=[dense_vector],
-            anns_field=self.DENSE_FIELD,
+            data=[query_vector],
+            anns_field=anns_field,
             limit=top_k,
             filter=filter,
             output_fields=self.IMAGE_OUTPUT_FIELDS,
-            search_params={
-                "metric_type": "COSINE",
-                "params": {"ef": 64},
-            },
+            search_params=search_params,
         )[0]
-
         return self._apply_score_threshold(
             self._format_hits(hits, "image_id"),
             score_threshold,
         )
+
+    def image_dense_search(
+        self,
+        queries: str | list[str],
+        top_k: int = 3,
+        filter: str = "",
+        score_threshold: float | None = None,
+    ) -> list[QuerySearchResult]:
+        """image collection：用用户文本 query 检索 caption 的稠密向量（支持多 query）。
+
+        每个 query 内部用 BGE-M3 编码成 1024 维稠密向量，再与 caption 的
+        ``dense_embedding`` 做 COSINE 相似度检索；不同 query 的结果彼此隔离。
+
+        参数：
+        - queries: 单个 query 或 query 列表；
+        - top_k: 每个 query 各自返回的数量；
+        - filter: Milvus 过滤表达式（可选）；
+        - score_threshold: 对每个 query 的余弦分数独立过滤，低于阈值的结果不返回。
+
+        返回：每个 query 一个 ``{"query": ..., "results": [...]}`` 分组。
+        """
+        query_list = _normalize_queries(queries)
+        dense_vectors, _ = self._encode_queries(query_list)
+        self.client.load_collection(self.image_collection_name)
+
+        return [
+            {
+                "query": query,
+                "results": self._search_image_vector(
+                    dense_vector,
+                    anns_field=self.DENSE_FIELD,
+                    search_params={
+                        "metric_type": "COSINE",
+                        "params": {"ef": 64},
+                    },
+                    top_k=top_k,
+                    filter=filter,
+                    score_threshold=score_threshold,
+                ),
+            }
+            for query, dense_vector in zip(query_list, dense_vectors)
+        ]
 
     def image_sparse_search(
         self,
-        query: str,
+        queries: str | list[str],
         top_k: int = 3,
         filter: str = "",
         score_threshold: float | None = None,
-    ) -> list[dict[str, Any]]:
-        """image collection：用用户文本 query 检索 caption 的稀疏向量（IP 内积）。
+    ) -> list[QuerySearchResult]:
+        """image collection：用用户文本 query 检索 caption 的稀疏向量（支持多 query）。
 
-        本方法内部用 BGE-M3 把 query 编码成稀疏词权重（dict[token_id, weight]），
-        再与入库时 caption 的 ``sparse_embedding`` 做 IP 相似度检索。
-
-        参数：
-        - query: 用户文本 query；
-        - top_k: 返回数量；
-        - filter: Milvus 过滤表达式（可选）；
-        - score_threshold: 低于该内积分数的结果不返回。
+        每个 query 内部用 BGE-M3 编码成稀疏词权重（dict[token_id, weight]），
+        再与 caption 的 ``sparse_embedding`` 做 IP 相似度检索；query 之间结果隔离。
         """
-        _, sparse_vector = self._encode_query(query)
+        query_list = _normalize_queries(queries)
+        _, sparse_vectors = self._encode_queries(query_list)
         self.client.load_collection(self.image_collection_name)
 
-        hits = self.client.search(
-            collection_name=self.image_collection_name,
-            data=[sparse_vector],
-            anns_field=self.SPARSE_FIELD,
-            limit=top_k,
-            filter=filter,
-            output_fields=self.IMAGE_OUTPUT_FIELDS,
-            search_params={
-                "metric_type": "IP",
-                "params": {"drop_ratio_search": 0.2},
-            },
-        )[0]
-
-        return self._apply_score_threshold(
-            self._format_hits(hits, "image_id"),
-            score_threshold,
-        )
+        return [
+            {
+                "query": query,
+                "results": self._search_image_vector(
+                    sparse_vector,
+                    anns_field=self.SPARSE_FIELD,
+                    search_params={
+                        "metric_type": "IP",
+                        "params": {"drop_ratio_search": 0.2},
+                    },
+                    top_k=top_k,
+                    filter=filter,
+                    score_threshold=score_threshold,
+                ),
+            }
+            for query, sparse_vector in zip(query_list, sparse_vectors)
+        ]
 
     def image_multimodal_search(
         self,
-        query_multimodal_embedding: list[float],
+        queries: str | list[str],
+        query_multimodal_embeddings: list[float] | list[list[float]],
         top_k: int = 3,
         filter: str = "",
         score_threshold: float | None = None,
-    ) -> list[dict[str, Any]]:
-        """image collection：用查询文本的多模态向量检索图片（文本搜图）。
+    ) -> list[QuerySearchResult]:
+        """image collection：用查询文本的多模态向量检索图片（支持多 query）。
 
-        注意：这里检索的是 ``image_embedding`` 字段（入库时由 CLIP 类模型的
-        图像编码器对图片编码得到），但查询向量必须是**同一模型的文本编码器**
-        对用户文本 query 编码得到的向量。这样文本向量和图片向量处在同一个
-        多模态向量空间中，才能直接用余弦相似度匹配。
-        不能传入 BGE-M3 的向量（它在另一个语义空间，维度也可能不同）。
+        注意：检索的是 ``image_embedding`` 字段（入库时由 CLIP 类模型的图像编码器
+        对图片编码得到），查询向量必须是**同一模型的文本编码器**对用户文本 query
+        编码得到的向量，二者才处于同一个多模态向量空间。
 
-        参数：
-        - query_multimodal_embedding: 已算好的查询文本多模态向量
-          （由调用方用 CLIP 类模型的文本编码器生成），维度必须等于建表时的
-          ``multimodal_dim``；
-        - score_threshold: 低于该余弦分数的结果不返回。
+        ``query_multimodal_embeddings`` 需与 ``queries`` 一一对应：
+        - 单个 query 时可以传单个 ``list[float]``；
+        - 多个 query 时传等长的 ``list[list[float]]``。
+        每个 query 的检索和 score_threshold 过滤互相独立。
         """
+        query_list = _normalize_queries(queries)
+        multimodal_vectors = _normalize_multimodal_embeddings(
+            query_multimodal_embeddings,
+            len(query_list),
+        )
+        if multimodal_vectors is None:
+            raise ValueError("image_multimodal_search 需要提供 query_multimodal_embeddings")
+
         self.client.load_collection(self.image_collection_name)
 
-        hits = self.client.search(
-            collection_name=self.image_collection_name,
-            data=[query_multimodal_embedding],
-            anns_field=self.IMAGE_VECTOR_FIELD,
-            limit=top_k,
-            filter=filter,
-            output_fields=self.IMAGE_OUTPUT_FIELDS,
-            search_params={
-                "metric_type": "COSINE",
-                "params": {"ef": 64},
-            },
-        )[0]
-
-        return self._apply_score_threshold(
-            self._format_hits(hits, "image_id"),
-            score_threshold,
-        )
+        return [
+            {
+                "query": query,
+                "results": self._search_image_vector(
+                    multimodal_vector,
+                    anns_field=self.IMAGE_VECTOR_FIELD,
+                    search_params={
+                        "metric_type": "COSINE",
+                        "params": {"ef": 64},
+                    },
+                    top_k=top_k,
+                    filter=filter,
+                    score_threshold=score_threshold,
+                ),
+            }
+            for query, multimodal_vector in zip(query_list, multimodal_vectors)
+        ]
 
     def image_hybrid_search(
         self,
-        query: str,
-        query_multimodal_embedding: list[float] | None = None,
+        queries: str | list[str],
+        query_multimodal_embeddings: list[float] | list[list[float]] | None = None,
         top_k: int = 3,
         candidate_k: int | None = None,
         rrf_k: int = 60,
         filter: str = "",
         score_threshold: float | None = None,
-    ) -> list[dict[str, Any]]:
-        """image collection 三路文本检索 + Milvus 内置 RRF 融合。
+    ) -> list[QuerySearchResult]:
+        """image collection 多路文本检索 + Milvus 内置 RRF 融合（支持多 query）。
 
-        三路都来自**同一个用户文本 query**，只是用不同模型编码：
-        1. dense  ：BGE-M3 稠密向量 → 匹配 ``dense_embedding``（caption 向量，COSINE）；
-        2. sparse ：BGE-M3 稀疏向量 → 匹配 ``sparse_embedding``（caption 向量，IP）；
-        3. 多模态 ：CLIP 类模型的文本编码器向量 → 匹配 ``image_embedding``
-           （图片向量，COSINE；与图片编码器共享同一个向量空间）。
+        对**每个 query 独立地**做多路检索与融合：
+        1. dense  ：BGE-M3 稠密向量 → ``dense_embedding``（caption 向量，COSINE）；
+        2. sparse ：BGE-M3 稀疏向量 → ``sparse_embedding``（caption 向量，IP）；
+        3. 多模态 ：CLIP 类模型文本编码器向量 → ``image_embedding``（图片向量，COSINE），
+           由调用方通过 ``query_multimodal_embeddings`` 传入；不传则只做前两路。
 
-        dense / sparse 两路的查询向量由本方法内部调用 BGE-M3 编码 ``query`` 得到；
-        多模态一路依赖尚未接入的 CLIP 类模型，因此由调用方传入
-        ``query_multimodal_embedding``。传入该向量时执行三路检索，不传则只做
-        caption 的 dense + sparse 两路融合。
-
-        本方法直接使用 Milvus 内置的 ``hybrid_search`` + ``RRFRanker``：
-        多路检索和 RRF 融合都在 Milvus 服务端完成，客户端只需拿最终 top_k。
-
-        RRF（Reciprocal Rank Fusion）公式：
-            RRF(d) = Σ_i 1 / (rrf_k + rank_i(d))
-        因为各路分数的含义和量纲不同（COSINE / IP / 多模态 COSINE），
-        不能直接相加，所以只按各路排名融合。
-
-        参数：
-        - query: 用户文本 query；
-        - query_multimodal_embedding: 已算好的查询文本多模态向量
-          （由调用方用 CLIP 类模型的文本编码器生成），维度等于 ``multimodal_dim``；
-        - top_k: 最终返回数量；
-        - candidate_k: 每一路在服务端先取的候选数量，默认 top_k * 4；
-        - rrf_k: RRF 平滑参数（常取 60）；
-        - filter: Milvus 标量过滤表达式（每路都会应用）；
-        - score_threshold: 拿到融合结果后，在客户端按最终 RRF 分 ``score`` 过滤。
-          注意 RRF 分数量纲（通常约 0.01~0.1）与余弦/内积不同，阈值请按 RRF 设定。
-
-        返回：按融合分 ``score`` 降序排列的图片结果（``rrf_score`` 与 ``score`` 相同）。
+        多 query 时每个 query 单独构造自己的 AnnSearchRequest 并调用一次
+        Milvus 内置 ``hybrid_search`` + ``RRFRanker``；不同 query 的结果不融合。
+        返回与输入 queries 顺序一致的分组列表，每组结果按融合分 ``score`` 降序排列，
+        ``rrf_score`` 与 ``score`` 相同；``score_threshold`` 按每个 query 独立过滤。
         """
+        query_list = _normalize_queries(queries)
         if candidate_k is None:
             candidate_k = top_k * 4
 
-        # 用同一个文本 query 生成 caption 检索需要的两种 BGE-M3 向量
-        dense_vector, sparse_vector = self._encode_query(query)
-
-        # 每一路封装成一个 AnnSearchRequest（数据、检索字段、参数、候选数、过滤条件）
-        requests = [
-            AnnSearchRequest(
-                data=[dense_vector],
-                anns_field=self.DENSE_FIELD,
-                param={"metric_type": "COSINE", "params": {"ef": 64}},
-                limit=candidate_k,
-                filter=filter or None,
-            ),
-            AnnSearchRequest(
-                data=[sparse_vector],
-                anns_field=self.SPARSE_FIELD,
-                param={"metric_type": "IP", "params": {"drop_ratio_search": 0.2}},
-                limit=candidate_k,
-                filter=filter or None,
-            ),
-        ]
-        if query_multimodal_embedding is not None:
-            requests.append(
-                AnnSearchRequest(
-                    data=[query_multimodal_embedding],
-                    anns_field=self.IMAGE_VECTOR_FIELD,
-                    param={"metric_type": "COSINE", "params": {"ef": 64}},
-                    limit=candidate_k,
-                    filter=filter or None,
-                )
-            )
+        # 批量编码所有 query 的 dense/sparse 向量；多模态向量由调用方准备
+        dense_vectors, sparse_vectors = self._encode_queries(query_list)
+        multimodal_vectors = _normalize_multimodal_embeddings(
+            query_multimodal_embeddings,
+            len(query_list),
+        )
 
         self.client.load_collection(self.image_collection_name)
 
-        # Milvus 原生 hybrid_search：服务端执行多路检索并用 RRFRanker 融合
-        hits = self.client.hybrid_search(
-            collection_name=self.image_collection_name,
-            reqs=requests,
-            ranker=RRFRanker(k=rrf_k),
-            limit=top_k,
-            output_fields=self.IMAGE_OUTPUT_FIELDS,
-        )[0]
+        groups: list[QuerySearchResult] = []
+        for index, (query, dense_vector, sparse_vector) in enumerate(
+            zip(query_list, dense_vectors, sparse_vectors)
+        ):
+            # 当前 query 的多路检索封装为 AnnSearchRequest
+            requests = [
+                AnnSearchRequest(
+                    data=[dense_vector],
+                    anns_field=self.DENSE_FIELD,
+                    param={"metric_type": "COSINE", "params": {"ef": 64}},
+                    limit=candidate_k,
+                    filter=filter or None,
+                ),
+                AnnSearchRequest(
+                    data=[sparse_vector],
+                    anns_field=self.SPARSE_FIELD,
+                    param={"metric_type": "IP", "params": {"drop_ratio_search": 0.2}},
+                    limit=candidate_k,
+                    filter=filter or None,
+                ),
+            ]
+            if multimodal_vectors is not None:
+                requests.append(
+                    AnnSearchRequest(
+                        data=[multimodal_vectors[index]],
+                        anns_field=self.IMAGE_VECTOR_FIELD,
+                        param={"metric_type": "COSINE", "params": {"ef": 64}},
+                        limit=candidate_k,
+                        filter=filter or None,
+                    )
+                )
 
-        results = self._format_hits(hits, "image_id")
-        for item in results:
-            # 融合分同时放到 rrf_score，方便与手动 RRF 的字段保持一致
-            item["rrf_score"] = item["score"]
+            # Milvus 原生 hybrid_search：服务端执行当前 query 的多路检索并 RRF 融合
+            hits = self.client.hybrid_search(
+                collection_name=self.image_collection_name,
+                reqs=requests,
+                ranker=RRFRanker(k=rrf_k),
+                limit=top_k,
+                output_fields=self.IMAGE_OUTPUT_FIELDS,
+            )[0]
 
-        return self._apply_score_threshold(results, score_threshold)
+            results = self._format_hits(hits, "image_id")
+            for item in results:
+                # 融合分同时放到 rrf_score，方便与手动 RRF 的字段保持一致
+                item["rrf_score"] = item["score"]
+
+            groups.append(
+                {
+                    "query": query,
+                    "results": self._apply_score_threshold(results, score_threshold),
+                }
+            )
+
+        return groups
 
 
 if __name__ == "__main__":
@@ -1132,16 +1318,26 @@ if __name__ == "__main__":
     inserted_main = operator.insert_main_rows(sample_main_rows, sample_main_texts)
     print(f">>> 主 collection 插入 {inserted_main} 行")
 
-    query = "如何连接声卡？"
-    print("\n===== 主 collection：稠密检索 =====")
-    for hit in operator.main_dense_search(query, top_k=2):
-        print(hit["chunk_id"], hit["score"], hit["content"][:60])
-    print("\n===== 主 collection：稀疏检索 =====")
-    for hit in operator.main_sparse_search(query, top_k=2):
-        print(hit["chunk_id"], hit["score"], hit["content"][:60])
-    print("\n===== 主 collection：混合检索（手动 RRF） =====")
-    for hit in operator.main_hybrid_search(query, top_k=2):
-        print(hit["chunk_id"], hit["score"], hit["rrf_score"])
+    # 多 query 示例：每个 query 的结果独立返回
+    queries = ["如何连接声卡？", "USB 线缆如何选择？"]
+
+    def print_chunk_groups(title: str, groups: list[QuerySearchResult]) -> None:
+        print(f"\n===== {title} =====")
+        for group in groups:
+            print(f"--- query: {group['query']}")
+            for hit in group["results"]:
+                print("   ", hit["chunk_id"], hit["score"], hit["content"][:60])
+
+    print_chunk_groups("主 collection：稠密检索", operator.main_dense_search(queries, top_k=2))
+    print_chunk_groups("主 collection：稀疏检索", operator.main_sparse_search(queries, top_k=2))
+    print_chunk_groups(
+        "主 collection：混合检索（默认 native）",
+        operator.main_hybrid_search(queries, top_k=2),
+    )
+    print_chunk_groups(
+        "主 collection：混合检索（手动 RRF）",
+        operator.main_hybrid_search_manually(queries, top_k=2),
+    )
     print("\n===== 主 collection：按 table_id 补查表格 =====")
     for row in operator.get_tables_by_ids(["table_p01_01"]):
         print(row["table_id"], row["table_title"], row["content"][:40])
@@ -1186,19 +1382,37 @@ if __name__ == "__main__":
     inserted_images = operator.insert_image_rows(sample_image_rows)
     print(f"\n>>> image collection 插入 {inserted_images} 行")
 
-    print("\n===== image collection：caption 稠密检索（文本 query） =====")
-    for hit in operator.image_dense_search(query, top_k=2, score_threshold=0.0):
-        print(hit["image_id"], hit["score"], hit["caption"][:50])
-    print("\n===== image collection：caption 稀疏检索（文本 query） =====")
-    for hit in operator.image_sparse_search(query, top_k=2):
-        print(hit["image_id"], hit["score"], hit["caption"][:50])
-    print("\n===== image collection：多模态向量检索（文本 query 的 CLIP 文本向量） =====")
-    for hit in operator.image_multimodal_search(demo_multimodal_query, top_k=2):
-        print(hit["image_id"], hit["score"], hit["caption"][:50])
-    print("\n===== image collection：三路文本检索 + 内置 RRF 融合 =====")
-    for hit in operator.image_hybrid_search(
-        query,
-        query_multimodal_embedding=demo_multimodal_query,
-        top_k=2,
-    ):
-        print(hit["image_id"], hit["score"], hit["caption"][:50])
+    # 每个 query 对应的多模态查询向量（CLIP 文本编码器生成；这里用固定值演示）
+    demo_multimodal_queries = [demo_multimodal_query for _ in queries]
+
+    def print_image_groups(title: str, groups: list[QuerySearchResult]) -> None:
+        print(f"\n===== {title} =====")
+        for group in groups:
+            print(f"--- query: {group['query']}")
+            for hit in group["results"]:
+                print("   ", hit["image_id"], hit["score"], hit["caption"][:50])
+
+    print_image_groups(
+        "image collection：caption 稠密检索（文本 query）",
+        operator.image_dense_search(queries, top_k=2, score_threshold=0.0),
+    )
+    print_image_groups(
+        "image collection：caption 稀疏检索（文本 query）",
+        operator.image_sparse_search(queries, top_k=2),
+    )
+    print_image_groups(
+        "image collection：多模态向量检索（文本 query 的 CLIP 文本向量）",
+        operator.image_multimodal_search(
+            queries,
+            demo_multimodal_queries,
+            top_k=2,
+        ),
+    )
+    print_image_groups(
+        "image collection：多路文本检索 + 内置 RRF 融合",
+        operator.image_hybrid_search(
+            queries,
+            query_multimodal_embeddings=demo_multimodal_queries,
+            top_k=2,
+        ),
+    )
