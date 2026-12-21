@@ -1,6 +1,6 @@
 """
-Prompt 拼接工具：把主 collection / image collection 的检索结果组装成
-LangChain message list。
+上下文拼接工具：把主 collection / image collection 的检索结果组装成
+MCP tool 可以直接返回的内容块列表。
 
 这个模块位于 Milvus 存储层之外，不直接访问数据库、不调用任何模型，只做纯数据
 处理。检索结果是按 query 隔离的多 query 分组结构
@@ -12,32 +12,31 @@ LangChain message list。
    调用传入的 ``table_fetcher``（通常就是 ``MilvusOperator.get_tables_by_ids``）
    把缺失的 table 行补进结果集。分组版本逐 query 处理，互不影响。
 
-2. ``build_prompt_messages``：
+2. ``build_mcp_content_blocks``：
    - 接收主检索分组 ``main_groups`` 与图片检索分组 ``image_groups``（按位置对齐）；
    - 每个 query 独立分段，先输出 ``问题：{query}``，再输出该 query 的参考资料；
    - 对当前分组图片结果按 score 阈值过滤、按 image_id 去重；
    - 把主结果 text 中的 ``[表: table_id]`` 替换为对应 table chunk 的内容；
-   - 把主结果 text 中的 ``[图: image_id]`` 替换为 LangChain 多模态内容块：
+   - 把主结果 text 中的 ``[图: image_id]`` 替换为 MCP ``ImageContent`` 图片块：
      * 优先从当前分组过滤后的高分图片结果中按 image_id 匹配（匹配到的图片不再追加到末尾）；
      * 高分结果里没有该 image_id 时，从 ``image_asset_dir`` 本地目录按
-       ``{image_id}.png`` / .jpg / .jpeg / .webp 查找，读成 base64 data URI 插入；
+       ``{image_id}.png`` / .jpg / .jpeg / .webp 查找，读成 MCP ``ImageContent`` 插入；
      * 本地也找不到时保留原占位符文本并告警；
    - 当前分组未被占位符引用但 score 达标的高分图片追加到该分组末尾；
    - 不同 query 分组之间不去重，重复内容保留在各自分组中；
-   - 最终返回 ``list[BaseMessage]``（SystemMessage + HumanMessage）。
+   - 最终返回扁平的 ``list[TextContent | ImageContent]``，可以直接作为
+     MCP tool 的返回值（FastMCP / 低层 MCP server 均支持多内容块返回）。
 
-关于 LangChain 多模态 message：
-LLM 接收图片时，消息的 content 可以是一个“内容块列表”，例如：
+关于 MCP 内容块：
+MCP 协议中 tool 的返回内容是一组 content blocks，本模块只使用其中两种：
 
-    [
-        {"type": "text", "text": "用户问题：……"},
-        {"type": "text", "text": "参考资料：……"},
-        {"type": "image_url", "image_url": {"url": "assets/images/xxx.png"}},
-    ]
+    TextContent(type="text", text="参考资料：……")
+    ImageContent(type="image", data="<纯 base64>", mimeType="image/png")
 
-文本块和图片块按顺序排列，图片就能“穿插”在文本中间。不同模型服务商接受的
-图片 URL 形式不同（本地路径、HTTP URL、base64 data URI 等），因此本模块提供
-``image_url_builder`` 回调，让调用方自行决定如何把 image 结果转换成 url。
+文本块和图片块按顺序排列，图片就能“穿插”在文本中间。注意 ``ImageContent.data``
+必须是纯 base64 字符串，不能带 ``data:image/png;base64,`` 前缀；MIME 类型放在
+``mimeType`` 字段中。由于图片最终要内联进 tool 返回值，本模块不会联网下载
+``http(s)`` 图片；调用方可以通过 ``image_content_builder`` 自定义图片来源。
 """
 
 from __future__ import annotations
@@ -49,7 +48,7 @@ import re
 from pathlib import Path
 from typing import Any, Callable
 
-from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
+from mcp.types import ImageContent, TextContent
 
 logger = logging.getLogger(__name__)
 
@@ -59,13 +58,6 @@ logger = logging.getLogger(__name__)
 # 允许冒号后/右括号前有空格，取 group(1).strip() 得到 ID。
 TABLE_PLACEHOLDER_PATTERN = re.compile(r"\[表:\s*([^\]]+?)\s*\]")
 IMAGE_PLACEHOLDER_PATTERN = re.compile(r"\[图:\s*([^\]]+?)\s*\]")
-
-# 默认系统提示词；调用方可以通过 system_prompt 参数覆盖。
-DEFAULT_SYSTEM_PROMPT = (
-    "你是一个严谨的文档问答助手。请优先依据提供的参考资料回答用户问题，"
-    "并在回答中尽量注明参考的页码或章节。若某些图片或表格占位符未能解析，"
-    "请根据已有文字信息作答，必要时说明信息缺失，不要编造不存在的内容。"
-)
 
 # 本地回退查找图片时依次尝试的扩展名
 LOCAL_IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".webp")
@@ -229,16 +221,125 @@ def _to_number(value: Any) -> float:
         return float("-inf")
 
 
-def _default_image_url(image_result: dict[str, Any]) -> str:
-    """默认图片 URL 构造：直接返回 image 结果里的 image_uri。"""
-    return str(image_result.get("image_uri") or "")
+def _make_image_content(data: bytes | str, mime_type: str) -> ImageContent:
+    """构造 MCP ImageContent。
+
+    参数：
+    - data: 图片原始字节，或已经 base64 编码的字符串（不能带 data URI 前缀）；
+    - mime_type: 图片 MIME 类型，例如 ``image/png``。
+
+    MCP 的 ImageContent 要求 ``data`` 是纯 base64、MIME 类型单独放在 mimeType
+    字段中；因此这里统一转换成这种结构。
+    """
+    if isinstance(data, bytes):
+        encoded = base64.b64encode(data).decode("ascii")
+    else:
+        encoded = data.strip()
+
+    if not encoded:
+        raise ValueError("图片 base64 数据不能为空")
+
+    mime_type = mime_type.strip()
+    if not mime_type:
+        raise ValueError("图片 MIME 类型不能为空")
+
+    # 注意：mcp 新版本字段名是 mime_type，但校验别名仍是 mimeType；
+    # 使用 mimeType 关键字可以在新旧版本中构造同一个对象。
+    return ImageContent(type="image", data=encoded, mimeType=mime_type)
 
 
-def _load_local_image_data_uri(
+def _parse_data_uri(data_uri: str) -> tuple[str, str]:
+    """把 base64 data URI 拆成 (纯 base64 数据, MIME 类型)。
+
+    仅支持 ``data:<mime>;base64,<payload>`` 形式；格式不合法时抛 ValueError。
+    """
+    if not data_uri.startswith("data:"):
+        raise ValueError("不是 data URI")
+    header, separator, payload = data_uri.partition(",")
+    if not separator:
+        raise ValueError("data URI 缺少逗号分隔符")
+
+    meta_parts = header[len("data:") :].split(";")
+    mime_type = meta_parts[0].strip().lower()
+    is_base64 = any(part.strip().lower() == "base64" for part in meta_parts[1:])
+    if not is_base64:
+        raise ValueError("data URI 不是 base64 编码")
+    if not mime_type:
+        raise ValueError("data URI 缺少 MIME 类型")
+
+    payload = payload.strip()
+    if not payload:
+        raise ValueError("data URI 的 base64 数据为空")
+    return payload, mime_type
+
+
+def _image_content_from_data_uri(data_uri: str) -> ImageContent:
+    """把 base64 data URI 转成 MCP ImageContent。"""
+    payload, mime_type = _parse_data_uri(data_uri)
+    if not mime_type.startswith("image/"):
+        raise ValueError(f"data URI 不是图片类型: {mime_type}")
+    return _make_image_content(payload, mime_type)
+
+
+def _read_local_image_content(image_path: Path) -> ImageContent | None:
+    """读取本地图片文件并转成 MCP ImageContent；读取失败返回 None。"""
+    if not image_path.is_file():
+        logger.warning("本地图片文件不存在，无法加载: %s", image_path)
+        return None
+
+    try:
+        data = image_path.read_bytes()
+    except OSError as exc:
+        logger.warning("读取本地图片失败 %s: %s", image_path, exc)
+        return None
+
+    mime_type = mimetypes.guess_type(str(image_path))[0] or ""
+    if not mime_type.startswith("image/"):
+        logger.warning("无法识别图片 MIME 类型，跳过图片: %s", image_path)
+        return None
+    return _make_image_content(data, mime_type)
+
+
+def _default_image_content_builder(
+    image_result: dict[str, Any],
+) -> ImageContent | None:
+    """未传入 builder 时的默认图片构造：只处理 data URI 和绝对本地路径。
+
+    相对路径需要 base_dir 才能定位，因此建议调用方传入
+    ``build_local_image_content_builder(base_dir)``。
+    """
+    image_uri = str(image_result.get("image_uri") or "").strip()
+    if not image_uri:
+        return None
+
+    if image_uri.startswith("data:"):
+        try:
+            return _image_content_from_data_uri(image_uri)
+        except ValueError as exc:
+            logger.warning("解析图片 data URI 失败: %s", exc)
+            return None
+
+    if image_uri.startswith(("http://", "https://")):
+        logger.warning(
+            "image_uri 是网络地址，默认 builder 不会联网下载图片: %s", image_uri
+        )
+        return None
+
+    image_path = Path(image_uri)
+    if not image_path.is_absolute():
+        logger.warning(
+            "image_uri 是相对路径但未提供 image_content_builder，无法定位图片: %s",
+            image_uri,
+        )
+        return None
+    return _read_local_image_content(image_path)
+
+
+def _load_local_image_content(
     image_asset_dir: Path,
     image_id: str,
-) -> str | None:
-    """在本地图片目录中按 image_id 查找图片并转成 base64 data URI。
+) -> ImageContent | None:
+    """在本地图片目录中按 image_id 查找图片并转成 MCP ImageContent。
 
     依次尝试 ``.png`` / ``.jpg`` / ``.jpeg`` / ``.webp``。
     找不到、image_id 含路径分隔符或读取失败时返回 None。
@@ -250,75 +351,58 @@ def _load_local_image_data_uri(
 
     for extension in LOCAL_IMAGE_EXTENSIONS:
         image_path = image_asset_dir / f"{image_id}{extension}"
-        if not image_path.is_file():
-            continue
-        try:
-            data = image_path.read_bytes()
-        except OSError as exc:
-            logger.warning("读取本地图片失败 %s: %s", image_path, exc)
-            return None
-        mime_type = (
-            mimetypes.guess_type(str(image_path))[0] or "application/octet-stream"
-        )
-        encoded = base64.b64encode(data).decode("ascii")
-        return f"data:{mime_type};base64,{encoded}"
+        if image_path.is_file():
+            return _read_local_image_content(image_path)
 
     return None
 
 
-def build_local_image_url_builder(
+def build_local_image_content_builder(
     base_dir: str | Path,
-    *,
-    as_data_uri: bool = True,
-) -> Callable[[dict[str, Any]], str]:
-    """构造一个从本地目录读取图片的 ``image_url_builder``。
+) -> Callable[[dict[str, Any]], ImageContent | None]:
+    """构造一个从本地目录读取图片并转成 MCP ImageContent 的 builder。
 
     使用场景：image collection 中存的 ``image_uri`` 是相对路径
     （例如 ``assets/images/image_p04_01.png``，相对于 ``rag_output``）。
-    多数 LLM API 不能直接访问本地相对路径，因此这里把图片文件读成 base64
-    data URI，作为 ``image_url`` 内容块的 url 传给 LLM。
+    本模块需要把图片转成 MCP ImageContent 的纯 base64 数据，因此通过这个
+    builder 把 ``image_uri`` 指向的本地文件读出来并编码。
 
     参数：
     - base_dir: 本地图片根目录，例如 ``pdf-rag-chunker/rag_output``；
       如果 ``image_uri`` 本身是绝对路径则直接使用该路径。
-    - as_data_uri: True 返回 ``data:image/png;base64,...``；False 返回解析后的
-      绝对路径字符串。
 
-    返回：接收一条图片检索结果、返回 url 字符串的回调；文件不存在或读取失败时
-    记录 warning 并返回空字符串（``build_prompt_messages`` 会保留占位符）。
+    返回：接收一条图片检索结果、返回 ImageContent 或 None 的回调。
+    支持：
+    - 本地相对/绝对路径；
+    - ``data:image/...;base64,...``（会去掉 data URI 前缀）；
+    - ``http(s)`` 网络地址不会在此联网下载，记录 warning 并返回 None，
+      需要联网时请传入自定义 ``image_content_builder``。
     """
     root = Path(base_dir).resolve()
 
-    def builder(image_result: dict[str, Any]) -> str:
+    def builder(image_result: dict[str, Any]) -> ImageContent | None:
         image_uri = str(image_result.get("image_uri") or "").strip()
         if not image_uri:
-            return ""
+            return None
 
-        # 已经是网络 URL / data URI 时直接透传
-        if image_uri.startswith(("http://", "https://", "data:")):
-            return image_uri
+        if image_uri.startswith("data:"):
+            try:
+                return _image_content_from_data_uri(image_uri)
+            except ValueError as exc:
+                logger.warning("解析图片 data URI 失败: %s", exc)
+                return None
+
+        if image_uri.startswith(("http://", "https://")):
+            logger.warning(
+                "image_uri 是网络地址，本地 builder 不会联网下载图片: %s",
+                image_uri,
+            )
+            return None
 
         image_path = Path(image_uri)
         if not image_path.is_absolute():
             image_path = root / image_path
-        image_path = image_path.resolve()
-
-        if not image_path.is_file():
-            logger.warning("本地图片文件不存在，无法加载: %s", image_path)
-            return ""
-
-        if not as_data_uri:
-            return str(image_path)
-
-        try:
-            data = image_path.read_bytes()
-        except OSError as exc:
-            logger.warning("读取本地图片失败 %s: %s", image_path, exc)
-            return ""
-
-        mime_type = mimetypes.guess_type(str(image_path))[0] or "application/octet-stream"
-        encoded = base64.b64encode(data).decode("ascii")
-        return f"data:{mime_type};base64,{encoded}"
+        return _read_local_image_content(image_path.resolve())
 
     return builder
 
@@ -417,22 +501,13 @@ def _build_table_texts(
     return table_texts
 
 
-def _make_text_block(text: str) -> dict[str, str]:
-    """构造 LangChain 文本内容块。"""
-    return {"type": "text", "text": text}
-
-
-def _make_image_block(url: str) -> dict[str, Any]:
-    """构造 LangChain 图片内容块（OpenAI-style image_url 块）。
-
-    说明：LangChain 的 HumanMessage(content=[...]) 支持这种 content block 列表；
-    具体 URL 能否被接受取决于使用的 LLM 服务商，因此 url 由 image_url_builder 决定。
-    """
-    return {"type": "image_url", "image_url": {"url": url}}
+def _make_text_block(text: str) -> TextContent:
+    """构造 MCP 文本内容块。"""
+    return TextContent(type="text", text=text)
 
 
 # ---------------------------------------------------------------------------
-# 三、Prompt / Message 拼接
+# 三、上下文内容块拼接（MCP tool 返回值）
 # ---------------------------------------------------------------------------
 
 def _build_query_group_blocks(
@@ -441,12 +516,12 @@ def _build_query_group_blocks(
     *,
     image_score_threshold: float | None,
     score_key: str,
-    image_url_builder: Callable[[dict[str, Any]], str] | None,
+    image_content_builder: Callable[[dict[str, Any]], ImageContent | None] | None,
     asset_dir: Path | None,
-    local_image_cache: dict[str, str | None],
+    local_image_cache: dict[str, ImageContent | None],
     warned_missing_images: set[str],
     warned_missing_tables: set[str],
-) -> list[dict[str, Any]]:
+) -> list[TextContent | ImageContent]:
     """为单个 query 分组生成参考资料 content blocks（不包含外层的“问题：...”标题）。
 
     每个 query 分组都有自己独立的 image_results / main_results：
@@ -477,7 +552,7 @@ def _build_query_group_blocks(
                 referenced_table_ids.add(match.group(1).strip())
 
     # ---------- 3) 开始构造当前 query 分组的内容块 ----------
-    content_blocks: list[dict[str, Any]] = []
+    content_blocks: list[TextContent | ImageContent] = []
 
     # 记录已经通过占位符插入过的图片 ID（避免后面重复追加）
     inserted_image_ids: set[str] = set()
@@ -493,14 +568,21 @@ def _build_query_group_blocks(
     def append_image_block(
         image_result: dict[str, Any],
         image_id: str,
-        url_builder: Callable[[dict[str, Any]], str],
+        content_builder: Callable[[dict[str, Any]], ImageContent | None],
     ) -> bool:
-        """按构造器把一条图片结果变成 image_url 块并追加；url 为空时返回 False。"""
-        url = url_builder(image_result)
-        if not url:
-            logger.warning("图片 %s 的 image_url_builder 返回空字符串，跳过图片块", image_id)
+        """按构造器把一条图片结果变成 MCP ImageContent 并追加；失败时返回 False。"""
+        image_content = content_builder(image_result)
+        if image_content is None:
+            logger.warning("图片 %s 的 image_content_builder 未返回图片内容，跳过图片块", image_id)
             return False
-        content_blocks.append(_make_image_block(str(url)))
+        if not isinstance(image_content, ImageContent):
+            logger.warning(
+                "图片 %s 的 image_content_builder 返回类型不是 ImageContent: %s",
+                image_id,
+                type(image_content).__name__,
+            )
+            return False
+        content_blocks.append(image_content)
         return True
 
     for row in main_results:
@@ -570,18 +652,18 @@ def _build_query_group_blocks(
 
             if image_result is None:
                 # 高分图片结果里没有该 image_id：尝试从本地图片目录回退加载
-                local_url: str | None = None
+                local_image_content: ImageContent | None = None
                 if asset_dir is not None:
                     if image_id in local_image_cache:
-                        local_url = local_image_cache[image_id]
+                        local_image_content = local_image_cache[image_id]
                     else:
-                        local_url = _load_local_image_data_uri(asset_dir, image_id)
-                        local_image_cache[image_id] = local_url
+                        local_image_content = _load_local_image_content(asset_dir, image_id)
+                        local_image_cache[image_id] = local_image_content
 
-                if local_url:
+                if local_image_content is not None:
                     # 找到本地图片：和命中高分图片一样，在占位符位置插入图片块
                     flush_text_buffer()
-                    content_blocks.append(_make_image_block(local_url))
+                    content_blocks.append(local_image_content)
                 else:
                     # 高分结果和本地文件都没有：保留原始占位符文本
                     if image_id not in warned_missing_images:
@@ -602,11 +684,13 @@ def _build_query_group_blocks(
             else:
                 # 匹配到高分图片：先冲出前面的文本，再插入图片块
                 flush_text_buffer()
-                url_builder = image_url_builder or _default_image_url
-                if append_image_block(image_result, image_id, url_builder):
+                content_builder = (
+                    image_content_builder or _default_image_content_builder
+                )
+                if append_image_block(image_result, image_id, content_builder):
                     inserted_image_ids.add(image_id)
                 else:
-                    # 图片 URL 构造失败时保留占位符文本，不静默丢失
+                    # 图片内容构造失败时保留占位符文本，不静默丢失
                     text_buffer.append(match.group(0))
 
             cursor = match.end()
@@ -631,31 +715,30 @@ def _build_query_group_blocks(
 
     if unreferenced_images:
         content_blocks.append(_make_text_block("相关图片："))
-        url_builder = image_url_builder or _default_image_url
+        content_builder = image_content_builder or _default_image_content_builder
         for image_id, image_result in unreferenced_images:
             caption = str(image_result.get("caption") or "").strip()
             # 有 caption 时用文本块补充说明（便于不支持图片的模型/调试时阅读）
             if caption:
                 append_text_block(f"图片 {image_id}：{caption}")
-            if not append_image_block(image_result, image_id, url_builder):
+            if not append_image_block(image_result, image_id, content_builder):
                 # 图片块构造失败，至少保留图片 ID 文本，避免内容丢失
-                append_text_block(f"[图片 {image_id} 未能生成可用的图片 URL]")
+                append_text_block(f"[图片 {image_id} 未能生成可用的图片内容]")
 
     # ---------- 5) 返回当前 query 分组的参考资料块 ----------
     return content_blocks
 
 
-def build_prompt_messages(
+def build_mcp_content_blocks(
     main_groups: list[dict[str, Any]],
     image_groups: list[dict[str, Any]] | None = None,
     *,
     image_score_threshold: float | None = None,
     score_key: str = "score",
-    system_prompt: str | None = None,
-    image_url_builder: Callable[[dict[str, Any]], str] | None = None,
+    image_content_builder: Callable[[dict[str, Any]], ImageContent | None] | None = None,
     image_asset_dir: str | Path | None = None,
-) -> list[BaseMessage]:
-    """把多 query 的主检索结果与图片检索结果拼成 LangChain messages。
+) -> list[TextContent | ImageContent]:
+    """把多 query 的主检索结果与图片检索结果拼成 MCP tool 内容块列表。
 
     多 query 之间完全隔离：每个 query 独立分段、独立做表格/图片占位符替换，
     不同 query 召回到相同内容时会在各自分组中保留重复。
@@ -669,15 +752,17 @@ def build_prompt_messages(
       所有 query 组都没有图片检索结果（仍会尝试从 image_asset_dir 本地回退）。
     - image_score_threshold: 图片 score 阈值；每个 query 分组内独立过滤。
     - score_key: 图片结果中用作 score 比较的字段名，默认 ``"score"``。
-    - system_prompt: 自定义系统提示词；不传使用 ``DEFAULT_SYSTEM_PROMPT``。
-    - image_url_builder: 高分图片结果的 URL 构造函数；默认直接返回 ``image_uri``。
+    - image_content_builder: 高分图片结果到 MCP ``ImageContent`` 的构造函数；
+      一般传 ``build_local_image_content_builder(base_dir)``。不传时只能处理
+      data URI 和绝对本地路径，无法定位相对路径或联网下载 HTTP 图片。
     - image_asset_dir: 本地图片目录（如 ``rag_output/assets/images``）；占位符在
       当前 query 分组的高分图片中匹配不到时，从该目录按 ``{image_id}.png/.jpg/
-      .jpeg/.webp`` 查找并转 base64 data URI 插入；找不到时保留占位符并告警。
+      .jpeg/.webp`` 查找并转成 MCP ``ImageContent`` 插入；找不到时保留占位符并告警。
 
-    返回：``[SystemMessage, HumanMessage]``；HumanMessage.content 是按 query
-    顺序排列的内容块：每个 query 先输出 ``问题：{query}``，随后是该 query 的
-    ``参考资料：`` 文本块及穿插/追加的图片块。
+    返回：扁平的 MCP 内容块列表（``list[TextContent | ImageContent]``），可直接
+    作为 MCP tool 的返回值。内容块按 query 顺序排列：每个 query 先输出
+    ``问题：{query}`` 文本块，随后是该 query 的 ``参考资料：`` 文本块及穿插/追加的
+    图片块。不再包含对话角色包装，也不返回系统提示词。
     """
     main_normalized = _validate_query_groups(main_groups, "main_groups")
     if not main_normalized:
@@ -709,11 +794,11 @@ def build_prompt_messages(
     # 本地图片目录和缓存、告警去重集合在多个 query 组之间共享，
     # 但每个分组的占位符匹配与图片去重状态是独立的。
     asset_dir = Path(image_asset_dir).resolve() if image_asset_dir is not None else None
-    local_image_cache: dict[str, str | None] = {}
+    local_image_cache: dict[str, ImageContent | None] = {}
     warned_missing_images: set[str] = set()
     warned_missing_tables: set[str] = set()
 
-    content_blocks: list[dict[str, Any]] = []
+    content_blocks: list[TextContent | ImageContent] = []
     for (query, main_results), image_results in zip(
         main_normalized, image_results_per_group
     ):
@@ -725,7 +810,7 @@ def build_prompt_messages(
                 image_results,
                 image_score_threshold=image_score_threshold,
                 score_key=score_key,
-                image_url_builder=image_url_builder,
+                image_content_builder=image_content_builder,
                 asset_dir=asset_dir,
                 local_image_cache=local_image_cache,
                 warned_missing_images=warned_missing_images,
@@ -733,8 +818,4 @@ def build_prompt_messages(
             )
         )
 
-    messages: list[BaseMessage] = [
-        SystemMessage(content=system_prompt or DEFAULT_SYSTEM_PROMPT),
-        HumanMessage(content=content_blocks),
-    ]
-    return messages
+    return content_blocks
