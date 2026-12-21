@@ -1,6 +1,6 @@
 """
 上下文拼接工具：把主 collection / image collection 的检索结果组装成
-MCP tool 可以直接返回的内容块列表。
+MCP tool 可以直接返回的 CallToolResult（内容块 + structuredContent 来源元数据）。
 
 这个模块位于 Milvus 存储层之外，不直接访问数据库、不调用任何模型，只做纯数据
 处理。检索结果是按 query 隔离的多 query 分组结构
@@ -12,7 +12,7 @@ MCP tool 可以直接返回的内容块列表。
    调用传入的 ``table_fetcher``（通常就是 ``MilvusOperator.get_tables_by_ids``）
    把缺失的 table 行补进结果集。分组版本逐 query 处理，互不影响。
 
-2. ``build_mcp_content_blocks``：
+2. ``build_mcp_tool_result``：
    - 接收主检索分组 ``main_groups`` 与图片检索分组 ``image_groups``（按位置对齐）；
    - 每个 query 独立分段，先输出 ``问题：{query}``，再输出该 query 的参考资料；
    - 对当前分组图片结果按 score 阈值过滤、按 image_id 去重；
@@ -24,8 +24,14 @@ MCP tool 可以直接返回的内容块列表。
      * 本地也找不到时保留原占位符文本并告警；
    - 当前分组未被占位符引用但 score 达标的高分图片追加到该分组末尾；
    - 不同 query 分组之间不去重，重复内容保留在各自分组中；
-   - 最终返回扁平的 ``list[TextContent | ImageContent]``，可以直接作为
-     MCP tool 的返回值（FastMCP / 低层 MCP server 均支持多内容块返回）。
+   - 为独立资料单元分配全局唯一序号，返回 ``CallToolResult``：
+     * ``content`` 是 ``list[TextContent | ImageContent]``；
+     * ``structuredContent`` 是 ``{"sources": {"1": 元数据, "2": 元数据, ...}}``；
+   - 只有独立资料单元（text chunk、未嵌入 text 的 table、未嵌入 text 的
+     image）才编号并写入 ``structuredContent``；嵌入在 text 中的 table/image
+     不单独编号、不写入 sources；
+   - 独立资料单元前使用单独的 ``TextContent`` 标记，例如 ``[资料1]``；
+     同一来源在多个 query 中复用同一个序号，sources 只保留一份并记录 queries。
 
 关于 MCP 内容块：
 MCP 协议中 tool 的返回内容是一组 content blocks，本模块只使用其中两种：
@@ -48,7 +54,7 @@ import re
 from pathlib import Path
 from typing import Any, Callable
 
-from mcp.types import ImageContent, TextContent
+from mcp.types import CallToolResult, ImageContent, TextContent
 
 logger = logging.getLogger(__name__)
 
@@ -219,6 +225,238 @@ def _to_number(value: Any) -> float:
         return float(value)
     except (TypeError, ValueError):
         return float("-inf")
+
+
+# ---------------------------------------------------------------------------
+# 资料序号登记与元数据构造
+# ---------------------------------------------------------------------------
+
+class _SourceRegistry:
+    """全局资料来源登记器：为独立资料单元分配序号并收集元数据。
+
+    这里的“全局”指一次 tool 调用内的所有 query 分组共享同一个登记器：
+    - 同一个来源（相同 source_type + id）在多个 query 中重复出现时复用同一个
+      序号，``structuredContent.sources`` 只保留一份，``queries`` 记录所有关联
+      的 query；
+    - 新来源按首次出现顺序依次分配 1、2、3...；
+    - 最终形成 ``{"sources": {"1": {...}, "2": {...}}}``，便于前端解析出
+      ``[1]`` 这样的引用后直接按字符串 key 查找。
+    """
+
+    def __init__(self) -> None:
+        self._key_to_index: dict[tuple[str, str], int] = {}
+        self._sources: dict[str, dict[str, Any]] = {}
+        self._next_index = 1
+
+    def register(
+        self,
+        key: tuple[str, str],
+        metadata: dict[str, Any],
+        query: str,
+    ) -> int:
+        """登记一个来源并返回它的全局序号。
+
+        - 首次出现：分配新序号，写入 metadata、index 和 queries；
+        - 再次出现：复用序号，补充 queries，并用非空值补齐缺失字段，
+          score 取出现的最大值。
+        """
+        existing_index = self._key_to_index.get(key)
+        if existing_index is None:
+            index = self._next_index
+            self._next_index += 1
+            entry: dict[str, Any] = {
+                "index": index,
+                **metadata,
+                "queries": [query],
+            }
+            self._sources[str(index)] = entry
+            self._key_to_index[key] = index
+            return index
+
+        entry = self._sources[str(existing_index)]
+        queries = entry.setdefault("queries", [])
+        if query not in queries:
+            queries.append(query)
+
+        for field, value in metadata.items():
+            if field in ("index", "queries", "score"):
+                continue
+            if value is not None and entry.get(field) is None:
+                entry[field] = value
+
+        new_score = metadata.get("score")
+        if new_score is not None:
+            old_score = entry.get("score")
+            if old_score is None or _to_number(new_score) > _to_number(old_score):
+                entry["score"] = new_score
+
+        return existing_index
+
+    def to_structured_content(self) -> dict[str, Any]:
+        """生成 MCP structuredContent 的字典结构（JSON 可序列化）。"""
+        sources: dict[str, dict[str, Any]] = {}
+        for key, value in self._sources.items():
+            entry = dict(value)
+            entry["queries"] = list(value.get("queries", []))
+            sources[key] = entry
+        return {"sources": sources}
+
+
+def _as_optional_str(value: Any) -> str | None:
+    """把值转成字符串；None 或空字符串返回 None。"""
+    if value is None:
+        return None
+    text = str(value)
+    return text if text != "" else None
+
+
+def _normalize_heading_path(value: Any) -> str | None:
+    """把 heading_path 统一成字符串。
+
+    Milvus 中 heading_path 存的是字符串（如 ``"总览 > SSL 2 对比 SSL 2+"``），
+    但离线测试/本地 JSON 数据里可能是列表，这里统一用 ``" > "`` 拼接。
+    """
+    if value is None:
+        return None
+    if isinstance(value, (list, tuple)):
+        parts = [str(item).strip() for item in value if str(item).strip()]
+        return " > ".join(parts) if parts else None
+    text = str(value).strip()
+    return text or None
+
+
+def _first_present(rows: list[dict[str, Any]], field: str) -> Any:
+    """按顺序取第一个非 None 且非空字符串的字段值。"""
+    for row in rows:
+        value = row.get(field)
+        if value is None:
+            continue
+        if isinstance(value, str) and value == "":
+            continue
+        return value
+    return None
+
+
+def _numeric_values(rows: list[dict[str, Any]], field: str) -> list[int | float]:
+    """收集 rows 中某字段的数值（用于多 part 表格聚合页码）。"""
+    values: list[int | float] = []
+    for row in rows:
+        value = row.get(field)
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            values.append(value)
+    return values
+
+
+def _max_score(rows: list[dict[str, Any]]) -> Any:
+    """取 rows 中最大的 score；没有有效 score 时返回 None。"""
+    valid_scores = [
+        row.get("score")
+        for row in rows
+        if row.get("score") is not None
+        and _to_number(row.get("score")) != float("-inf")
+    ]
+    if not valid_scores:
+        return None
+    return max(valid_scores, key=_to_number)
+
+
+def _build_common_source_metadata(
+    rows: list[dict[str, Any]],
+    source_type: str,
+) -> dict[str, Any]:
+    """构造所有来源共有的 metadata 字段。
+
+    rows 对 text/image 是单条结果，对多 part 表格是全部 part。
+    缺省字段显式保留为 None，保证前端拿到的 sources 结构稳定。
+    """
+    page_starts = _numeric_values(rows, "page_start")
+    page_ends = _numeric_values(rows, "page_end")
+    book_page_starts = _numeric_values(rows, "book_page_start")
+    book_page_ends = _numeric_values(rows, "book_page_end")
+
+    return {
+        "source_type": source_type,
+        "chunk_id": _as_optional_str(_first_present(rows, "chunk_id")),
+        "doc_id": _as_optional_str(_first_present(rows, "doc_id")),
+        "source_file": _as_optional_str(_first_present(rows, "source_file")),
+        "heading_path": _normalize_heading_path(_first_present(rows, "heading_path")),
+        "page_start": min(page_starts) if page_starts else None,
+        "page_end": max(page_ends) if page_ends else None,
+        "book_page_start": min(book_page_starts) if book_page_starts else None,
+        "book_page_end": max(book_page_ends) if book_page_ends else None,
+        "score": _max_score(rows),
+    }
+
+
+def _build_text_source_metadata(row: dict[str, Any]) -> dict[str, Any]:
+    """构造 text 来源的元数据（含原始 content）。"""
+    metadata = _build_common_source_metadata([row], "text")
+    content = row.get("content")
+    metadata["content"] = content if isinstance(content, str) else None
+    return metadata
+
+
+def _build_table_source_metadata(
+    parts: list[dict[str, Any]],
+    table_id: Any,
+) -> dict[str, Any]:
+    """构造独立 table 来源的元数据。
+
+    同一 table_id 的多 part 合并为一个来源：chunk_ids 记录全部 part，
+    content 按 part 顺序拼接原始内容。
+    """
+    metadata = _build_common_source_metadata(parts, "table")
+    normalized_table_id = _as_optional_str(table_id) or _as_optional_str(
+        _first_present(parts, "table_id")
+    )
+    chunk_ids = [
+        str(part["chunk_id"])
+        for part in parts
+        if part.get("chunk_id") is not None and str(part.get("chunk_id")) != ""
+    ]
+    contents = [
+        str(part.get("content"))
+        for part in parts
+        if part.get("content") is not None and str(part.get("content")) != ""
+    ]
+
+    metadata["table_id"] = normalized_table_id
+    metadata["table_title"] = _as_optional_str(_first_present(parts, "table_title"))
+    metadata["chunk_ids"] = chunk_ids
+    metadata["content"] = "\n\n".join(contents) if contents else None
+    return metadata
+
+
+def _build_image_source_metadata(image_result: dict[str, Any]) -> dict[str, Any]:
+    """构造独立 image 来源的元数据（不包含图片 base64）。"""
+    metadata = _build_common_source_metadata([image_result], "image")
+    metadata["image_id"] = _as_optional_str(image_result.get("image_id"))
+    metadata["image_uri"] = _as_optional_str(image_result.get("image_uri"))
+    metadata["caption"] = _as_optional_str(image_result.get("caption"))
+    return metadata
+
+
+def _text_source_key(row: dict[str, Any]) -> tuple[str, str]:
+    chunk_id = _as_optional_str(row.get("chunk_id"))
+    return ("text", chunk_id if chunk_id is not None else f"__anon_text_{id(row)}")
+
+
+def _table_source_key(
+    table_id: Any,
+    parts: list[dict[str, Any]],
+) -> tuple[str, str]:
+    normalized_table_id = _as_optional_str(table_id) or _as_optional_str(
+        _first_present(parts, "table_id")
+    )
+    if normalized_table_id is not None:
+        return ("table", normalized_table_id)
+    chunk_id = _as_optional_str(_first_present(parts, "chunk_id"))
+    fallback_id = chunk_id if chunk_id is not None else f"__anon_table_{id(parts[0])}"
+    return ("table", fallback_id)
+
+
+def _image_source_key(image_id: str) -> tuple[str, str]:
+    return ("image", image_id)
 
 
 def _make_image_content(data: bytes | str, mime_type: str) -> ImageContent:
@@ -506,6 +744,11 @@ def _make_text_block(text: str) -> TextContent:
     return TextContent(type="text", text=text)
 
 
+def _make_source_marker(index: int) -> TextContent:
+    """构造独立资料单元前的序号标记文本块，例如 ``[资料1]``。"""
+    return _make_text_block(f"[资料{index}]")
+
+
 # ---------------------------------------------------------------------------
 # 三、上下文内容块拼接（MCP tool 返回值）
 # ---------------------------------------------------------------------------
@@ -514,6 +757,8 @@ def _build_query_group_blocks(
     main_results: list[dict[str, Any]],
     image_results: list[dict[str, Any]],
     *,
+    query: str,
+    source_registry: _SourceRegistry,
     image_score_threshold: float | None,
     score_key: str,
     image_content_builder: Callable[[dict[str, Any]], ImageContent | None] | None,
@@ -527,7 +772,12 @@ def _build_query_group_blocks(
     每个 query 分组都有自己独立的 image_results / main_results：
     - 图片过滤、占位符匹配、表格替换、本地图片回退都在当前分组内完成；
     - 当前分组未引用的高分图片只追加到当前分组末尾；
-    - 不同 query 分组之间不去重，同一 chunk/图片可在多个分组中重复出现。
+    - 不同 query 分组之间不去重，同一 chunk/图片可在多个分组中重复出现；
+    - 独立的 text / table / image 会在内容前插入 ``[资料N]`` 标记并登记到
+      ``source_registry``（多个 query 共享同一个登记器）；
+    - 嵌入在 text 中的 table（通过 ``[表: ...]`` 替换）和 image（通过
+      ``[图: ...]`` 替换或本地回退）属于该 text 来源的一部分，不单独编号、
+      不单独写入 structuredContent。
     """
     # ---------- 1) 图片结果过滤与去重 ----------
     image_by_id = _filter_and_dedupe_images(
@@ -541,7 +791,7 @@ def _build_query_group_blocks(
     table_texts = _build_table_texts(table_map)
 
     # 先扫描所有非 table 结果，记录哪些 table_id 被 text 中的占位符引用。
-    # 被引用的 table chunk 内容会在占位符位置替换出现，不需要作为独立结果重复输出。
+    # 被引用的 table chunk 内容会在占位符位置替换出现，不单独作为资料单元输出。
     referenced_table_ids: set[str] = set()
     for row in main_results:
         if not isinstance(row, dict) or row.get("chunk_type") == "table":
@@ -554,33 +804,56 @@ def _build_query_group_blocks(
     # ---------- 3) 开始构造当前 query 分组的内容块 ----------
     content_blocks: list[TextContent | ImageContent] = []
 
-    # 记录已经通过占位符插入过的图片 ID（避免后面重复追加）
+    # 记录已经通过占位符嵌入到 text 中的图片 ID：它们不是独立资料单元，
+    # 后面也不应再作为“相关图片”追加。
     inserted_image_ids: set[str] = set()
+
+    # 记录当前分组已经输出过的独立 table（table_id 或 chunk_id），
+    # 避免同一张表的多 part / 重复行被输出多次。
+    emitted_table_keys: set[tuple[str, str]] = set()
 
     # 记录是否已经开始输出参考资料（用于加一个简单的段落标题）
     has_context = False
+
+    def ensure_context_heading() -> None:
+        """首次输出 text/table 参考资料时加上段落标题。"""
+        nonlocal has_context
+        if not has_context:
+            content_blocks.append(_make_text_block("参考资料："))
+            has_context = True
 
     def append_text_block(text: str) -> None:
         """追加一个非空文本块。"""
         if text and text.strip():
             content_blocks.append(_make_text_block(text))
 
-    def append_image_block(
+    def resolve_image_content(
         image_result: dict[str, Any],
         image_id: str,
         content_builder: Callable[[dict[str, Any]], ImageContent | None],
-    ) -> bool:
-        """按构造器把一条图片结果变成 MCP ImageContent 并追加；失败时返回 False。"""
+    ) -> ImageContent | None:
+        """把图片结果构造成 ImageContent；失败时记录 warning 并返回 None。"""
         image_content = content_builder(image_result)
         if image_content is None:
             logger.warning("图片 %s 的 image_content_builder 未返回图片内容，跳过图片块", image_id)
-            return False
+            return None
         if not isinstance(image_content, ImageContent):
             logger.warning(
                 "图片 %s 的 image_content_builder 返回类型不是 ImageContent: %s",
                 image_id,
                 type(image_content).__name__,
             )
+            return None
+        return image_content
+
+    def append_image_block(
+        image_result: dict[str, Any],
+        image_id: str,
+        content_builder: Callable[[dict[str, Any]], ImageContent | None],
+    ) -> bool:
+        """把图片结果变成 ImageContent 并追加（用于嵌入 text 的图片，不编号）。"""
+        image_content = resolve_image_content(image_result, image_id, content_builder)
+        if image_content is None:
             return False
         content_blocks.append(image_content)
         return True
@@ -591,28 +864,49 @@ def _build_query_group_blocks(
 
         is_table = row.get("chunk_type") == "table" or bool(row.get("table_id"))
 
-        # ---------- 3a) table chunk 作为独立结果 ----------
+        # ---------- 3a) 独立 table 资料单元 ----------
         if is_table:
             table_id = row.get("table_id")
-            # 如果这个 table 被某个 text 占位符引用，则在占位处替换，避免重复
-            if table_id and str(table_id) in referenced_table_ids:
+            normalized_table_id = "" if table_id is None else str(table_id)
+            # 如果这个 table 被某个 text 占位符引用，则在占位处替换，不单独编号
+            if normalized_table_id and normalized_table_id in referenced_table_ids:
                 continue
-            table_text = _clean_table_content(row.get("content") or "", str(table_id or ""))
-            if table_text:
-                if not has_context:
-                    content_blocks.append(_make_text_block("参考资料："))
-                    has_context = True
-                append_text_block(table_text)
+
+            if normalized_table_id:
+                # 同一 table_id 的所有 part 合并为一个资料单元
+                parts = table_map.get(normalized_table_id, [row])
+                table_text = table_texts.get(normalized_table_id)
+            else:
+                parts = [row]
+                table_text = _clean_table_content(
+                    row.get("content") or "", normalized_table_id
+                )
+
+            if not table_text:
+                continue
+
+            table_key = _table_source_key(table_id, parts)
+            if table_key in emitted_table_keys:
+                continue
+            emitted_table_keys.add(table_key)
+
+            ensure_context_heading()
+            metadata = _build_table_source_metadata(parts, table_id)
+            index = source_registry.register(table_key, metadata, query)
+            content_blocks.append(_make_source_marker(index))
+            append_text_block(table_text)
             continue
 
-        # ---------- 3b) text chunk：替换 table 占位符 ----------
+        # ---------- 3b) text chunk：先登记为独立资料单元 ----------
         content = row.get("content")
         if not isinstance(content, str) or not content.strip():
             continue
 
-        if not has_context:
-            content_blocks.append(_make_text_block("参考资料："))
-            has_context = True
+        ensure_context_heading()
+        text_key = _text_source_key(row)
+        metadata = _build_text_source_metadata(row)
+        index = source_registry.register(text_key, metadata, query)
+        content_blocks.append(_make_source_marker(index))
 
         def replace_table(match: re.Match[str]) -> str:
             table_id = match.group(1).strip()
@@ -627,12 +921,8 @@ def _build_query_group_blocks(
                 )
             return match.group(0)
 
-        # 先完成表格占位符替换；替换进去的 table 文本不再递归做图片占位符解析
-        # （table 内容中通常没有图片占位符；为了避免误伤，下面只扫描原 text 内容中的图片）
-        # 为了不把替换进来的 table 文本误当成原文本的图片占位符，这里先按原始文本
-        # 扫描图片占位符，再对文本片段做表格替换——不过表格占位符可能跨段。
-        # 更直接的做法：先替换表格，然后只把结果中属于 table 的文本块当普通文本；
-        # 这里采用“先替换 table，再切分图片占位符”，因为 table 内容里不含 [图: ...]。
+        # 先完成表格占位符替换；替换进去的 table 文本属于当前 text 来源，
+        # 不再递归做图片占位符解析。
         text_after_table = TABLE_PLACEHOLDER_PATTERN.sub(replace_table, content)
 
         # ---------- 3c) text chunk：按 [图: image_id] 切分成文本块 + 图片块 ----------
@@ -661,7 +951,7 @@ def _build_query_group_blocks(
                         local_image_cache[image_id] = local_image_content
 
                 if local_image_content is not None:
-                    # 找到本地图片：和命中高分图片一样，在占位符位置插入图片块
+                    # 找到本地图片：嵌入当前 text 来源，不单独编号
                     flush_text_buffer()
                     content_blocks.append(local_image_content)
                 else:
@@ -682,7 +972,7 @@ def _build_query_group_blocks(
                             )
                     text_buffer.append(match.group(0))
             else:
-                # 匹配到高分图片：先冲出前面的文本，再插入图片块
+                # 匹配到高分图片：嵌入当前 text 来源，不单独编号
                 flush_text_buffer()
                 content_builder = (
                     image_content_builder or _default_image_content_builder
@@ -699,9 +989,7 @@ def _build_query_group_blocks(
         text_buffer.append(text_after_table[cursor:])
         flush_text_buffer()
 
-        # 记录被替换过的 table（后面可扩展日志/调试；目前仅用于标记）
-
-    # ---------- 4) 追加未被占位符引用的高分图片 ----------
+    # ---------- 4) 追加未被占位符引用的高分独立图片 ----------
     unreferenced_images = [
         (image_id, result)
         for image_id, result in image_by_id.items()
@@ -717,19 +1005,30 @@ def _build_query_group_blocks(
         content_blocks.append(_make_text_block("相关图片："))
         content_builder = image_content_builder or _default_image_content_builder
         for image_id, image_result in unreferenced_images:
+            # 先构造图片内容：构造失败就不分配序号、不写入 sources
+            image_content = resolve_image_content(
+                image_result, image_id, content_builder
+            )
+            if image_content is None:
+                append_text_block(f"[图片 {image_id} 未能生成可用的图片内容]")
+                continue
+
+            image_key = _image_source_key(image_id)
+            metadata = _build_image_source_metadata(image_result)
+            index = source_registry.register(image_key, metadata, query)
+            content_blocks.append(_make_source_marker(index))
+
             caption = str(image_result.get("caption") or "").strip()
             # 有 caption 时用文本块补充说明（便于不支持图片的模型/调试时阅读）
             if caption:
                 append_text_block(f"图片 {image_id}：{caption}")
-            if not append_image_block(image_result, image_id, content_builder):
-                # 图片块构造失败，至少保留图片 ID 文本，避免内容丢失
-                append_text_block(f"[图片 {image_id} 未能生成可用的图片内容]")
+            content_blocks.append(image_content)
 
     # ---------- 5) 返回当前 query 分组的参考资料块 ----------
     return content_blocks
 
 
-def build_mcp_content_blocks(
+def build_mcp_tool_result(
     main_groups: list[dict[str, Any]],
     image_groups: list[dict[str, Any]] | None = None,
     *,
@@ -737,11 +1036,21 @@ def build_mcp_content_blocks(
     score_key: str = "score",
     image_content_builder: Callable[[dict[str, Any]], ImageContent | None] | None = None,
     image_asset_dir: str | Path | None = None,
-) -> list[TextContent | ImageContent]:
-    """把多 query 的主检索结果与图片检索结果拼成 MCP tool 内容块列表。
+) -> CallToolResult:
+    """把多 query 的主检索结果与图片检索结果拼成可直接返回的 MCP tool 结果。
 
     多 query 之间完全隔离：每个 query 独立分段、独立做表格/图片占位符替换，
     不同 query 召回到相同内容时会在各自分组中保留重复。
+
+    返回 ``CallToolResult``：
+    - ``content``：``list[TextContent | ImageContent]``。独立的 text chunk、
+      独立 table（按 table_id 聚合多 part）、独立 image 前都会插入单独的
+      ``TextContent`` 序号标记，如 ``[资料1]``；嵌入在 text 里的 table/image
+      只作为该 text 内容的一部分，不额外编号；
+    - ``structuredContent``：``{"sources": {"1": {...}, "2": {...}}}``。
+      每个条目对应一个全局唯一序号，包含来源类型、关联 queries、chunk/table/
+      image ID、文件、标题路径、页码、score、原文 content / caption 等元数据；
+      同一来源在多个 query 中重复出现时复用同一个序号，sources 只保留一份。
 
     参数：
     - main_groups: 主 collection 多 query 检索结果，形态为
@@ -759,10 +1068,9 @@ def build_mcp_content_blocks(
       当前 query 分组的高分图片中匹配不到时，从该目录按 ``{image_id}.png/.jpg/
       .jpeg/.webp`` 查找并转成 MCP ``ImageContent`` 插入；找不到时保留占位符并告警。
 
-    返回：扁平的 MCP 内容块列表（``list[TextContent | ImageContent]``），可直接
-    作为 MCP tool 的返回值。内容块按 query 顺序排列：每个 query 先输出
-    ``问题：{query}`` 文本块，随后是该 query 的 ``参考资料：`` 文本块及穿插/追加的
-    图片块。不再包含对话角色包装，也不返回系统提示词。
+    注意：LLM 回答中的引用格式（例如 ``[1]``）约定属于 MCP tool description 的
+    职责，不在 content blocks 中额外插入说明文本；上下文中资料标记为
+    ``[资料1]``，对应 ``structuredContent.sources["1"]``。
     """
     main_normalized = _validate_query_groups(main_groups, "main_groups")
     if not main_normalized:
@@ -798,6 +1106,9 @@ def build_mcp_content_blocks(
     warned_missing_images: set[str] = set()
     warned_missing_tables: set[str] = set()
 
+    # 所有 query 分组共享同一个来源登记器，实现全局连续编号与跨 query 复用
+    source_registry = _SourceRegistry()
+
     content_blocks: list[TextContent | ImageContent] = []
     for (query, main_results), image_results in zip(
         main_normalized, image_results_per_group
@@ -808,6 +1119,8 @@ def build_mcp_content_blocks(
             _build_query_group_blocks(
                 main_results,
                 image_results,
+                query=query,
+                source_registry=source_registry,
                 image_score_threshold=image_score_threshold,
                 score_key=score_key,
                 image_content_builder=image_content_builder,
@@ -818,4 +1131,8 @@ def build_mcp_content_blocks(
             )
         )
 
-    return content_blocks
+    return CallToolResult(
+        content=content_blocks,
+        structuredContent=source_registry.to_structured_content(),
+        isError=False,
+    )

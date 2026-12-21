@@ -1,4 +1,7 @@
-根据用户问题混合检索并构建可直接作为 MCP tool 返回值的上下文内容块（`list[TextContent | ImageContent]`）。
+根据用户问题混合检索并构建可直接作为 MCP tool 返回值的 `CallToolResult`：
+
+- `content`：带 `[资料N]` 序号标记的文本块与图片块；
+- `structuredContent`：`{"sources": {"1": {...}, ...}}`，保存每个序号对应的来源元数据。
 
 在项目根目录下执行：
 
@@ -6,4 +9,4 @@
 python -m examples.search_and_build_prompt.main
 ```
 
-运行后会生成 `content_blocks_preview.html`，用于检查每个 query 的参考资料、占位符替换和图片加载情况。
+运行后会生成 `mcp_result_preview.html`，用于检查内容块、序号标记、图片加载和来源元数据。

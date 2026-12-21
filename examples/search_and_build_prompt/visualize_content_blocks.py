@@ -1,9 +1,10 @@
-"""把 MCP content block 列表渲染成可在浏览器中查看的 HTML 页面。
+"""把 MCP tool 返回结果渲染成可在浏览器中查看的 HTML 页面。
 
 用途：调试 RAG 的上下文拼接结果，直观查看：
-- 每个 MCP 内容块（TextContent / ImageContent）的顺序与类型；
-- 文本块中的 [图: ...] / [表: ...] 占位符是否被替换；
-- ImageContent 的纯 base64 数据能否还原为图片并正常显示。
+- CallToolResult.content 中每个 MCP 内容块（TextContent / ImageContent）的顺序与类型；
+- 资料序号标记 [资料N] 和文本块中的 [图: ...] / [表: ...] 占位符替换情况；
+- ImageContent 的纯 base64 数据能否还原为图片并正常显示；
+- structuredContent.sources 中每个序号对应的来源元数据。
 
 本模块只做展示，不调用模型、不访问 Milvus。
 """
@@ -113,10 +114,51 @@ def _render_block(block: Any, index: int) -> str:
     return f'<div class="block">{header}<pre>{payload}</pre></div>'
 
 
+def _extract_mcp_result(result: Any) -> tuple[list[Any], Any | None]:
+    """从 CallToolResult / dict / content block 列表中提取 content 和 structuredContent。"""
+    if isinstance(result, dict) and "content" in result:
+        structured = result.get("structuredContent")
+        if structured is None:
+            structured = result.get("structured_content")
+        return list(result.get("content") or []), structured
+
+    if not isinstance(result, (str, bytes, list, tuple)) and hasattr(result, "content"):
+        structured = getattr(result, "structured_content", None)
+        if structured is None:
+            structured = getattr(result, "structuredContent", None)
+        return list(getattr(result, "content", None) or []), structured
+
+    return list(result), None
+
+
+def _render_structured_content(structured_content: Any) -> str:
+    """渲染 structuredContent（重点是 sources 序号与元数据映射）。"""
+    if structured_content is None:
+        return ""
+
+    payload = html.escape(
+        json.dumps(
+            _block_to_dict(structured_content),
+            ensure_ascii=False,
+            indent=2,
+            default=str,
+        )
+    )
+    return (
+        '<section class="structured-section">'
+        '<div class="block-header">'
+        '<span class="type">structuredContent</span>'
+        "</div>"
+        f"<pre>{payload}</pre>"
+        "</section>"
+    )
+
+
 def content_blocks_to_html(
     content_blocks: Sequence[Any],
     *,
     title: str = "MCP Content Blocks 可视化",
+    structured_content: Any = None,
 ) -> str:
     """把 MCP content block 列表渲染为完整 HTML 字符串。"""
     blocks = list(content_blocks)
@@ -136,6 +178,17 @@ def content_blocks_to_html(
     cards = "\n".join(
         _render_block(block, i) for i, block in enumerate(blocks, start=1)
     )
+    structured_html = _render_structured_content(structured_content)
+    if structured_content is not None:
+        sources = (
+            structured_content.get("sources")
+            if isinstance(structured_content, dict)
+            else None
+        )
+        source_count = len(sources) if isinstance(sources, dict) else 0
+        source_summary = f"<span>sources: {source_count}</span>"
+    else:
+        source_summary = ""
 
     return f"""<!doctype html>
 <html lang="zh-CN">
@@ -211,6 +264,12 @@ def content_blocks_to_html(
     margin: 0; background: var(--code-bg); padding: 10px;
     border-radius: 6px; overflow: auto; font-size: 12px;
   }}
+  .structured-section {{
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; margin: 0 0 18px; padding: 14px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }}
+  .structured-section pre {{ max-height: 520px; overflow: auto; }}
 </style>
 </head>
 <body>
@@ -220,8 +279,10 @@ def content_blocks_to_html(
     <span>content blocks: {len(blocks)}</span>
     <span>text blocks: {text_blocks}</span>
     <span>image blocks: {image_blocks}</span>
+    {source_summary}
     <span>未替换占位符: {placeholder_count}</span>
   </div>
+  {structured_html}
   {cards}
 </div>
 </body>
@@ -229,20 +290,35 @@ def content_blocks_to_html(
 """
 
 
-def save_content_blocks_html(
-    content_blocks: Sequence[Any],
-    output_path: str | Path = "content_blocks_preview.html",
+def mcp_result_to_html(
+    result: Any,
     *,
-    title: str = "MCP Content Blocks 可视化",
+    title: str = "MCP Tool Result 可视化",
+) -> str:
+    """把 CallToolResult（或等价 dict / content block 列表）渲染为 HTML。"""
+    content_blocks, structured_content = _extract_mcp_result(result)
+    return content_blocks_to_html(
+        content_blocks,
+        title=title,
+        structured_content=structured_content,
+    )
+
+
+def save_mcp_result_html(
+    result: Any,
+    output_path: str | Path = "mcp_result_preview.html",
+    *,
+    title: str = "MCP Tool Result 可视化",
 ) -> Path:
-    """把 MCP content blocks 渲染为 HTML 文件并返回输出路径。"""
+    """把 MCP tool 结果渲染为 HTML 文件并返回输出路径。"""
     path = Path(output_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        content_blocks_to_html(content_blocks, title=title),
-        encoding="utf-8",
-    )
+    path.write_text(mcp_result_to_html(result, title=title), encoding="utf-8")
     return path
 
 
-__all__ = ["content_blocks_to_html", "save_content_blocks_html"]
+__all__ = [
+    "content_blocks_to_html",
+    "mcp_result_to_html",
+    "save_mcp_result_html",
+]
