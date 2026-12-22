@@ -18,13 +18,14 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import sys
 from pathlib import Path
 from typing import Any
 
 # 让脚本可以导入项目根目录下的 milvus.py
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
@@ -167,7 +168,7 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def main() -> None:
+async def main() -> None:
     args = parse_args()
     rows, texts = load_main_data(args.output_dir)
 
@@ -192,10 +193,14 @@ def main() -> None:
         main_collection_name=args.collection,
         uri=args.uri,
     )
-    operator.create_main_collection()
-    inserted = operator.insert_main_rows(rows, texts)
-    print(f">>> 主 collection '{args.collection}' 入库完成: {inserted} 条")
+    await operator.initialize()
+    try:
+        await operator.create_main_collection()
+        inserted = await operator.insert_main_rows(rows, texts)
+        print(f">>> 主 collection '{args.collection}' 入库完成: {inserted} 条")
+    finally:
+        await operator.close()
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())

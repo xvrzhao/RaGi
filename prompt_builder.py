@@ -47,12 +47,13 @@ MCP 协议中 tool 的返回内容是一组 content blocks，本模块只使用�
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import logging
 import mimetypes
 import re
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Awaitable, Callable
 
 from mcp.types import CallToolResult, ImageContent, TextContent
 
@@ -73,16 +74,16 @@ LOCAL_IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".webp")
 # 一、检索阶段：补查表格
 # ---------------------------------------------------------------------------
 
-def complete_main_results_with_tables(
+async def complete_main_results_with_tables(
     main_results: list[dict[str, Any]],
-    table_fetcher: Callable[[list[str]], list[dict[str, Any]]],
+    table_fetcher: Callable[[list[str]], Awaitable[list[dict[str, Any]]]],
 ) -> list[dict[str, Any]]:
     """扫描主检索结果中的 ``[表: table_id]`` 占位符，补查缺失的 table chunk。
 
     参数：
     - main_results: 主 collection 的检索结果列表（dict 列表）。
       本函数不修改传入的 list 和其中的 dict。
-    - table_fetcher: 接收缺失的 table_id 列表、返回 table 行列表的回调；
+    - table_fetcher: 接收缺失的 table_id 列表、返回 table 行列表的异步回调；
       实际使用时可传 ``operator.get_tables_by_ids``。
 
     行为：
@@ -134,7 +135,7 @@ def complete_main_results_with_tables(
         return merged
 
     # 批量补查缺失的表格
-    fetched_rows = table_fetcher(missing_table_ids) or []
+    fetched_rows = await table_fetcher(missing_table_ids) or []
     found_table_ids: set[str] = set(existing_table_ids)
 
     for row in fetched_rows:
@@ -189,9 +190,9 @@ def _validate_query_groups(
     return normalized
 
 
-def complete_grouped_main_results_with_tables(
+async def complete_grouped_main_results_with_tables(
     query_groups: list[dict[str, Any]],
-    table_fetcher: Callable[[list[str]], list[dict[str, Any]]],
+    table_fetcher: Callable[[list[str]], Awaitable[list[dict[str, Any]]]],
 ) -> list[dict[str, Any]]:
     """多 query 分组版本：逐组补查主检索结果中的 ``[表: table_id]`` 对应 table chunk。
 
@@ -208,7 +209,9 @@ def complete_grouped_main_results_with_tables(
     completed_groups: list[dict[str, Any]] = []
     for group, (_, results) in zip(query_groups, normalized):
         new_group = dict(group)
-        new_group["results"] = complete_main_results_with_tables(results, table_fetcher)
+        new_group["results"] = await complete_main_results_with_tables(
+            results, table_fetcher
+        )
         completed_groups.append(new_group)
     return completed_groups
 
@@ -519,14 +522,14 @@ def _image_content_from_data_uri(data_uri: str) -> ImageContent:
     return _make_image_content(payload, mime_type)
 
 
-def _read_local_image_content(image_path: Path) -> ImageContent | None:
+async def _read_local_image_content(image_path: Path) -> ImageContent | None:
     """读取本地图片文件并转成 MCP ImageContent；读取失败返回 None。"""
-    if not image_path.is_file():
+    if not await asyncio.to_thread(image_path.is_file):
         logger.warning("本地图片文件不存在，无法加载: %s", image_path)
         return None
 
     try:
-        data = image_path.read_bytes()
+        data = await asyncio.to_thread(image_path.read_bytes)
     except OSError as exc:
         logger.warning("读取本地图片失败 %s: %s", image_path, exc)
         return None
@@ -538,7 +541,7 @@ def _read_local_image_content(image_path: Path) -> ImageContent | None:
     return _make_image_content(data, mime_type)
 
 
-def _default_image_content_builder(
+async def _default_image_content_builder(
     image_result: dict[str, Any],
 ) -> ImageContent | None:
     """未传入 builder 时的默认图片构造：只处理 data URI 和绝对本地路径。
@@ -570,10 +573,10 @@ def _default_image_content_builder(
             image_uri,
         )
         return None
-    return _read_local_image_content(image_path)
+    return await _read_local_image_content(image_path)
 
 
-def _load_local_image_content(
+async def _load_local_image_content(
     image_asset_dir: Path,
     image_id: str,
 ) -> ImageContent | None:
@@ -589,15 +592,15 @@ def _load_local_image_content(
 
     for extension in LOCAL_IMAGE_EXTENSIONS:
         image_path = image_asset_dir / f"{image_id}{extension}"
-        if image_path.is_file():
-            return _read_local_image_content(image_path)
+        if await asyncio.to_thread(image_path.is_file):
+            return await _read_local_image_content(image_path)
 
     return None
 
 
 def build_local_image_content_builder(
     base_dir: str | Path,
-) -> Callable[[dict[str, Any]], ImageContent | None]:
+) -> Callable[[dict[str, Any]], Awaitable[ImageContent | None]]:
     """构造一个从本地目录读取图片并转成 MCP ImageContent 的 builder。
 
     使用场景：image collection 中存的 ``image_uri`` 是相对路径
@@ -618,7 +621,7 @@ def build_local_image_content_builder(
     """
     root = Path(base_dir).resolve()
 
-    def builder(image_result: dict[str, Any]) -> ImageContent | None:
+    async def builder(image_result: dict[str, Any]) -> ImageContent | None:
         image_uri = str(image_result.get("image_uri") or "").strip()
         if not image_uri:
             return None
@@ -640,7 +643,7 @@ def build_local_image_content_builder(
         image_path = Path(image_uri)
         if not image_path.is_absolute():
             image_path = root / image_path
-        return _read_local_image_content(image_path.resolve())
+        return await _read_local_image_content(image_path.resolve())
 
     return builder
 
@@ -753,7 +756,7 @@ def _make_source_marker(index: int) -> TextContent:
 # 三、上下文内容块拼接（MCP tool 返回值）
 # ---------------------------------------------------------------------------
 
-def _build_query_group_blocks(
+async def _build_query_group_blocks(
     main_results: list[dict[str, Any]],
     image_results: list[dict[str, Any]],
     *,
@@ -761,7 +764,7 @@ def _build_query_group_blocks(
     source_registry: _SourceRegistry,
     image_score_threshold: float | None,
     score_key: str,
-    image_content_builder: Callable[[dict[str, Any]], ImageContent | None] | None,
+    image_content_builder: Callable[[dict[str, Any]], Awaitable[ImageContent | None]] | None,
     asset_dir: Path | None,
     local_image_cache: dict[str, ImageContent | None],
     warned_missing_images: set[str],
@@ -827,13 +830,13 @@ def _build_query_group_blocks(
         if text and text.strip():
             content_blocks.append(_make_text_block(text))
 
-    def resolve_image_content(
+    async def resolve_image_content(
         image_result: dict[str, Any],
         image_id: str,
-        content_builder: Callable[[dict[str, Any]], ImageContent | None],
+        content_builder: Callable[[dict[str, Any]], Awaitable[ImageContent | None]],
     ) -> ImageContent | None:
         """把图片结果构造成 ImageContent；失败时记录 warning 并返回 None。"""
-        image_content = content_builder(image_result)
+        image_content = await content_builder(image_result)
         if image_content is None:
             logger.warning("图片 %s 的 image_content_builder 未返回图片内容，跳过图片块", image_id)
             return None
@@ -846,13 +849,15 @@ def _build_query_group_blocks(
             return None
         return image_content
 
-    def append_image_block(
+    async def append_image_block(
         image_result: dict[str, Any],
         image_id: str,
-        content_builder: Callable[[dict[str, Any]], ImageContent | None],
+        content_builder: Callable[[dict[str, Any]], Awaitable[ImageContent | None]],
     ) -> bool:
         """把图片结果变成 ImageContent 并追加（用于嵌入 text 的图片，不编号）。"""
-        image_content = resolve_image_content(image_result, image_id, content_builder)
+        image_content = await resolve_image_content(
+            image_result, image_id, content_builder
+        )
         if image_content is None:
             return False
         content_blocks.append(image_content)
@@ -947,7 +952,9 @@ def _build_query_group_blocks(
                     if image_id in local_image_cache:
                         local_image_content = local_image_cache[image_id]
                     else:
-                        local_image_content = _load_local_image_content(asset_dir, image_id)
+                        local_image_content = await _load_local_image_content(
+                            asset_dir, image_id
+                        )
                         local_image_cache[image_id] = local_image_content
 
                 if local_image_content is not None:
@@ -977,7 +984,7 @@ def _build_query_group_blocks(
                 content_builder = (
                     image_content_builder or _default_image_content_builder
                 )
-                if append_image_block(image_result, image_id, content_builder):
+                if await append_image_block(image_result, image_id, content_builder):
                     inserted_image_ids.add(image_id)
                 else:
                     # 图片内容构造失败时保留占位符文本，不静默丢失
@@ -1006,7 +1013,7 @@ def _build_query_group_blocks(
         content_builder = image_content_builder or _default_image_content_builder
         for image_id, image_result in unreferenced_images:
             # 先构造图片内容：构造失败就不分配序号、不写入 sources
-            image_content = resolve_image_content(
+            image_content = await resolve_image_content(
                 image_result, image_id, content_builder
             )
             if image_content is None:
@@ -1028,13 +1035,13 @@ def _build_query_group_blocks(
     return content_blocks
 
 
-def build_mcp_tool_result(
+async def build_mcp_tool_result(
     main_groups: list[dict[str, Any]],
     image_groups: list[dict[str, Any]] | None = None,
     *,
     image_score_threshold: float | None = None,
     score_key: str = "score",
-    image_content_builder: Callable[[dict[str, Any]], ImageContent | None] | None = None,
+    image_content_builder: Callable[[dict[str, Any]], Awaitable[ImageContent | None]] | None = None,
     image_asset_dir: str | Path | None = None,
 ) -> CallToolResult:
     """把多 query 的主检索结果与图片检索结果拼成可直接返回的 MCP tool 结果。
@@ -1116,7 +1123,7 @@ def build_mcp_tool_result(
         # 每个 query 独立分段：问题标题 + 该 query 自己的参考资料
         content_blocks.append(_make_text_block(f"问题：{query}"))
         content_blocks.extend(
-            _build_query_group_blocks(
+            await _build_query_group_blocks(
                 main_results,
                 image_results,
                 query=query,
