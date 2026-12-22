@@ -63,7 +63,8 @@ def setup_logging() -> None:
             },
         },
         "root": {
-            "level": "INFO" if settings.is_production else "DEBUG",
+            # "level": "INFO" if settings.is_production else "DEBUG",
+            "level": "INFO",
             "handlers": ["console"] if not settings.is_production else ["console", "file"],
         },
         "loggers": {
