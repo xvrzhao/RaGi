@@ -2,6 +2,7 @@ import asyncio
 from os import path
 
 from milvus import MilvusOperator
+from model_client import DefaultModelClient
 from prompt_builder import (
     build_local_image_content_builder,
     build_mcp_tool_result,
@@ -19,8 +20,9 @@ queries = [user_query_1, user_query_2]
 
 
 async def main() -> None:
-    operator = MilvusOperator()
-    await operator.initialize()
+    model_client = DefaultModelClient()
+    await model_client.initialize()
+    operator = MilvusOperator(model_client=model_client)
     try:
         # 默认使用 Milvus 内置 hybrid_search + RRFRanker；返回每个 query 独立的分组
         main_groups = await operator.main_hybrid_search(queries)
@@ -53,6 +55,7 @@ async def main() -> None:
         print(f">>> MCP tool result 已渲染到: {preview_path.resolve()}")
     finally:
         await operator.close()
+        await model_client.close()
 
 
 if __name__ == "__main__":

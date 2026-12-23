@@ -10,7 +10,7 @@
 .venv/bin/python -m mcp_service.main
 ```
 
-默认监听 `http://127.0.0.1:8000/mcp`。启动时会通过 lifespan 连接 Milvus 并加载 BGE-M3 模型，服务关闭时释放连接。
+默认监听 `http://127.0.0.1:8000/mcp`。启动前需要保证本地 Ollama（`gemma3:4b`）和 CLIP 服务（`http://localhost:8001`）已启动。lifespan 会创建 `DefaultModelClient` 并执行启动健康检查：实际调用 text embedding、VLM、CLIP 文本和 CLIP 图片接口，任一模型不可用都会在启动阶段报错，而不是等到检索请求时才失败；服务关闭时释放模型客户端和 Milvus 连接。
 
 配置通过环境变量或项目根目录 `.env` 提供，示例见根目录 `.env.example`。常用配置：
 

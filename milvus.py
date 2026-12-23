@@ -5,37 +5,33 @@ Milvus 向量数据库操作：主 collection（text + table）与 image collect
 
 1. 主 collection（默认名 ``chunks``）
    - 只存 ``text`` 和 ``table`` 类型的 chunk，不存图片；
-   - 向量由 BGE-M3 对调用方传入的 embedding 文本生成：
+   - 两个向量字段：
      * ``dense_embedding``：稠密向量（FLOAT_VECTOR，1024 维，COSINE）；
      * ``sparse_embedding``：稀疏词权重（SPARSE_FLOAT_VECTOR，IP）；
-   - 主 collection 的插入与查询方法内部负责调用 BGE-M3 编码。
+   - 入库时由调用方通过 ModelClient 生成向量并放入 row，本类只写库；
+   - 查询时本类通过注入的 ModelClient 生成 query 向量。
 
 2. image collection（默认名 ``image_chunks``）
    - 存图片的路径/元数据与 caption 文本；
    - 三个向量：
-     * ``dense_embedding``：caption 的 BGE-M3 稠密向量；
-     * ``sparse_embedding``：caption 的 BGE-M3 稀疏向量；
+     * ``dense_embedding``：caption 的文本稠密向量；
+     * ``sparse_embedding``：caption 的文本稀疏向量；
      * ``image_embedding``：图片自身的 CLIP 类多模态向量；
-   - 检索时三路都用**用户文本 query** 的向量：
-     * ``dense_embedding`` / ``sparse_embedding``：用 BGE-M3 编码 query，
-       与主 collection 一样在类内调用 BGE-M3 完成编码；
-     * ``image_embedding``：用与入库图片同一 CLIP 类模型的**文本编码器**编码 query，
-       使查询文本和图片向量处于同一向量空间（即文本搜图，而不是以图搜图）。
-   - 由于 VLM/CLIP 方案尚未接入，image collection 的**插入**以及**多模态查询向量**
-     只接收现成参数：调用方需要自己准备好 caption 文本、标量字段、三个入库向量，
-     以及 CLIP 文本编码器生成的查询向量。
+   - 入库时由调用方通过 ModelClient 完成 VLM 描述、caption 文本向量化和图片 CLIP
+     向量化，本类只接收准备完整的 row；
+   - 检索时 dense/sparse 使用 ModelClient 的文本向量，image_embedding 使用与入库图片
+     同一 CLIP 类模型的文本编码器生成的向量（文本搜图）。
 
 设计约定（很重要）：
-- 本文件**不导入/解析任何 JSON 数据**，也不知道上游 JSON 的字段结构；
+- 本文件不导入/解析任何 JSON 数据，也不知道上游 JSON 的字段结构；
   不读取文件、不拼接字段（例如不 join heading_path、不派生 caption），
   所有标量字段和向量都作为现成参数由调用方传入。
-- 主 collection 与 image collection 共享同一个 AsyncMilvusClient 连接和同一个 BGE-M3 模型实例，
-  因此放在同一个 ``MilvusOperator`` 类中；方法按“主 collection / image collection”分区。
-- 对外方法均为异步：Milvus 网络 I/O 使用 ``await``，BGE-M3 模型加载与编码属于
-  CPU/GPU 阻塞操作，通过 ``asyncio.to_thread`` 放入线程执行，避免阻塞事件循环。
+- 本类不初始化或持有任何模型，只依赖构造时注入的 ModelClient 接口；模型初始化、
+  健康检查和资源关闭由调用方负责。
+- 对外方法均为异步：Milvus 网络 I/O 使用 ``await``，模型请求由 ModelClient 负责异步执行。
 - text 中的 ``[表: table_id]``、``[图: image_id]`` 占位符在检索结果中保持原样，
   占位符替换、表格补查与 prompt/message 拼接在 ``prompt_builder.py`` 中完成。
-- 8 个检索方法都支持多 query，返回按 query 隔离的分组列表
+- 所有检索方法都支持多 query，返回按 query 隔离的分组列表
   ``[{"query": 问题, "results": [...]}, ...]``；query 之间结果不融合，
   混合检索的 RRF 只在单个 query 内部的多路之间进行。
 """
@@ -45,9 +41,9 @@ from __future__ import annotations
 import asyncio
 from typing import Any, Iterable, TypedDict
 
-import torch
-from FlagEmbedding import BGEM3FlagModel
 from pymilvus import AnnSearchRequest, AsyncMilvusClient, DataType, RRFRanker
+
+from model_client import DefaultModelClient, ModelClient
 
 
 class QuerySearchResult(TypedDict):
@@ -78,49 +74,14 @@ def _normalize_queries(queries: str | list[str]) -> list[str]:
     return query_list
 
 
-def _normalize_multimodal_embeddings(
-    embeddings: list[float] | list[list[float]] | None,
-    query_count: int,
-) -> list[list[float]] | None:
-    """规范化多模态查询向量，使其与 queries 一一对应。
-
-    - None：不使用多模态一路（仅 image_hybrid_search 允许）。
-    - 单个 list[float]：只允许对应 1 个 query，会包装成 [vector]。
-    - list[list[float]]：长度必须等于 query_count。
-    """
-    if embeddings is None:
-        return None
-
-    embedding_list = list(embeddings)
-    if not embedding_list:
-        raise ValueError("query_multimodal_embeddings 不能为空列表")
-
-    # 单个向量：元素是数字而不是向量（list）
-    if all(isinstance(value, (int, float)) for value in embedding_list):
-        if query_count != 1:
-            raise ValueError(
-                f"传入单个多模态向量时只能对应 1 个 query，实际有 {query_count} 个 query；"
-                "多 query 时请传入与 queries 等长的 list[list[float]]"
-            )
-        return [embedding_list]  # type: ignore[list-item]
-
-    vectors = [list(vector) for vector in embedding_list]
-    if len(vectors) != query_count:
-        raise ValueError(
-            f"query_multimodal_embeddings 数量 ({len(vectors)}) 必须与 queries 数量 "
-            f"({query_count}) 一致"
-        )
-    return vectors
-
-
 class MilvusOperator:
     """主 collection 与 image collection 的统一操作类。
 
     一个 ``MilvusOperator`` 实例共享：
     - 一个 ``AsyncMilvusClient``（同一 Milvus 异步连接）；
-    - 一个 BGE-M3 模型实例（仅主 collection 的插入/查询使用）。
+    - 一个调用方注入的 ``ModelClient`` 接口，用于检索阶段的向量生成。
 
-    请记住两个向量字段名约定：
+    请记住向量字段名约定：
     - ``dense_embedding``：稠密向量字段（FLOAT_VECTOR）；
     - ``sparse_embedding``：稀疏向量字段（SPARSE_FLOAT_VECTOR）；
     - image collection 额外有 ``image_embedding``：图片多模态向量字段。
@@ -138,7 +99,7 @@ class MilvusOperator:
     SPARSE_FIELD = "sparse_embedding"
     IMAGE_VECTOR_FIELD = "image_embedding"
 
-    # BGE-M3 稠密向量维度（固定 1024 维，建表时必须与模型输出一致）
+    # 文本稠密向量维度（建表时必须与模型输出一致）
     TEXT_DENSE_DIM = 1024
 
     # 主 collection 检索时默认从 Milvus 取回的标量字段
@@ -212,47 +173,32 @@ class MilvusOperator:
 
     def __init__(
         self,
+        model_client: ModelClient,
         main_collection_name: str = "chunks",
         image_collection_name: str = "image_chunks",
         multimodal_dim: int = 512,
         uri: str = "http://localhost:19530",
     ):
-        """初始化 Milvus 连接与 BGE-M3 模型。
+        """初始化 Milvus 操作类。
 
         参数：
+        - model_client: 模型请求接口实例，由调用方创建、初始化和关闭；
+          本类只使用它生成检索 query 向量，不持有或关闭它的生命周期。
         - main_collection_name: 主 collection 名称（text + table），默认 ``chunks``。
         - image_collection_name: image collection 名称，默认 ``image_chunks``。
-        - multimodal_dim: 图片多模态向量的维度。不同 CLIP 模型维度可能不同
-          （例如 CLIP ViT-B/32 为 512 维），建表时写入 schema，后续传入的
+        - multimodal_dim: 图片多模态向量的维度，建表时写入 schema，后续传入的
           ``image_embedding`` 必须与该维度一致。修改维度需要重建 image collection。
         - uri: Milvus 服务地址，默认本机 ``http://localhost:19530``。
 
-        注意：本构造函数会连接 Milvus 并加载 BGE-M3 模型（主 collection 需要）。
-        image collection 的所有方法只使用已经算好的向量，不会额外加载其他模型。
+        ``AsyncMilvusClient`` 的构造函数只保存配置并延迟建立连接，不执行网络 I/O，
+        因此这里直接创建客户端，不需要额外的异步初始化步骤。
         """
+        self.model_client = model_client
         self.main_collection_name = main_collection_name
         self.image_collection_name = image_collection_name
         self.multimodal_dim = multimodal_dim
         self.uri = uri
-
-        # 真正的连接与模型加载推迟到 initialize()，避免在同步构造函数中阻塞事件循环
-        self.client: AsyncMilvusClient | None = None
-        self.model: BGEM3FlagModel | None = None
-
-        # 同一个 BGE-M3 模型实例不并发推理，避免线程切换或 GPU 资源竞争
-        self._encode_lock = asyncio.Lock()
-
-    async def initialize(self) -> None:
-        """异步初始化 Milvus 连接并加载 BGE-M3 模型。
-
-        需要在调用任何检索/入库方法前执行一次；重复调用不会重新创建连接或模型。
-        """
-        if self.client is None:
-            self.client = AsyncMilvusClient(uri=self.uri)
-
-        if self.model is None:
-            # 模型加载是阻塞操作，放到线程中执行，避免阻塞事件循环
-            self.model = await asyncio.to_thread(self.init_model)
+        self.client: AsyncMilvusClient | None = AsyncMilvusClient(uri=self.uri)
 
     async def close(self) -> None:
         """关闭底层 Milvus 异步客户端，释放连接资源。"""
@@ -262,94 +208,8 @@ class MilvusOperator:
 
     def _ensure_client(self) -> AsyncMilvusClient:
         if self.client is None:
-            raise RuntimeError("MilvusOperator 尚未初始化，请先 await operator.initialize()")
+            raise RuntimeError("MilvusOperator 已关闭")
         return self.client
-
-    def _ensure_model(self) -> BGEM3FlagModel:
-        if self.model is None:
-            raise RuntimeError("MilvusOperator 尚未初始化，请先 await operator.initialize()")
-        return self.model
-
-    # ------------------------------------------------------------------
-    # 文本编码（主 collection 使用）
-    # ------------------------------------------------------------------
-
-    def init_model(self) -> BGEM3FlagModel:
-        """初始化 BGE-M3 模型：一次编码同时得到稠密向量和稀疏词权重。"""
-
-        print(">>> 初始化模型: 开始")
-        # Apple Silicon 优先使用 MPS 加速，否则回退 CPU
-        device = "mps" if torch.backends.mps.is_available() else "cpu"
-
-        # FlagEmbedding 的 BGEM3FlagModel 可以同时输出：
-        # - dense_vecs：稠密向量（1024 维）
-        # - lexical_weights：稀疏词权重（{token_id: weight}）
-        # 稀疏向量在 Milvus 中存为 SPARSE_FLOAT_VECTOR，查询时用内积 IP 计算相似度。
-        # use_fp16=False：优先保证在 MPS/CPU 上的稳定性，避免兼容问题。
-        model = BGEM3FlagModel(
-            "BAAI/bge-m3",
-            normalize_embeddings=True,  # 稠密向量做 L2 归一化，配合 COSINE 使用
-            devices=device,
-            use_fp16=False,
-        )
-        print(">>> 初始化模型: 结束")
-        return model
-
-    async def encode(
-        self,
-        texts: list[str],
-        batch_size: int = 32,
-    ) -> tuple[list[list[float]], list[dict[int, float]]]:
-        """把文本列表编码成 BGE-M3 的（稠密向量列表，稀疏向量列表）。
-
-        参数：
-        - texts: 待编码的文本列表（主 collection 中调用方传入 embedding_text）。
-        - batch_size: 模型内部批次大小。
-
-        返回：
-        - dense_vectors: 每个元素是 1024 维 float 列表；
-        - sparse_vectors: 每个元素是 {token_id: weight} 字典，可直接写入 Milvus
-          的 SPARSE_FLOAT_VECTOR 字段。
-
-        说明：
-        - FlagEmbedding 返回的稀疏 token_id 是字符串、权重是 numpy.float32，
-          这里统一转换成 Milvus 需要的 Python ``int`` 和 ``float``。
-        """
-        model = self._ensure_model()
-        async with self._encode_lock:
-            output = await asyncio.to_thread(
-                model.encode,
-                texts,
-                batch_size=batch_size,
-                return_dense=True,
-                return_sparse=True,
-                return_colbert_vecs=False,  # 不需要 ColBERT 多向量，节省算力
-            )
-
-        dense_vectors = output["dense_vecs"].tolist()
-
-        sparse_vectors = [
-            {int(token_id): float(weight) for token_id, weight in weights.items()}
-            for weights in output["lexical_weights"]
-        ]
-
-        return dense_vectors, sparse_vectors
-
-    async def _encode_queries(
-        self,
-        queries: list[str],
-    ) -> tuple[list[list[float]], list[dict[int, float]]]:
-        """批量编码多个用户 query，返回与 queries 顺序一致的 dense/sparse 向量。
-
-        一次性批量编码比逐个 query 调用模型更高效；主 collection 的所有检索方法
-        以及 image collection 的 dense/sparse/hybrid 检索都会使用该函数。
-        """
-        return await self.encode(queries, batch_size=max(1, len(queries)))
-
-    async def _encode_query(self, query: str) -> tuple[list[float], dict[int, float]]:
-        """单个 query 的编码便捷包装（内部保留使用）。"""
-        dense_vectors, sparse_vectors = await self._encode_queries([query])
-        return dense_vectors[0], sparse_vectors[0]
 
     # ------------------------------------------------------------------
     # Schema 与索引定义（主 collection：chunks）
@@ -436,7 +296,7 @@ class MilvusOperator:
         索引概念说明：
         - HNSW 是近似最近邻索引；M 是每个节点的最大连接数，
           efConstruction 是建索引时的候选集合大小（越大越准越慢）；
-        - COSINE 是余弦相似度，因为 BGE-M3 的稠密向量已做 L2 归一化，
+        - COSINE 是余弦相似度，文本 embedding 的稠密向量通常已做 L2 归一化，
           用余弦相似度衡量方向相近程度；
         - 稀疏向量用倒排索引 SPARSE_INVERTED_INDEX，metric 用 IP（内积）；
         - drop_ratio_build=0.2 表示建索引时丢弃权重最小的 20% 维度以减小索引体积。
@@ -481,59 +341,52 @@ class MilvusOperator:
         print(f">>> 主 collection 创建完成: {self.main_collection_name}")
 
     # ------------------------------------------------------------------
-    # 主 collection 插入与检索（内部调用 BGE-M3 编码）
+    # 主 collection 插入与检索（调用方提供入库向量，检索使用 ModelClient）
     # ------------------------------------------------------------------
 
     async def insert_main_rows(
         self,
         rows: list[dict[str, Any]],
-        texts: list[str],
-        encode_batch_size: int = 32,
         insert_batch_size: int = 500,
     ) -> int:
-        """向主 collection 批量插入 text/table 行。
+        """向主 collection 批量插入已准备好的 text/table 行。
 
         参数：
-        - rows: 已经按主 collection schema 准备好的标量字段 dict 列表。
-          本方法**不会**对 rows 做字段拼接/派生/默认值填充；调用方负责把字段
-          准备成 schema 要求的名称和类型（不包含向量字段）。
-        - texts: 与 rows 一一对应的 embedding 文本（即上游的 embedding_text），
-          只用于本方法内部调用 BGE-M3 生成 ``dense_embedding`` 和 ``sparse_embedding``；
-          本方法不把 texts 写入 collection。
-        - encode_batch_size: BGE-M3 编码批次大小。
+        - rows: 每项包含主 collection schema 的标量字段，以及调用方通过
+          ``ModelClient.embed_texts`` 预先算好的 ``dense_embedding`` 和
+          ``sparse_embedding``。本方法不生成向量、不拼接字段、不读取文件。
         - insert_batch_size: 每次写入 Milvus 的行数。
 
         返回：成功插入的总行数。
         """
-        client = self._ensure_client()
-        if len(rows) != len(texts):
-            raise ValueError(f"rows 和 texts 长度不一致: {len(rows)} != {len(texts)}")
         if not rows:
             return 0
 
+        client = self._ensure_client()
+        required_vector_fields = (self.DENSE_FIELD, self.SPARSE_FIELD)
+        for index, row in enumerate(rows):
+            missing = [field for field in required_vector_fields if field not in row]
+            if missing:
+                raise ValueError(f"第 {index} 行缺少向量字段: {missing}")
+
+            dense = row[self.DENSE_FIELD]
+            if len(dense) != self.TEXT_DENSE_DIM:
+                raise ValueError(
+                    f"第 {index} 行 {self.DENSE_FIELD} 维度为 {len(dense)}，"
+                    f"期望 {self.TEXT_DENSE_DIM}"
+                )
+
+            sparse = row[self.SPARSE_FIELD]
+            if not isinstance(sparse, dict):
+                raise TypeError(
+                    f"第 {index} 行 {self.SPARSE_FIELD} 应为 dict[int, float]，"
+                    f"实际为 {type(sparse).__name__}"
+                )
+
         total = 0
         for start in range(0, len(rows), insert_batch_size):
-            batch_rows = rows[start : start + insert_batch_size]
-            batch_texts = texts[start : start + insert_batch_size]
-
-            # 1) 对 embedding 文本生成稠密/稀疏向量
-            dense_vectors, sparse_vectors = await self.encode(
-                batch_texts,
-                batch_size=encode_batch_size,
-            )
-
-            # 2) 把算好的向量合入对应的 row（复制 dict，不修改调用方传入的 row）
-            payload = [
-                {
-                    **row,
-                    self.DENSE_FIELD: dense,
-                    self.SPARSE_FIELD: sparse,
-                }
-                for row, dense, sparse in zip(batch_rows, dense_vectors, sparse_vectors)
-            ]
-
-            # 3) 写入 Milvus
-            result = await client.insert(self.main_collection_name, payload)
+            batch = rows[start : start + insert_batch_size]
+            result = await client.insert(self.main_collection_name, batch)
             total += result["insert_count"]
 
         # flush 让新写入的数据对后续检索可见
@@ -563,16 +416,16 @@ class MilvusOperator:
             results.append(item)
         return results
 
-    async def _search_main_dense_vector(
+    async def _search_main_dense_vectors(
         self,
-        dense_vector: list[float],
+        dense_vectors: list[list[float]],
         top_k: int,
         filter: str = "",
-    ) -> list[dict[str, Any]]:
-        """用单个稠密向量检索主 collection（调用前需保证 collection 已 load）。"""
-        hits = (await self._ensure_client().search(
+    ) -> list[list[dict[str, Any]]]:
+        """批量检索主 collection 稠密向量，返回顺序与 dense_vectors 一致。"""
+        hits_per_vector = await self._ensure_client().search(
             collection_name=self.main_collection_name,
-            data=[dense_vector],
+            data=dense_vectors,
             anns_field=self.DENSE_FIELD,
             limit=top_k,
             filter=filter,
@@ -581,19 +434,19 @@ class MilvusOperator:
                 "metric_type": "COSINE",
                 "params": {"ef": 64},  # 查询阶段 HNSW 的候选列表大小
             },
-        ))[0]
-        return self._format_hits(hits, "chunk_id")
+        )
+        return [self._format_hits(hits, "chunk_id") for hits in hits_per_vector]
 
-    async def _search_main_sparse_vector(
+    async def _search_main_sparse_vectors(
         self,
-        sparse_vector: dict[int, float],
+        sparse_vectors: list[dict[int, float]],
         top_k: int,
         filter: str = "",
-    ) -> list[dict[str, Any]]:
-        """用单个稀疏向量检索主 collection（调用前需保证 collection 已 load）。"""
-        hits = (await self._ensure_client().search(
+    ) -> list[list[dict[str, Any]]]:
+        """批量检索主 collection 稀疏向量，返回顺序与 sparse_vectors 一致。"""
+        hits_per_vector = await self._ensure_client().search(
             collection_name=self.main_collection_name,
-            data=[sparse_vector],
+            data=sparse_vectors,
             anns_field=self.SPARSE_FIELD,
             limit=top_k,
             filter=filter,
@@ -602,8 +455,8 @@ class MilvusOperator:
                 "metric_type": "IP",
                 "params": {"drop_ratio_search": 0.2},  # 查询时忽略权重最小的 20% 维度
             },
-        ))[0]
-        return self._format_hits(hits, "chunk_id")
+        )
+        return [self._format_hits(hits, "chunk_id") for hits in hits_per_vector]
 
     async def main_dense_search(
         self,
@@ -614,7 +467,7 @@ class MilvusOperator:
         """主 collection 稠密向量检索（支持多 query，query 之间结果隔离）。
 
         参数：
-        - queries: 单个 query 字符串或 query 列表；内部用 BGE-M3 批量编码；
+        - queries: 单个 query 字符串或 query 列表；内部用 ModelClient 批量编码；
         - top_k: 每个 query 各自返回的结果数量；
         - filter: Milvus 标量过滤表达式，原样透传，例如
           ``chunk_type == "text"`` 或 ``chunk_type in ["text", "table"]``。
@@ -623,18 +476,18 @@ class MilvusOperator:
         不同 query 的结果各自独立、不合并。``content`` 仍保留原始占位符。
         """
         query_list = _normalize_queries(queries)
-        dense_vectors, _ = await self._encode_queries(query_list)
+        embedding = await self.model_client.embed_texts(query_list)
         await self._ensure_client().load_collection(self.main_collection_name)
 
-        groups: list[QuerySearchResult] = []
-        for query, dense_vector in zip(query_list, dense_vectors):
-            results = await self._search_main_dense_vector(
-                dense_vector,
-                top_k=top_k,
-                filter=filter,
-            )
-            groups.append({"query": query, "results": results})
-        return groups
+        results_per_query = await self._search_main_dense_vectors(
+            embedding.dense,
+            top_k=top_k,
+            filter=filter,
+        )
+        return [
+            {"query": query, "results": results}
+            for query, results in zip(query_list, results_per_query)
+        ]
 
     async def main_sparse_search(
         self,
@@ -648,18 +501,18 @@ class MilvusOperator:
         返回与输入 queries 顺序一致的分组结果。
         """
         query_list = _normalize_queries(queries)
-        _, sparse_vectors = await self._encode_queries(query_list)
+        embedding = await self.model_client.embed_texts(query_list)
         await self._ensure_client().load_collection(self.main_collection_name)
 
-        groups: list[QuerySearchResult] = []
-        for query, sparse_vector in zip(query_list, sparse_vectors):
-            results = await self._search_main_sparse_vector(
-                sparse_vector,
-                top_k=top_k,
-                filter=filter,
-            )
-            groups.append({"query": query, "results": results})
-        return groups
+        results_per_query = await self._search_main_sparse_vectors(
+            embedding.sparse,
+            top_k=top_k,
+            filter=filter,
+        )
+        return [
+            {"query": query, "results": results}
+            for query, results in zip(query_list, results_per_query)
+        ]
 
     async def main_hybrid_search_manually(
         self,
@@ -686,24 +539,25 @@ class MilvusOperator:
         if candidate_k is None:
             candidate_k = top_k * 4
 
-        dense_vectors, sparse_vectors = await self._encode_queries(query_list)
+        embedding = await self.model_client.embed_texts(query_list)
         await self._ensure_client().load_collection(self.main_collection_name)
 
-        groups: list[QuerySearchResult] = []
-        for query, dense_vector, sparse_vector in zip(
-            query_list, dense_vectors, sparse_vectors
-        ):
-            dense_hits = await self._search_main_dense_vector(
-                dense_vector,
-                top_k=candidate_k,
-                filter=filter,
-            )
-            sparse_hits = await self._search_main_sparse_vector(
-                sparse_vector,
-                top_k=candidate_k,
-                filter=filter,
-            )
+        # 所有 query 的 dense/sparse 各批量取回一次，再逐 query 在客户端融合。
+        dense_hits_per_query = await self._search_main_dense_vectors(
+            embedding.dense,
+            top_k=candidate_k,
+            filter=filter,
+        )
+        sparse_hits_per_query = await self._search_main_sparse_vectors(
+            embedding.sparse,
+            top_k=candidate_k,
+            filter=filter,
+        )
 
+        groups: list[QuerySearchResult] = []
+        for query, dense_hits, sparse_hits in zip(
+            query_list, dense_hits_per_query, sparse_hits_per_query
+        ):
             # 用 chunk_id 作为当前 query 内部融合的 key
             fused: dict[str, dict[str, Any]] = {}
 
@@ -763,12 +617,12 @@ class MilvusOperator:
             candidate_k = top_k * 4
 
         client = self._ensure_client()
-        dense_vectors, sparse_vectors = await self._encode_queries(query_list)
+        embedding = await self.model_client.embed_texts(query_list)
         await client.load_collection(self.main_collection_name)
 
         groups: list[QuerySearchResult] = []
         for query, dense_vector, sparse_vector in zip(
-            query_list, dense_vectors, sparse_vectors
+            query_list, embedding.dense, embedding.sparse
         ):
             # 当前 query 的两路检索封装为 AnnSearchRequest；filter 可限制 chunk_type
             requests = [
@@ -956,11 +810,13 @@ class MilvusOperator:
         """向 image collection 批量插入已准备好的图片行。
 
         参数：
-        - rows: 每项已经是完整的一行数据，包含：
-          * 全部标量字段（image_id、image_uri、caption 等，caption 由调用方拼接好）；
-          * 已算好的 ``dense_embedding``（caption 的 BGE-M3 稠密向量，1024 维）；
-          * 已算好的 ``sparse_embedding``（caption 的 BGE-M3 稀疏向量，dict）；
-          * 已算好的 ``image_embedding``（图片多模态向量，维度等于 self.multimodal_dim）。
+        - rows: 每项已经是完整的一行数据，由调用方通过 ModelClient 准备好：
+          * 全部标量字段（image_id、image_uri、caption 等；caption 由调用方结合
+            ``ModelClient.describe_image`` 的输出处理后写入）；
+          * ``dense_embedding``（caption 文本的稠密向量，1024 维）；
+          * ``sparse_embedding``（caption 文本的稀疏向量，dict）；
+          * ``image_embedding``（调用方通过 ``ModelClient.embed_clip_images``
+            生成的图片向量，维度等于 self.multimodal_dim）。
         - insert_batch_size: 每批写入行数。
 
         本方法不做模型推理、不拼接 caption、不读取图片、不做字段转换，
@@ -1032,36 +888,37 @@ class MilvusOperator:
             if hit.get("score") is not None and hit["score"] >= score_threshold
         ]
 
-    async def _search_image_vector(
+    async def _search_image_vectors(
         self,
-        query_vector: list[float] | dict[int, float],
+        query_vectors: list[Any],
         *,
         anns_field: str,
         search_params: dict[str, Any],
         top_k: int,
         filter: str = "",
         score_threshold: float | None = None,
-    ) -> list[dict[str, Any]]:
-        """用单个查询向量检索 image collection（调用前需保证 collection 已 load）。
+    ) -> list[list[dict[str, Any]]]:
+        """批量检索 image collection，返回顺序与 query_vectors 一致。
 
         dense / sparse / 多模态三路只是 anns_field、search_params 和查询向量不同，
-        这里统一封装 search + hit 格式化和 score_threshold 过滤。
+        这里统一封装单次批量 search + hit 格式化和 score_threshold 过滤。
         """
-        hits = (
-            await self._ensure_client().search(
-                collection_name=self.image_collection_name,
-                data=[query_vector],
-                anns_field=anns_field,
-                limit=top_k,
-                filter=filter,
-                output_fields=self.IMAGE_OUTPUT_FIELDS,
-                search_params=search_params,
-            )
-        )[0]
-        return self._apply_score_threshold(
-            self._format_hits(hits, "image_id"),
-            score_threshold,
+        hits_per_vector = await self._ensure_client().search(
+            collection_name=self.image_collection_name,
+            data=query_vectors,
+            anns_field=anns_field,
+            limit=top_k,
+            filter=filter,
+            output_fields=self.IMAGE_OUTPUT_FIELDS,
+            search_params=search_params,
         )
+        return [
+            self._apply_score_threshold(
+                self._format_hits(hits, "image_id"),
+                score_threshold,
+            )
+            for hits in hits_per_vector
+        ]
 
     async def image_dense_search(
         self,
@@ -1072,7 +929,7 @@ class MilvusOperator:
     ) -> list[QuerySearchResult]:
         """image collection：用用户文本 query 检索 caption 的稠密向量（支持多 query）。
 
-        每个 query 内部用 BGE-M3 编码成 1024 维稠密向量，再与 caption 的
+        每个 query 内部通过 ModelClient 编码成 1024 维稠密向量，再与 caption 的
         ``dense_embedding`` 做 COSINE 相似度检索；不同 query 的结果彼此隔离。
 
         参数：
@@ -1084,24 +941,24 @@ class MilvusOperator:
         返回：每个 query 一个 ``{"query": ..., "results": [...]}`` 分组。
         """
         query_list = _normalize_queries(queries)
-        dense_vectors, _ = await self._encode_queries(query_list)
+        embedding = await self.model_client.embed_texts(query_list)
         await self._ensure_client().load_collection(self.image_collection_name)
 
-        groups: list[QuerySearchResult] = []
-        for query, dense_vector in zip(query_list, dense_vectors):
-            results = await self._search_image_vector(
-                dense_vector,
-                anns_field=self.DENSE_FIELD,
-                search_params={
-                    "metric_type": "COSINE",
-                    "params": {"ef": 64},
-                },
-                top_k=top_k,
-                filter=filter,
-                score_threshold=score_threshold,
-            )
-            groups.append({"query": query, "results": results})
-        return groups
+        results_per_query = await self._search_image_vectors(
+            embedding.dense,
+            anns_field=self.DENSE_FIELD,
+            search_params={
+                "metric_type": "COSINE",
+                "params": {"ef": 64},
+            },
+            top_k=top_k,
+            filter=filter,
+            score_threshold=score_threshold,
+        )
+        return [
+            {"query": query, "results": results}
+            for query, results in zip(query_list, results_per_query)
+        ]
 
     async def image_sparse_search(
         self,
@@ -1112,92 +969,80 @@ class MilvusOperator:
     ) -> list[QuerySearchResult]:
         """image collection：用用户文本 query 检索 caption 的稀疏向量（支持多 query）。
 
-        每个 query 内部用 BGE-M3 编码成稀疏词权重（dict[token_id, weight]），
+        每个 query 内部用文本 embedding 生成稀疏词权重（dict[token_id, weight]），
         再与 caption 的 ``sparse_embedding`` 做 IP 相似度检索；query 之间结果隔离。
         """
         query_list = _normalize_queries(queries)
-        _, sparse_vectors = await self._encode_queries(query_list)
+        embedding = await self.model_client.embed_texts(query_list)
         await self._ensure_client().load_collection(self.image_collection_name)
 
-        groups: list[QuerySearchResult] = []
-        for query, sparse_vector in zip(query_list, sparse_vectors):
-            results = await self._search_image_vector(
-                sparse_vector,
-                anns_field=self.SPARSE_FIELD,
-                search_params={
-                    "metric_type": "IP",
-                    "params": {"drop_ratio_search": 0.2},
-                },
-                top_k=top_k,
-                filter=filter,
-                score_threshold=score_threshold,
-            )
-            groups.append({"query": query, "results": results})
-        return groups
+        results_per_query = await self._search_image_vectors(
+            embedding.sparse,
+            anns_field=self.SPARSE_FIELD,
+            search_params={
+                "metric_type": "IP",
+                "params": {"drop_ratio_search": 0.2},
+            },
+            top_k=top_k,
+            filter=filter,
+            score_threshold=score_threshold,
+        )
+        return [
+            {"query": query, "results": results}
+            for query, results in zip(query_list, results_per_query)
+        ]
 
     async def image_multimodal_search(
         self,
         queries: str | list[str],
-        query_multimodal_embeddings: list[float] | list[list[float]],
         top_k: int = 3,
         filter: str = "",
         score_threshold: float | None = None,
     ) -> list[QuerySearchResult]:
-        """image collection：用查询文本的多模态向量检索图片（支持多 query）。
+        """image collection：用 CLIP 文本向量检索图片（支持多 query）。
 
-        注意：检索的是 ``image_embedding`` 字段（入库时由 CLIP 类模型的图像编码器
-        对图片编码得到），查询向量必须是**同一模型的文本编码器**对用户文本 query
-        编码得到的向量，二者才处于同一个多模态向量空间。
-
-        ``query_multimodal_embeddings`` 需与 ``queries`` 一一对应：
-        - 单个 query 时可以传单个 ``list[float]``；
-        - 多个 query 时传等长的 ``list[list[float]]``。
+        检索的是 ``image_embedding`` 字段（入库时由 CLIP 类模型的图像编码器
+        对图片编码得到），类内调用 ``ModelClient.embed_clip_texts`` 生成查询向量，
+        使查询文本和图片向量处于同一个多模态向量空间。
         每个 query 的检索和 score_threshold 过滤互相独立。
         """
         query_list = _normalize_queries(queries)
-        multimodal_vectors = _normalize_multimodal_embeddings(
-            query_multimodal_embeddings,
-            len(query_list),
-        )
-        if multimodal_vectors is None:
-            raise ValueError("image_multimodal_search 需要提供 query_multimodal_embeddings")
-
+        multimodal_vectors = await self.model_client.embed_clip_texts(query_list)
         await self._ensure_client().load_collection(self.image_collection_name)
 
-        groups: list[QuerySearchResult] = []
-        for query, multimodal_vector in zip(query_list, multimodal_vectors):
-            results = await self._search_image_vector(
-                multimodal_vector,
-                anns_field=self.IMAGE_VECTOR_FIELD,
-                search_params={
-                    "metric_type": "COSINE",
-                    "params": {"ef": 64},
-                },
-                top_k=top_k,
-                filter=filter,
-                score_threshold=score_threshold,
-            )
-            groups.append({"query": query, "results": results})
-        return groups
+        results_per_query = await self._search_image_vectors(
+            multimodal_vectors,
+            anns_field=self.IMAGE_VECTOR_FIELD,
+            search_params={
+                "metric_type": "COSINE",
+                "params": {"ef": 64},
+            },
+            top_k=top_k,
+            filter=filter,
+            score_threshold=score_threshold,
+        )
+        return [
+            {"query": query, "results": results}
+            for query, results in zip(query_list, results_per_query)
+        ]
 
     async def image_hybrid_search(
         self,
         queries: str | list[str],
-        query_multimodal_embeddings: list[float] | list[list[float]] | None = None,
         top_k: int = 3,
         candidate_k: int | None = None,
         rrf_k: int = 60,
         filter: str = "",
         score_threshold: float | None = None,
     ) -> list[QuerySearchResult]:
-        """image collection 多路文本检索 + Milvus 内置 RRF 融合（支持多 query）。
+        """image collection 三路检索 + Milvus 内置 RRF 融合（支持多 query）。
 
         对**每个 query 独立地**做多路检索与融合：
-        1. dense  ：BGE-M3 稠密向量 → ``dense_embedding``（caption 向量，COSINE）；
-        2. sparse ：BGE-M3 稀疏向量 → ``sparse_embedding``（caption 向量，IP）；
-        3. 多模态 ：CLIP 类模型文本编码器向量 → ``image_embedding``（图片向量，COSINE），
-           由调用方通过 ``query_multimodal_embeddings`` 传入；不传则只做前两路。
+        1. dense  ：文本 embedding 稠密向量 → ``dense_embedding``（caption 向量，COSINE）；
+        2. sparse ：文本 embedding 稀疏向量 → ``sparse_embedding``（caption 向量，IP）；
+        3. 多模态 ：CLIP 文本向量 → ``image_embedding``（图片向量，COSINE）。
 
+        文本向量和 CLIP 文本向量都由类内注入的 ModelClient 生成，调用方不再传向量。
         多 query 时每个 query 单独构造自己的 AnnSearchRequest 并调用一次
         Milvus 内置 ``hybrid_search`` + ``RRFRanker``；不同 query 的结果不融合。
         返回与输入 queries 顺序一致的分组列表，每组结果按融合分 ``score`` 降序排列，
@@ -1208,20 +1053,16 @@ class MilvusOperator:
             candidate_k = top_k * 4
 
         client = self._ensure_client()
-        # 批量编码所有 query 的 dense/sparse 向量；多模态向量由调用方准备
-        dense_vectors, sparse_vectors = await self._encode_queries(query_list)
-        multimodal_vectors = _normalize_multimodal_embeddings(
-            query_multimodal_embeddings,
-            len(query_list),
-        )
+        embedding = await self.model_client.embed_texts(query_list)
+        multimodal_vectors = await self.model_client.embed_clip_texts(query_list)
 
         await client.load_collection(self.image_collection_name)
 
         groups: list[QuerySearchResult] = []
-        for index, (query, dense_vector, sparse_vector) in enumerate(
-            zip(query_list, dense_vectors, sparse_vectors)
+        for query, dense_vector, sparse_vector, multimodal_vector in zip(
+            query_list, embedding.dense, embedding.sparse, multimodal_vectors
         ):
-            # 当前 query 的多路检索封装为 AnnSearchRequest
+            # 当前 query 的三路检索封装为 AnnSearchRequest
             requests = [
                 AnnSearchRequest(
                     data=[dense_vector],
@@ -1237,17 +1078,14 @@ class MilvusOperator:
                     limit=candidate_k,
                     filter=filter or None,
                 ),
+                AnnSearchRequest(
+                    data=[multimodal_vector],
+                    anns_field=self.IMAGE_VECTOR_FIELD,
+                    param={"metric_type": "COSINE", "params": {"ef": 64}},
+                    limit=candidate_k,
+                    filter=filter or None,
+                ),
             ]
-            if multimodal_vectors is not None:
-                requests.append(
-                    AnnSearchRequest(
-                        data=[multimodal_vectors[index]],
-                        anns_field=self.IMAGE_VECTOR_FIELD,
-                        param={"metric_type": "COSINE", "params": {"ef": 64}},
-                        limit=candidate_k,
-                        filter=filter or None,
-                    )
-                )
 
             # Milvus 原生 hybrid_search：服务端执行当前 query 的多路检索并 RRF 融合
             hits = (
@@ -1280,15 +1118,17 @@ async def _demo() -> None:
     # 演示：使用内存中的示例参数，不读取任何 JSON 文件
     # ------------------------------------------------------------------
     # 真实使用时：
-    # - rows / texts / caption / 图片向量由入库脚本准备（例如读取 rag_output JSON、
-    #   调用 VLM 生成描述、调用 BGE-M3 和 CLIP 生成向量）；
+    # - rows / caption / 图片向量由入库脚本通过 ModelClient 准备（例如读取
+    #   rag_output JSON、调用 VLM 生成描述、调用 text embedding 和 CLIP 生成向量）；
     # - 本文件只负责 schema、插入和检索。
-    operator = MilvusOperator()
-    await operator.initialize()
+    model_client = DefaultModelClient()
+    await model_client.initialize()
+    operator = MilvusOperator(model_client=model_client)
     try:
         await _run_demo(operator)
     finally:
         await operator.close()
+        await model_client.close()
 
 
 async def _run_demo(operator: MilvusOperator) -> None:
@@ -1296,7 +1136,7 @@ async def _run_demo(operator: MilvusOperator) -> None:
     await operator.create_main_collection()
 
     # 示例标量行：字段需与主 collection schema 对应（这里仅为演示）；
-    # texts 是与 rows 一一对应的 embedding_text，由 insert_main_rows 内部编码。
+    # 入库前由调用方通过 ModelClient 生成向量并放入 row。
     sample_main_rows = [
         {
             "chunk_id": "text-demo-0001",
@@ -1359,8 +1199,19 @@ async def _run_demo(operator: MilvusOperator) -> None:
         "示例章节 > 连接说明\n" + sample_main_rows[0]["content"],
         "示例章节 > 连接说明\n" + sample_main_rows[1]["content"],
     ]
+    main_embedding = await operator.model_client.embed_texts(sample_main_texts)
+    sample_main_rows = [
+        {
+            **row,
+            MilvusOperator.DENSE_FIELD: dense,
+            MilvusOperator.SPARSE_FIELD: sparse,
+        }
+        for row, dense, sparse in zip(
+            sample_main_rows, main_embedding.dense, main_embedding.sparse
+        )
+    ]
 
-    inserted_main = await operator.insert_main_rows(sample_main_rows, sample_main_texts)
+    inserted_main = await operator.insert_main_rows(sample_main_rows)
     print(f">>> 主 collection 插入 {inserted_main} 行")
 
     # 多 query 示例：每个 query 的结果独立返回
@@ -1396,15 +1247,17 @@ async def _run_demo(operator: MilvusOperator) -> None:
     # ========== image collection 演示 ==========
     await operator.create_image_collection()
 
-    # 入库向量（示例用固定值）：真实场景下 caption 的 dense/sparse 由 BGE-M3 计算，
-    # 入库的 image_embedding 由 CLIP 类模型的图像编码器计算。
-    # 查询时 dense/sparse 由 image_*_search 内部调用 BGE-M3 编码 query；
-    # 多模态查询向量由 CLIP 类模型的文本编码器生成（与入库图片编码器同一模型），
-    # 这里同样用固定值演示接口。
-    demo_dense = [1.0 / MilvusOperator.TEXT_DENSE_DIM] * MilvusOperator.TEXT_DENSE_DIM
-    demo_image_vec = [1.0 / operator.multimodal_dim] * operator.multimodal_dim
-    demo_multimodal_query = [1.0 / operator.multimodal_dim] * operator.multimodal_dim
-    demo_sparse = {101: 1.0, 202: 0.5}
+    # 入库向量由调用方通过 ModelClient 生成：caption 的 dense/sparse 来自
+    # embed_texts，image_embedding 来自 embed_clip_images。
+    # 检索时 dense/sparse 和 CLIP 查询向量由 image_*_search 内部生成。
+    demo_image_bytes = DefaultModelClient.HEALTHCHECK_IMAGE_PNG
+    demo_caption = "示例章节 > 连接说明\n图片展示声卡背面的 USB 接口位置。"
+    demo_caption_embedding = await operator.model_client.embed_texts([demo_caption])
+    demo_dense = demo_caption_embedding.dense[0]
+    demo_sparse = demo_caption_embedding.sparse[0]
+    demo_image_vec = (
+        await operator.model_client.embed_clip_images([demo_image_bytes])
+    )[0]
 
     sample_image_rows = [
         {
@@ -1413,7 +1266,7 @@ async def _run_demo(operator: MilvusOperator) -> None:
             "doc_id": "demo-doc",
             "source_file": "demo.pdf",
             "image_uri": "assets/images/image_p01_01.png",
-            "caption": "示例章节 > 连接说明\n图片展示声卡背面的 USB 接口位置。",
+            "caption": demo_caption,
             "heading_path": "示例章节 > 连接说明",
             "page_start": 1,
             "page_end": 1,
@@ -1433,9 +1286,6 @@ async def _run_demo(operator: MilvusOperator) -> None:
     inserted_images = await operator.insert_image_rows(sample_image_rows)
     print(f"\n>>> image collection 插入 {inserted_images} 行")
 
-    # 每个 query 对应的多模态查询向量（CLIP 文本编码器生成；这里用固定值演示）
-    demo_multimodal_queries = [demo_multimodal_query for _ in queries]
-
     def print_image_groups(title: str, groups: list[QuerySearchResult]) -> None:
         print(f"\n===== {title} =====")
         for group in groups:
@@ -1453,19 +1303,11 @@ async def _run_demo(operator: MilvusOperator) -> None:
     )
     print_image_groups(
         "image collection：多模态向量检索（文本 query 的 CLIP 文本向量）",
-        await operator.image_multimodal_search(
-            queries,
-            demo_multimodal_queries,
-            top_k=2,
-        ),
+        await operator.image_multimodal_search(queries, top_k=2),
     )
     print_image_groups(
-        "image collection：多路文本检索 + 内置 RRF 融合",
-        await operator.image_hybrid_search(
-            queries,
-            query_multimodal_embeddings=demo_multimodal_queries,
-            top_k=2,
-        ),
+        "image collection：三路检索 + 内置 RRF 融合",
+        await operator.image_hybrid_search(queries, top_k=2),
     )
 
 
