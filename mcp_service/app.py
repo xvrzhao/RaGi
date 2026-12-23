@@ -9,6 +9,7 @@ from fastmcp.server.lifespan import lifespan
 from mcp.types import CallToolResult, TextContent
 
 from milvus import MilvusOperator
+from model_client import DefaultModelClient
 from mcp_service.core import ctx
 from mcp_service.core.config import Settings, settings
 from mcp_service.core.middlewares.trace import TraceLoggingMiddleware
@@ -43,20 +44,25 @@ def create_server(cfg: Settings | None = None) -> FastMCP:
             cfg.MILVUS_URI,
             cfg.MAIN_COLLECTION_NAME,
         )
-        operator = MilvusOperator(
-            main_collection_name=cfg.MAIN_COLLECTION_NAME,
-            image_collection_name=cfg.IMAGE_COLLECTION_NAME,
-            multimodal_dim=cfg.MULTIMODAL_DIM,
-            uri=cfg.MILVUS_URI,
-        )
-        await operator.initialize()
-        service = RetrievalService(operator, cfg)
-        logger.info("检索服务初始化完成")
+        model_client = DefaultModelClient()
+        await model_client.initialize()
+        operator: MilvusOperator | None = None
         try:
+            operator = MilvusOperator(
+                model_client=model_client,
+                main_collection_name=cfg.MAIN_COLLECTION_NAME,
+                image_collection_name=cfg.IMAGE_COLLECTION_NAME,
+                multimodal_dim=cfg.MULTIMODAL_DIM,
+                uri=cfg.MILVUS_URI,
+            )
+            service = RetrievalService(operator, cfg)
+            logger.info("检索服务初始化完成")
             yield {"service": service, "operator": operator}
         finally:
             logger.info("正在关闭检索服务")
-            await operator.close()
+            if operator is not None:
+                await operator.close()
+            await model_client.close()
 
     mcp = FastMCP(
         cfg.APP_NAME,
