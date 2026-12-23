@@ -21,5 +21,4 @@ disable-model-invocation: true
 
 ## 输出示例
 - 精简示例：[examples/output_example.md](examples/output_example.md)，按《SSL 2 声卡用户指南》的真实输出整理了字段结构、命名和关联关系。
-- 示例内置于 skill，仅用于对齐输出结构和字段格式，不要照搬示例中的文档内容。
-- 实际任务将代码和完整输出写到 `./pdf-rag-chunker/`（输出文件在 `./pdf-rag-chunker/chunk_output/`）；生成后不要一次性把完整 JSON 全部读入上下文，只抽看字段名或单条记录。
+- 示例仅用于对齐输出结构和字段格式，不要照搬示例中的文档内容。
