@@ -13,6 +13,8 @@ Milvus 向量数据库操作：主 collection（text + table）与 image collect
 
 2. image collection（默认名 ``image_chunks``）
    - 存图片的路径/元数据与 caption 文本；
+   - 主键与主 collection 保持一致，都是 ``chunk_id``（与 text 中的
+     ``[图: chunk_id]`` 占位符对应），同样带 ``chunk_index`` 与主 collection 对齐；
    - 三个向量：
      * ``dense_embedding``：caption 的文本稠密向量；
      * ``sparse_embedding``：caption 的文本稀疏向量；
@@ -22,6 +24,10 @@ Milvus 向量数据库操作：主 collection（text + table）与 image collect
    - 检索时 dense/sparse 使用 ModelClient 的文本向量，image_embedding 使用与入库图片
      同一 CLIP 类模型的文本编码器生成的向量（文本搜图）。
 
+两个 collection 都支持多文档共享：检索时可通过 ``filter``（例如
+``doc_id == "..."``）限定文档；表格补查 ``get_tables_by_chunk_ids`` 直接按
+全局唯一的 ``chunk_id`` 查询。
+
 设计约定（很重要）：
 - 本文件不导入/解析任何 JSON 数据，也不知道上游 JSON 的字段结构；
   不读取文件、不拼接字段（例如不 join heading_path、不派生 caption），
@@ -29,7 +35,7 @@ Milvus 向量数据库操作：主 collection（text + table）与 image collect
 - 本类不初始化或持有任何模型，只依赖构造时注入的 ModelClient 接口；模型初始化、
   健康检查和资源关闭由调用方负责。
 - 对外方法均为异步：Milvus 网络 I/O 使用 ``await``，模型请求由 ModelClient 负责异步执行。
-- text 中的 ``[表: table_id]``、``[图: image_id]`` 占位符在检索结果中保持原样，
+- text 中的 ``[表: chunk_id]``、``[图: chunk_id]`` 占位符在检索结果中保持原样，
   占位符替换、表格补查与 prompt/message 拼接在 ``prompt_builder.py`` 中完成。
 - 所有检索方法都支持多 query，返回按 query 隔离的分组列表
   ``[{"query": 问题, "results": [...]}, ...]``；query 之间结果不融合，
@@ -72,6 +78,25 @@ def _normalize_queries(queries: str | list[str]) -> list[str]:
         if not isinstance(query, str) or not query.strip():
             raise ValueError(f"第 {index} 个 query 必须是非空字符串: {query!r}")
     return query_list
+
+
+def _escape_filter_value(value: str) -> str:
+    """转义 Milvus filter 表达式中的字符串字面量。"""
+    return value.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def _normalize_chunk_ids(chunk_ids: Iterable[str]) -> list[str]:
+    """把 chunk_id 列表去除空白项并按首次出现顺序去重。"""
+    normalized: list[str] = []
+    seen: set[str] = set()
+    for chunk_id in chunk_ids:
+        value = str(chunk_id).strip() if chunk_id is not None else ""
+        if not value:
+            continue
+        if value not in seen:
+            seen.add(value)
+            normalized.append(value)
+    return normalized
 
 
 def _fuse_route_hits(
@@ -168,10 +193,7 @@ class MilvusOperator:
         "related_chunk_ids",
         "contains_code",
         "code_languages",
-        "table_id",
         "table_title",
-        "part_index",
-        "part_total",
         "table_image_uri",
         "token_count",
         "parser_version",
@@ -179,7 +201,7 @@ class MilvusOperator:
         "ocr_confidence",
     ]
 
-    # 按 table_id 补查表格时默认取回的字段
+    # 按 chunk_id 补查表格时默认取回的字段
     TABLE_OUTPUT_FIELDS = [
         "chunk_id",
         "doc_id",
@@ -192,19 +214,16 @@ class MilvusOperator:
         "book_page_end",
         "heading_path",
         "content",
-        "table_id",
         "table_title",
-        "part_index",
-        "part_total",
         "table_image_uri",
     ]
 
     # image collection 检索时取回的标量字段
     IMAGE_OUTPUT_FIELDS = [
-        "image_id",
         "chunk_id",
         "doc_id",
         "source_file",
+        "chunk_index",
         "image_uri",
         "caption",
         "heading_path",
@@ -272,7 +291,7 @@ class MilvusOperator:
         - ARRAY：标量数组，需要指定 element_type 和 max_capacity；
         - FLOAT_VECTOR：稠密向量，必须指定 dim；
         - SPARSE_FLOAT_VECTOR：稀疏向量，长度不固定，不需要指定 dim；
-        - nullable=True：该字段允许为 null（例如 text 行没有 table_id）。
+        - nullable=True：该字段允许为 null（例如 text 行没有 table_title）。
         """
         # auto_id=False：主键由调用方提供（确定性 chunk_id），而不是 Milvus 自动生成。
         # enable_dynamic_field=False：schema 之外的字段不会被接受，避免字段结构混乱。
@@ -318,10 +337,7 @@ class MilvusOperator:
         )
 
         # ---- table 专属字段（text 行为 null）----
-        schema.add_field("table_id", DataType.VARCHAR, max_length=64, nullable=True)
         schema.add_field("table_title", DataType.VARCHAR, max_length=512, nullable=True)
-        schema.add_field("part_index", DataType.INT32, nullable=True)
-        schema.add_field("part_total", DataType.INT32, nullable=True)
         schema.add_field("table_image_uri", DataType.VARCHAR, max_length=512, nullable=True)
 
         # ---- 可选元数据字段（调用方可传入，也可传 None）----
@@ -444,7 +460,7 @@ class MilvusOperator:
         """把 Milvus 的原始 hit 统一整理成普通 dict。
 
         Milvus search 返回的每个 hit 一般包含：
-        - id：主键值（主 collection 是 chunk_id，image collection 是 image_id）；
+        - id：主键值（两个 collection 都是 chunk_id）；
         - distance：相似度分数（本项目里统一名叫 score）；
         - entity：output_fields 中的标量字段。
         """
@@ -684,36 +700,31 @@ class MilvusOperator:
 
         return groups
 
-    async def get_tables_by_ids(
+    async def get_tables_by_chunk_ids(
         self,
-        table_ids: list[str],
+        chunk_ids: Iterable[str],
         output_fields: list[str] | None = None,
     ) -> list[dict[str, Any]]:
-        """按 table_id 批量查询主 collection 中的 table 行。
+        """按 chunk_id 批量查询主 collection 中的 table 行。
 
-        用途：主检索命中 text chunk 后，如果它包含 ``[表: table_id]`` 占位符，
+        用途：主检索命中 text chunk 后，如果它包含 ``[表: chunk_id]`` 占位符，
         而对应 table chunk 不在本次检索结果中，检索阶段可以调用本方法补齐表格，
         再交给 prompt 工具做占位符替换。
 
         参数：
-        - table_ids: 调用方传入的现成 table_id 列表（本方法不解析占位符）；
+        - chunk_ids: 需要查询的 table chunk_id 列表（本方法不解析占位符）；
         - output_fields: 需要返回的字段，默认使用 ``TABLE_OUTPUT_FIELDS``。
 
         返回：匹配到的 table 行列表（可能为空）。
         """
-        if not table_ids:
+        unique_ids = _normalize_chunk_ids(chunk_ids)
+        if not unique_ids:
             return []
 
-        # 去重并保持顺序
-        unique_ids = list(dict.fromkeys(str(tid) for tid in table_ids if tid))
-
-        # 构造 Milvus filter 表达式：table_id in ["id1", "id2", ...]
-        # 对字符串里的反斜杠和双引号做转义，避免表达式语法错误。
-        def escape(value: str) -> str:
-            return value.replace("\\", "\\\\").replace('"', '\\"')
-
-        quoted_ids = ", ".join(f'"{escape(tid)}"' for tid in unique_ids)
-        filter_expr = f'table_id in [{quoted_ids}] and chunk_type == "table"'
+        values = ", ".join(
+            f'"{_escape_filter_value(chunk_id)}"' for chunk_id in unique_ids
+        )
+        filter_expr = f'chunk_id in [{values}] and chunk_type == "table"'
 
         client = self._ensure_client()
         await client.load_collection(self.main_collection_name)
@@ -732,7 +743,9 @@ class MilvusOperator:
         """构造 image collection 的 CollectionSchema。
 
         约定：
-        - 主键是 ``image_id``（与 text 中 ``[图: image_id]`` 占位符完全对应）；
+        - 主键与主 collection 一致，都是 ``chunk_id``（全局唯一，便于两个 collection
+          通过 chunk_id 关联，也支持多文档共享）；
+        - 同样包含 ``chunk_index``，与主 collection 的全文阅读顺序保持一致；
         - ``caption`` 由调用方传入**已经拼接好的完整文本**（后续可包含 VLM 生成的描述）；
         - ``dense_embedding`` / ``sparse_embedding`` 是 caption 的文本向量；
         - ``image_embedding`` 是图片自身的多模态向量（CLIP 类模型），维度由
@@ -741,11 +754,10 @@ class MilvusOperator:
         schema = AsyncMilvusClient.create_schema(auto_id=False, enable_dynamic_field=False)
 
         # ---- 主键与图片基础字段 ----
-        schema.add_field("image_id", DataType.VARCHAR, is_primary=True, max_length=64)
-        # chunk_id 方便回查上游原始 image chunk；它不是主键
-        schema.add_field("chunk_id", DataType.VARCHAR, max_length=64)
+        schema.add_field("chunk_id", DataType.VARCHAR, is_primary=True, max_length=64)
         schema.add_field("doc_id", DataType.VARCHAR, max_length=64)
         schema.add_field("source_file", DataType.VARCHAR, max_length=255)
+        schema.add_field("chunk_index", DataType.INT32)
         schema.add_field("image_uri", DataType.VARCHAR, max_length=512)
         # caption 是完整向量化文本（调用方拼接好，本文件不做拼接）
         schema.add_field("caption", DataType.VARCHAR, max_length=65535)
@@ -834,7 +846,7 @@ class MilvusOperator:
 
         参数：
         - rows: 每项已经是完整的一行数据，由调用方通过 ModelClient 准备好：
-          * 全部标量字段（image_id、image_uri、caption 等；caption 由调用方结合
+          * 全部标量字段（chunk_id、chunk_index、image_uri、caption 等；caption 由调用方结合
             ``ModelClient.describe_image`` 的输出处理后写入）；
           * ``dense_embedding``（caption 文本的稠密向量，1024 维）；
           * ``sparse_embedding``（caption 文本的稀疏向量，dict）；
@@ -937,7 +949,7 @@ class MilvusOperator:
         )
         return [
             self._apply_score_threshold(
-                self._format_hits(hits, "image_id"),
+                self._format_hits(hits, "chunk_id"),
                 score_threshold,
             )
             for hits in hits_per_vector
@@ -1113,7 +1125,7 @@ class MilvusOperator:
         ):
             results = _fuse_route_hits(
                 [("dense", dense_hits), ("clip", clip_hits)],
-                id_field="image_id",
+                id_field="chunk_id",
                 rrf_k=rrf_k,
                 top_k=top_k,
             )
@@ -1128,7 +1140,7 @@ async def _demo() -> None:
     # ------------------------------------------------------------------
     # 真实使用时：
     # - rows / caption / 图片向量由入库脚本通过 ModelClient 准备（例如读取
-    #   rag_output JSON、调用 VLM 生成描述、调用 text embedding 和 CLIP 生成向量）；
+    #   chunk_output JSON、调用 VLM 生成描述、调用 text embedding 和 CLIP 生成向量）；
     # - 本文件只负责 schema、插入和检索。
     model_client = DefaultModelClient()
     await model_client.initialize()
@@ -1158,16 +1170,13 @@ async def _run_demo(operator: MilvusOperator) -> None:
             "book_page_start": 1,
             "book_page_end": 1,
             "heading_path": "示例章节 > 连接说明",
-            "content": "使用 USB 线缆连接声卡。[图: image_p01_01]\n详细参数见下表：[表: table_p01_01]",
+            "content": "使用 USB 线缆连接声卡。[图: image-demo-0003]\n详细参数见下表：[表: table-demo-0002]",
             "prev_chunk_id": None,
             "next_chunk_id": "table-demo-0002",
             "related_chunk_ids": [],
             "contains_code": False,
             "code_languages": [],
-            "table_id": None,
             "table_title": None,
-            "part_index": None,
-            "part_total": None,
             "table_image_uri": None,
             "token_count": 25,
             "content_hash": "demo-hash-text",
@@ -1186,16 +1195,13 @@ async def _run_demo(operator: MilvusOperator) -> None:
             "book_page_start": 1,
             "book_page_end": 1,
             "heading_path": "示例章节 > 连接说明",
-            "content": "[表: table_p01_01]\n表题：示例参数表\n行数据：\n- 参数：输入 | 值：2",
+            "content": "[表: table-demo-0002]\n表题：示例参数表\n行数据：\n- 参数：输入 | 值：2",
             "prev_chunk_id": "text-demo-0001",
             "next_chunk_id": None,
             "related_chunk_ids": [],
             "contains_code": False,
             "code_languages": [],
-            "table_id": "table_p01_01",
             "table_title": "示例参数表",
-            "part_index": 1,
-            "part_total": 1,
             "table_image_uri": None,
             "token_count": 20,
             "content_hash": "demo-hash-table",
@@ -1249,9 +1255,9 @@ async def _run_demo(operator: MilvusOperator) -> None:
         "主 collection：混合检索（Milvus 内置 RRF）",
         await operator.main_hybrid_search_native(queries, top_k=2),
     )
-    print("\n===== 主 collection：按 table_id 补查表格 =====")
-    for row in await operator.get_tables_by_ids(["table_p01_01"]):
-        print(row["table_id"], row["table_title"], row["content"][:40])
+    print("\n===== 主 collection：按 chunk_id 补查表格 =====")
+    for row in await operator.get_tables_by_chunk_ids(["table-demo-0002"]):
+        print(row["chunk_id"], row["table_title"], row["content"][:40])
 
     # ========== image collection 演示 ==========
     await operator.create_image_collection()
@@ -1270,11 +1276,11 @@ async def _run_demo(operator: MilvusOperator) -> None:
 
     sample_image_rows = [
         {
-            "image_id": "image_p01_01",
             "chunk_id": "image-demo-0003",
             "doc_id": "demo-doc",
             "source_file": "demo.pdf",
-            "image_uri": "assets/images/image_p01_01.png",
+            "chunk_index": 2,
+            "image_uri": "pdf-rag-chunker-demo0000/chunk_output/assets/images/image-demo-0003.png",
             "caption": demo_caption,
             "heading_path": "示例章节 > 连接说明",
             "page_start": 1,
@@ -1300,7 +1306,7 @@ async def _run_demo(operator: MilvusOperator) -> None:
         for group in groups:
             print(f"--- query: {group['query']}")
             for hit in group["results"]:
-                print("   ", hit["image_id"], hit["score"], hit["caption"][:50])
+                print("   ", hit["chunk_id"], hit["score"], hit["caption"][:50])
 
     print_image_groups(
         "image collection：caption 稠密检索（文本 query）",

@@ -23,9 +23,6 @@
 | `RETRIEVAL_TOP_K` | 每个 query 返回数量 | `3` |
 | `RETRIEVAL_CANDIDATE_K` | 每路候选数量；留空为 `top_k * 4` | 空 |
 | `RETRIEVAL_RRF_K` | RRF 参数 | `60` |
-| `IMAGE_BASE_DIR` | 本地图片 builder 根目录 | `./examples/pdf-rag-chunker/rag_output` |
-| `IMAGE_ASSET_DIR` | 占位符本地图片回退目录 | `./examples/pdf-rag-chunker/rag_output/assets/images` |
-| `IMAGE_SCORE_THRESHOLD` | 图片分数阈值 | 空 |
 | `LOG_DIR` / `LOG_FILE_NAME` | 日志目录与文件名（生产环境写文件） | `logs` / `mcp.log` |
 
 ## tool 输入
@@ -44,7 +41,7 @@
 
 返回 MCP `CallToolResult`：
 
-- `content`：`TextContent` 与 `ImageContent` 列表。每个独立资料单元前有单独的 `[资料N]` 标记；嵌入在 text 中的 table/image 不单独编号。
+- `content`：`TextContent` 与 `ImageContent` 列表。每个独立资料单元前有单独的 `[资料N]` 标记；嵌入在 text 中的 table/image 不单独编号。text 中的 `[表: {chunk_id}]`、`[图: {chunk_id}]` 占位符会按 `chunk_id` 补查或加载本地 PNG（`pdf-rag-chunker-{hash8}/chunk_output/assets/images/{chunk_id}.png`）。
 - `structuredContent`：
 
 ```json

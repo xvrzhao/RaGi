@@ -1,0 +1,2541 @@
+[
+  {
+    "chunk_id": "text-be6c4233-0000",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "text",
+    "chunk_index": 0,
+    "page_start": 3,
+    "page_end": 3,
+    "book_page_start": 3,
+    "book_page_end": 3,
+    "bbox": [
+      [
+        53.28,
+        165.31,
+        143.28,
+        187.88
+      ],
+      [
+        53.28,
+        195.96,
+        557.19,
+        233.38
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          53.28,
+          165.31,
+          143.28,
+          187.88
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          53.28,
+          195.96,
+          557.19,
+          233.38
+        ],
+        "kind": "paragraph"
+      }
+    ],
+    "heading_path": [
+      "简要说明"
+    ],
+    "content": "简要说明\n\nKSM137 是一款高级的前端方向拾音电容话筒，它采用心形指向性拾音模式，特别适用于关键的录音棚录音应用和现场演出。它配备的不带无变压器的 A 类离散前置放大器，能够捕获转瞬即逝的声音，三档位的可切换衰减功能和低切滤波器可以处理极高的声压级 (SPL) 和控制低频响应。KSM137 功能丰富，坚固耐用，精密可靠，是现场演出和录音棚应用场合的最佳选择。",
+    "embedding_text": "简要说明\n简要说明\n\nKSM137 是一款高级的前端方向拾音电容话筒，它采用心形指向性拾音模式，特别适用于关键的录音棚录音应用和现场演出。它配备的不带无变压器的 A 类离散前置放大器，能够捕获转瞬即逝的声音，三档位的可切换衰减功能和低切滤波器可以处理极高的声压级 (SPL) 和控制低频响应。KSM137 功能丰富，坚固耐用，精密可靠，是现场演出和录音棚应用场合的最佳选择。",
+    "token_count": 139,
+    "content_hash": "0172cc9f94d1c772ca3e8d041f2f11e19c2938ee285371564105be40e87d7572",
+    "prev_chunk_id": null,
+    "next_chunk_id": "text-be6c4233-0001",
+    "related_chunk_ids": [],
+    "parser_version": "1.0.0",
+    "extraction_method": "live_text",
+    "is_ocr": false,
+    "ocr_confidence": null,
+    "contains_code": false,
+    "code_languages": []
+  },
+  {
+    "chunk_id": "text-be6c4233-0001",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "text",
+    "chunk_index": 1,
+    "page_start": 3,
+    "page_end": 3,
+    "book_page_start": 3,
+    "book_page_end": 3,
+    "bbox": [
+      [
+        53.28,
+        274.06,
+        143.28,
+        296.62
+      ],
+      [
+        62.73,
+        306.0,
+        198.03,
+        315.13
+      ],
+      [
+        62.73,
+        319.5,
+        318.72,
+        328.63
+      ],
+      [
+        62.73,
+        331.71,
+        538.86,
+        342.13
+      ],
+      [
+        62.73,
+        346.5,
+        261.03,
+        355.63
+      ],
+      [
+        62.73,
+        358.71,
+        346.94,
+        369.13
+      ],
+      [
+        62.73,
+        372.21,
+        329.89,
+        382.63
+      ],
+      [
+        62.73,
+        387.0,
+        306.03,
+        396.13
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          53.28,
+          274.06,
+          143.28,
+          296.62
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          62.73,
+          306.0,
+          198.03,
+          315.13
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          62.73,
+          319.5,
+          318.72,
+          328.63
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          62.73,
+          331.71,
+          538.86,
+          342.13
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          62.73,
+          346.5,
+          261.03,
+          355.63
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          62.73,
+          358.71,
+          346.94,
+          369.13
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          62.73,
+          372.21,
+          329.89,
+          382.63
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          62.73,
+          387.0,
+          306.03,
+          396.13
+        ],
+        "kind": "list_item"
+      }
+    ],
+    "heading_path": [
+      "功能部件"
+    ],
+    "content": "功能部件\n\n• 极其稳定的心形指向性拾音模式\n• 2.5 微米超薄 24K 镀金轻质 Mylar 振膜可获得出色的瞬态响应\n• 不带变压器的 A 类离散前置放大器，具有音质透明、超高速瞬态相应、无交叉失真、极小的谐波失真和互调失真的特点\n• 采用了包括镀金内外接头在内的高质量电子元件\n• 次声波滤波器可以消除因机械振动引起的的低频噪声（低于 17 赫兹）\n• 三档位（0 dB、15 dB 和 25 dB）衰减开关可以处理极高的声压级\n• 三档位低频滤波开关可以降低支架振动噪声并抵消近讲效应",
+    "embedding_text": "功能部件\n功能部件\n\n• 极其稳定的心形指向性拾音模式\n• 2.5 微米超薄 24K 镀金轻质 Mylar 振膜可获得出色的瞬态响应\n• 不带变压器的 A 类离散前置放大器，具有音质透明、超高速瞬态相应、无交叉失真、极小的谐波失真和互调失真的特点\n• 采用了包括镀金内外接头在内的高质量电子元件\n• 次声波滤波器可以消除因机械振动引起的的低频噪声（低于 17 赫兹）\n• 三档位（0 dB、15 dB 和 25 dB）衰减开关可以处理极高的声压级\n• 三档位低频滤波开关可以降低支架振动噪声并抵消近讲效应",
+    "token_count": 187,
+    "content_hash": "baec9bb315956c7af89384aaf096f3b6c6813080c3ede2fe9773010d3b639249",
+    "prev_chunk_id": "text-be6c4233-0000",
+    "next_chunk_id": "text-be6c4233-0002",
+    "related_chunk_ids": [],
+    "parser_version": "1.0.0",
+    "extraction_method": "live_text",
+    "is_ocr": false,
+    "ocr_confidence": null,
+    "contains_code": false,
+    "code_languages": []
+  },
+  {
+    "chunk_id": "text-be6c4233-0002",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "text",
+    "chunk_index": 2,
+    "page_start": 3,
+    "page_end": 3,
+    "book_page_start": 3,
+    "book_page_end": 3,
+    "bbox": [
+      [
+        53.28,
+        436.81,
+        143.28,
+        459.38
+      ],
+      [
+        62.73,
+        468.75,
+        162.03,
+        477.88
+      ],
+      [
+        62.73,
+        482.25,
+        135.03,
+        491.38
+      ],
+      [
+        62.73,
+        495.75,
+        126.03,
+        504.88
+      ],
+      [
+        62.73,
+        509.25,
+        135.03,
+        518.38
+      ],
+      [
+        62.73,
+        522.75,
+        136.51,
+        531.88
+      ],
+      [
+        62.73,
+        536.25,
+        117.03,
+        545.38
+      ],
+      [
+        62.73,
+        549.75,
+        117.03,
+        558.88
+      ],
+      [
+        62.73,
+        563.25,
+        277.49,
+        572.38
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          53.28,
+          436.81,
+          143.28,
+          459.38
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          62.73,
+          468.75,
+          162.03,
+          477.88
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          62.73,
+          482.25,
+          135.03,
+          491.38
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          62.73,
+          495.75,
+          126.03,
+          504.88
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          62.73,
+          509.25,
+          135.03,
+          518.38
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          62.73,
+          522.75,
+          136.51,
+          531.88
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          62.73,
+          536.25,
+          117.03,
+          545.38
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          62.73,
+          549.75,
+          117.03,
+          558.88
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          62.73,
+          563.25,
+          277.49,
+          572.38
+        ],
+        "kind": "list_item"
+      }
+    ],
+    "heading_path": [
+      "性能特性"
+    ],
+    "content": "性能特性\n\n• 极为均匀的指向性响应\n• 宽广的频率响应\n• 自身噪声极低\n• 出色的低频重现\n• 能够耐受高 SPL\n• 高输出电平\n• 无交越失真\n• 具有极为出色的共模抑制和射频干扰 (RFI) 抑制特性",
+    "embedding_text": "性能特性\n性能特性\n\n• 极为均匀的指向性响应\n• 宽广的频率响应\n• 自身噪声极低\n• 出色的低频重现\n• 能够耐受高 SPL\n• 高输出电平\n• 无交越失真\n• 具有极为出色的共模抑制和射频干扰 (RFI) 抑制特性",
+    "token_count": 77,
+    "content_hash": "202e6eda053f7539c10bb5bec0bb15e9d158e3ea7dc141bb291cfea9bddcae39",
+    "prev_chunk_id": "text-be6c4233-0001",
+    "next_chunk_id": "text-be6c4233-0003",
+    "related_chunk_ids": [],
+    "parser_version": "1.0.0",
+    "extraction_method": "live_text",
+    "is_ocr": false,
+    "ocr_confidence": null,
+    "contains_code": false,
+    "code_languages": []
+  },
+  {
+    "chunk_id": "text-be6c4233-0003",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "text",
+    "chunk_index": 3,
+    "page_start": 3,
+    "page_end": 3,
+    "book_page_start": 3,
+    "book_page_end": 3,
+    "bbox": [
+      [
+        53.28,
+        613.06,
+        143.28,
+        635.62
+      ],
+      [
+        53.28,
+        643.71,
+        555.29,
+        667.63
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          53.28,
+          613.06,
+          143.28,
+          635.62
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          53.28,
+          643.71,
+          555.29,
+          667.63
+        ],
+        "kind": "paragraph"
+      }
+    ],
+    "heading_path": [
+      "型号变化"
+    ],
+    "content": "型号变化\n\n此话筒可以通过立体声对 (KSM137/SL STEREO) 的方式购买。除了标准附件外，立体声配对话筒套装还包括一个立体声话筒夹(A27M)，用于在一个话筒夹上安装两个话筒。",
+    "embedding_text": "型号变化\n型号变化\n\n此话筒可以通过立体声对 (KSM137/SL STEREO) 的方式购买。除了标准附件外，立体声配对话筒套装还包括一个立体声话筒夹(A27M)，用于在一个话筒夹上安装两个话筒。",
+    "token_count": 68,
+    "content_hash": "e322e5eec90d0ef3945204cee16e496a66d970241a5beddb1e068dff4fcaf2dd",
+    "prev_chunk_id": "text-be6c4233-0002",
+    "next_chunk_id": "text-be6c4233-0004",
+    "related_chunk_ids": [],
+    "parser_version": "1.0.0",
+    "extraction_method": "live_text",
+    "is_ocr": false,
+    "ocr_confidence": null,
+    "contains_code": false,
+    "code_languages": []
+  },
+  {
+    "chunk_id": "text-be6c4233-0004",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "text",
+    "chunk_index": 4,
+    "page_start": 3,
+    "page_end": 4,
+    "book_page_start": 3,
+    "book_page_end": 4,
+    "bbox": [
+      [
+        53.28,
+        708.31,
+        98.28,
+        730.88
+      ],
+      [
+        62.73,
+        740.25,
+        126.03,
+        749.38
+      ],
+      [
+        62.73,
+        55.59,
+        179.49,
+        66.01
+      ],
+      [
+        62.73,
+        70.38,
+        162.03,
+        79.51
+      ],
+      [
+        62.73,
+        82.59,
+        322.41,
+        93.01
+      ],
+      [
+        62.73,
+        97.38,
+        189.03,
+        106.51
+      ],
+      [
+        62.73,
+        110.88,
+        135.03,
+        120.01
+      ],
+      [
+        62.73,
+        124.38,
+        117.03,
+        133.51
+      ],
+      [
+        62.73,
+        137.88,
+        108.03,
+        147.01
+      ],
+      [
+        71.57,
+        156.98,
+        518.46,
+        165.31
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          53.28,
+          708.31,
+          98.28,
+          730.88
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 3,
+        "book_page": 3,
+        "bbox": [
+          62.73,
+          740.25,
+          126.03,
+          749.38
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 4,
+        "book_page": 4,
+        "bbox": [
+          62.73,
+          55.59,
+          179.49,
+          66.01
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 4,
+        "book_page": 4,
+        "bbox": [
+          62.73,
+          70.38,
+          162.03,
+          79.51
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 4,
+        "book_page": 4,
+        "bbox": [
+          62.73,
+          82.59,
+          322.41,
+          93.01
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 4,
+        "book_page": 4,
+        "bbox": [
+          62.73,
+          97.38,
+          189.03,
+          106.51
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 4,
+        "book_page": 4,
+        "bbox": [
+          62.73,
+          110.88,
+          135.03,
+          120.01
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 4,
+        "book_page": 4,
+        "bbox": [
+          62.73,
+          124.38,
+          117.03,
+          133.51
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 4,
+        "book_page": 4,
+        "bbox": [
+          62.73,
+          137.88,
+          108.03,
+          147.01
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 4,
+        "book_page": 4,
+        "bbox": [
+          71.57,
+          156.98,
+          518.46,
+          165.31
+        ],
+        "kind": "paragraph"
+      }
+    ],
+    "heading_path": [
+      "应用"
+    ],
+    "content": "应用\n\n• 鼓和木管乐器\n• 管弦乐队、合唱班和管乐团\n• 在鼓和打击乐上方拾音\n• 对钢琴、吉他、小提琴、鼓和打击乐等非电声乐器的近距离拾音\n• 低音大提琴和底鼓等低音乐器\n• 吉他和贝司音箱\n• 人声与演讲\n• 室内环境\n\n注意：声音质量很大程度上受到话筒位置和房间声学特征的影响。在特定应用场合，您需要调整话筒位置和室内布置才能获得最佳整体音效。",
+    "embedding_text": "应用\n应用\n\n• 鼓和木管乐器\n• 管弦乐队、合唱班和管乐团\n• 在鼓和打击乐上方拾音\n• 对钢琴、吉他、小提琴、鼓和打击乐等非电声乐器的近距离拾音\n• 低音大提琴和底鼓等低音乐器\n• 吉他和贝司音箱\n• 人声与演讲\n• 室内环境\n\n注意：声音质量很大程度上受到话筒位置和房间声学特征的影响。在特定应用场合，您需要调整话筒位置和室内布置才能获得最佳整体音效。",
+    "token_count": 134,
+    "content_hash": "89ae424a102e1c75f197c2eeba9599f381a362866dc1598a1431412f86701fc7",
+    "prev_chunk_id": "text-be6c4233-0003",
+    "next_chunk_id": "text-be6c4233-0005",
+    "related_chunk_ids": [],
+    "parser_version": "1.0.0",
+    "extraction_method": "live_text",
+    "is_ocr": false,
+    "ocr_confidence": null,
+    "contains_code": false,
+    "code_languages": []
+  },
+  {
+    "chunk_id": "text-be6c4233-0005",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "text",
+    "chunk_index": 5,
+    "page_start": 4,
+    "page_end": 4,
+    "book_page_start": 4,
+    "book_page_end": 4,
+    "bbox": [
+      [
+        53.28,
+        205.69,
+        143.28,
+        228.26
+      ],
+      [
+        53.28,
+        236.34,
+        558.6,
+        260.26
+      ],
+      [
+        53.28,
+        267.09,
+        379.64,
+        277.51
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 4,
+        "book_page": 4,
+        "bbox": [
+          53.28,
+          205.69,
+          143.28,
+          228.26
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 4,
+        "book_page": 4,
+        "bbox": [
+          53.28,
+          236.34,
+          558.6,
+          260.26
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 4,
+        "book_page": 4,
+        "bbox": [
+          53.28,
+          267.09,
+          379.64,
+          277.51
+        ],
+        "kind": "paragraph"
+      }
+    ],
+    "heading_path": [
+      "电源要求"
+    ],
+    "content": "电源要求\n\n本话筒需要配备幻像电源，并最好使用 48 伏直流电源 (IEC-61938)。但是，轻微的降低动态余量，並且电源的电压降低幅度没有超过 11 伏，话筒也可正常工作。\n\n大多数现代混音器都能够提供幻像电源。必须使用平衡式话筒缆线：XLR 到 XLR。",
+    "embedding_text": "电源要求\n电源要求\n\n本话筒需要配备幻像电源，并最好使用 48 伏直流电源 (IEC-61938)。但是，轻微的降低动态余量，並且电源的电压降低幅度没有超过 11 伏，话筒也可正常工作。\n\n大多数现代混音器都能够提供幻像电源。必须使用平衡式话筒缆线：XLR 到 XLR。",
+    "token_count": 93,
+    "content_hash": "c641e8859108c06fb9f1bc83a3388f45ca18fb3d2ded44a73f59c06fb0a079a2",
+    "prev_chunk_id": "text-be6c4233-0004",
+    "next_chunk_id": "text-be6c4233-0006",
+    "related_chunk_ids": [],
+    "parser_version": "1.0.0",
+    "extraction_method": "live_text",
+    "is_ocr": false,
+    "ocr_confidence": null,
+    "contains_code": false,
+    "code_languages": []
+  },
+  {
+    "chunk_id": "text-be6c4233-0006",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "text",
+    "chunk_index": 6,
+    "page_start": 4,
+    "page_end": 4,
+    "book_page_start": 4,
+    "book_page_end": 4,
+    "bbox": [
+      [
+        53.28,
+        318.19,
+        143.28,
+        340.76
+      ],
+      [
+        53.28,
+        348.84,
+        396.65,
+        359.26
+      ],
+      [
+        62.73,
+        371.34,
+        313.95,
+        381.76
+      ],
+      [
+        62.73,
+        384.84,
+        323.44,
+        395.26
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 4,
+        "book_page": 4,
+        "bbox": [
+          53.28,
+          318.19,
+          143.28,
+          340.76
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 4,
+        "book_page": 4,
+        "bbox": [
+          53.28,
+          348.84,
+          396.65,
+          359.26
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 4,
+        "book_page": 4,
+        "bbox": [
+          62.73,
+          371.34,
+          313.95,
+          381.76
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 4,
+        "book_page": 4,
+        "bbox": [
+          62.73,
+          384.84,
+          323.44,
+          395.26
+        ],
+        "kind": "list_item"
+      }
+    ],
+    "heading_path": [
+      "话筒固定"
+    ],
+    "content": "话筒固定\n\n使用随附的话筒地面支架或立架来固定。如需了解安装选项，请访问 www.shure.com：\n\n• 如需减少对不必要低频机械振动的拾取，请使用减震固定架。\n• 对于立体声应用，使用可选的 Shure A27M 立体声话筒转接器。",
+    "embedding_text": "话筒固定\n话筒固定\n\n使用随附的话筒地面支架或立架来固定。如需了解安装选项，请访问 www.shure.com：\n\n• 如需减少对不必要低频机械振动的拾取，请使用减震固定架。\n• 对于立体声应用，使用可选的 Shure A27M 立体声话筒转接器。",
+    "token_count": 88,
+    "content_hash": "80755929cd3460990f0f74c128899f22964f31abaf9add5f3cc99bb0ac314344",
+    "prev_chunk_id": "text-be6c4233-0005",
+    "next_chunk_id": "text-be6c4233-0007",
+    "related_chunk_ids": [],
+    "parser_version": "1.0.0",
+    "extraction_method": "live_text",
+    "is_ocr": false,
+    "ocr_confidence": null,
+    "contains_code": false,
+    "code_languages": []
+  },
+  {
+    "chunk_id": "text-be6c4233-0007",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "text",
+    "chunk_index": 7,
+    "page_start": 4,
+    "page_end": 5,
+    "book_page_start": 4,
+    "book_page_end": 5,
+    "bbox": [
+      [
+        53.28,
+        435.94,
+        188.28,
+        458.51
+      ],
+      [
+        53.28,
+        466.59,
+        484.2,
+        477.01
+      ],
+      [
+        53.28,
+        492.09,
+        259.2,
+        502.51
+      ],
+      [
+        53.28,
+        529.59,
+        554.14,
+        553.51
+      ],
+      [
+        53.28,
+        577.59,
+        552.93,
+        588.01
+      ],
+      [
+        184.33,
+        66.75,
+        407.46,
+        244.5
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 4,
+        "book_page": 4,
+        "bbox": [
+          53.28,
+          435.94,
+          188.28,
+          458.51
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 4,
+        "book_page": 4,
+        "bbox": [
+          53.28,
+          466.59,
+          484.2,
+          477.01
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 4,
+        "book_page": 4,
+        "bbox": [
+          53.28,
+          492.09,
+          259.2,
+          502.51
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 4,
+        "book_page": 4,
+        "bbox": [
+          53.28,
+          529.59,
+          554.14,
+          553.51
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 4,
+        "book_page": 4,
+        "bbox": [
+          53.28,
+          577.59,
+          552.93,
+          588.01
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 5,
+        "book_page": 5,
+        "bbox": [
+          184.33,
+          66.75,
+          407.46,
+          244.5
+        ],
+        "kind": "placeholder_image"
+      }
+    ],
+    "heading_path": [
+      "选择低频响应"
+    ],
+    "content": "选择低频响应\n\n话筒背面的三档开关可供使用者调节低频响应。使用可切换式低切滤波器可以降低背景噪声并抵消近讲效应。\n\n平坦响应：可在大多数应用场合提供最自然的声音。\n\n低频滤波：可提供 80 赫兹下，每倍频程 18 dB 的频率截止。有助于降低加热装置或空调系统发出的低频室内噪声和地板震动引起的噪声。还可以使用该设置补偿近讲效应，或减少可能导致乐器声低沉或浑浊的低频。\n\n低频滚降。可提供 115 赫兹下每倍频程 6 dB 的低频滚降。可以用它来补偿近讲效应，或减少使乐器声变得低沉或浑浊的低频。\n[图: image-be6c4233-0008]",
+    "embedding_text": "选择低频响应\n选择低频响应\n\n话筒背面的三档开关可供使用者调节低频响应。使用可切换式低切滤波器可以降低背景噪声并抵消近讲效应。\n\n平坦响应：可在大多数应用场合提供最自然的声音。\n\n低频滤波：可提供 80 赫兹下，每倍频程 18 dB 的频率截止。有助于降低加热装置或空调系统发出的低频室内噪声和地板震动引起的噪声。还可以使用该设置补偿近讲效应，或减少可能导致乐器声低沉或浑浊的低频。\n\n低频滚降。可提供 115 赫兹下每倍频程 6 dB 的低频滚降。可以用它来补偿近讲效应，或减少使乐器声变得低沉或浑浊的低频。\n[图: image-be6c4233-0008]",
+    "token_count": 202,
+    "content_hash": "02269113e102cd7b3ccc9d6cff35996288c2009a1c7b5250a6bbc3475b0e9e0d",
+    "prev_chunk_id": "text-be6c4233-0006",
+    "next_chunk_id": "image-be6c4233-0008",
+    "related_chunk_ids": [
+      "image-be6c4233-0008"
+    ],
+    "parser_version": "1.0.0",
+    "extraction_method": "live_text",
+    "is_ocr": false,
+    "ocr_confidence": null,
+    "contains_code": false,
+    "code_languages": []
+  },
+  {
+    "chunk_id": "text-be6c4233-0009",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "text",
+    "chunk_index": 9,
+    "page_start": 5,
+    "page_end": 5,
+    "book_page_start": 5,
+    "book_page_end": 5,
+    "bbox": [
+      [
+        53.28,
+        297.94,
+        143.28,
+        320.51
+      ],
+      [
+        53.28,
+        328.59,
+        484.2,
+        339.01
+      ],
+      [
+        53.28,
+        345.84,
+        203.71,
+        356.26
+      ],
+      [
+        53.28,
+        363.09,
+        273.43,
+        373.51
+      ],
+      [
+        53.28,
+        380.34,
+        395.34,
+        390.76
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 5,
+        "book_page": 5,
+        "bbox": [
+          53.28,
+          297.94,
+          143.28,
+          320.51
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 5,
+        "book_page": 5,
+        "bbox": [
+          53.28,
+          328.59,
+          484.2,
+          339.01
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 5,
+        "book_page": 5,
+        "bbox": [
+          53.28,
+          345.84,
+          203.71,
+          356.26
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 5,
+        "book_page": 5,
+        "bbox": [
+          53.28,
+          363.09,
+          273.43,
+          373.51
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 5,
+        "book_page": 5,
+        "bbox": [
+          53.28,
+          380.34,
+          395.34,
+          390.76
+        ],
+        "kind": "paragraph"
+      }
+    ],
+    "heading_path": [
+      "设置衰减"
+    ],
+    "content": "设置衰减\n\n衰减开关可以在不改变频率响应情况下降低信号电平。这样可以防止音量极高的声音导致话筒发生过载失真。\n\n0 dB 适用于“安静”到“正常”音量级别。\n\n−15 dB 适用于鼓、号角或吉他音箱等音量极高的音源。\n\n−25 dB 适用于从近讲效应（小于 10 厘米）到鼓、号角或吉他音箱等音量极高的音源。",
+    "embedding_text": "设置衰减\n设置衰减\n\n衰减开关可以在不改变频率响应情况下降低信号电平。这样可以防止音量极高的声音导致话筒发生过载失真。\n\n0 dB 适用于“安静”到“正常”音量级别。\n\n−15 dB 适用于鼓、号角或吉他音箱等音量极高的音源。\n\n−25 dB 适用于从近讲效应（小于 10 厘米）到鼓、号角或吉他音箱等音量极高的音源。",
+    "token_count": 115,
+    "content_hash": "896e13103be930eeda8965f90d4d3c579195477964d14744edd67d664e930632",
+    "prev_chunk_id": "image-be6c4233-0008",
+    "next_chunk_id": "text-be6c4233-0010",
+    "related_chunk_ids": [],
+    "parser_version": "1.0.0",
+    "extraction_method": "live_text",
+    "is_ocr": false,
+    "ocr_confidence": null,
+    "contains_code": false,
+    "code_languages": []
+  },
+  {
+    "chunk_id": "text-be6c4233-0010",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "text",
+    "chunk_index": 10,
+    "page_start": 5,
+    "page_end": 5,
+    "book_page_start": 5,
+    "book_page_end": 5,
+    "bbox": [
+      [
+        53.28,
+        431.44,
+        143.28,
+        454.01
+      ],
+      [
+        53.28,
+        462.09,
+        546.66,
+        486.01
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 5,
+        "book_page": 5,
+        "bbox": [
+          53.28,
+          431.44,
+          143.28,
+          454.01
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 5,
+        "book_page": 5,
+        "bbox": [
+          53.28,
+          462.09,
+          546.66,
+          486.01
+        ],
+        "kind": "paragraph"
+      }
+    ],
+    "heading_path": [
+      "负载阻抗"
+    ],
+    "content": "负载阻抗\n\n高输入声压级能力，输出限幅电平，以及随话筒前置放大器输入负载阻抗而变化的动态范围。舒尔推荐的最小输入负载阻抗为 1000 欧姆。大多数现代话筒前置放大器均符合此要求。更高的阻抗具有可满足这些技术参数的更好性能。",
+    "embedding_text": "负载阻抗\n负载阻抗\n\n高输入声压级能力，输出限幅电平，以及随话筒前置放大器输入负载阻抗而变化的动态范围。舒尔推荐的最小输入负载阻抗为 1000 欧姆。大多数现代话筒前置放大器均符合此要求。更高的阻抗具有可满足这些技术参数的更好性能。",
+    "token_count": 86,
+    "content_hash": "783da1a4771d981ff1fcfca3e0f78e94465723dd8ec337a8c349a6f650dbaa8e",
+    "prev_chunk_id": "text-be6c4233-0009",
+    "next_chunk_id": "text-be6c4233-0011",
+    "related_chunk_ids": [],
+    "parser_version": "1.0.0",
+    "extraction_method": "live_text",
+    "is_ocr": false,
+    "ocr_confidence": null,
+    "contains_code": false,
+    "code_languages": []
+  },
+  {
+    "chunk_id": "text-be6c4233-0011",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "text",
+    "chunk_index": 11,
+    "page_start": 5,
+    "page_end": 6,
+    "book_page_start": 5,
+    "book_page_end": 6,
+    "bbox": [
+      [
+        53.28,
+        526.69,
+        233.28,
+        549.26
+      ],
+      [
+        53.28,
+        557.34,
+        556.65,
+        581.26
+      ],
+      [
+        53.28,
+        279.0,
+        89.28,
+        297.05
+      ],
+      [
+        183.69,
+        66.75,
+        408.09,
+        247.5
+      ],
+      [
+        69.63,
+        305.64,
+        190.2,
+        316.06
+      ],
+      [
+        69.63,
+        319.14,
+        286.19,
+        329.56
+      ],
+      [
+        69.63,
+        332.64,
+        393.65,
+        343.06
+      ],
+      [
+        183.69,
+        366.3,
+        408.09,
+        523.05
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 5,
+        "book_page": 5,
+        "bbox": [
+          53.28,
+          526.69,
+          233.28,
+          549.26
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 5,
+        "book_page": 5,
+        "bbox": [
+          53.28,
+          557.34,
+          556.65,
+          581.26
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 6,
+        "book_page": 6,
+        "bbox": [
+          53.28,
+          279.0,
+          89.28,
+          297.05
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 6,
+        "book_page": 6,
+        "bbox": [
+          183.69,
+          66.75,
+          408.09,
+          247.5
+        ],
+        "kind": "placeholder_image"
+      },
+      {
+        "page": 6,
+        "book_page": 6,
+        "bbox": [
+          69.63,
+          305.64,
+          190.2,
+          316.06
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 6,
+        "book_page": 6,
+        "bbox": [
+          69.63,
+          319.14,
+          286.19,
+          329.56
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 6,
+        "book_page": 6,
+        "bbox": [
+          69.63,
+          332.64,
+          393.65,
+          343.06
+        ],
+        "kind": "list_item"
+      },
+      {
+        "page": 6,
+        "book_page": 6,
+        "bbox": [
+          183.69,
+          366.3,
+          408.09,
+          523.05
+        ],
+        "kind": "placeholder_image"
+      }
+    ],
+    "heading_path": [
+      "立体声配对话筒夹"
+    ],
+    "content": "立体声配对话筒夹\n\n立体声话筒可以拾取布置在立体空间结构中的音源，适用于播音、录音或扩声应用。舒尔 A27M 可以将两支话筒固定在同一个话筒夹上，话筒之间的分离角度和垂直距离可以灵活调整，以实现在狭小的空间内灵活布置立体声话筒。\n\n安装\n[图: image-be6c4233-0012]\n\n1. 如图所示，调节垂直间隔。\n2. 安装在话筒夹上，并使用 5/8 英寸-27 螺纹话筒夹。\n3. 使用滚花把手调节话筒角度。使用把手顶部的 45 度参考标记，设置所需角度。\n[图: image-be6c4233-0013]",
+    "embedding_text": "立体声配对话筒夹\n立体声配对话筒夹\n\n立体声话筒可以拾取布置在立体空间结构中的音源，适用于播音、录音或扩声应用。舒尔 A27M 可以将两支话筒固定在同一个话筒夹上，话筒之间的分离角度和垂直距离可以灵活调整，以实现在狭小的空间内灵活布置立体声话筒。\n\n安装\n[图: image-be6c4233-0012]\n\n1. 如图所示，调节垂直间隔。\n2. 安装在话筒夹上，并使用 5/8 英寸-27 螺纹话筒夹。\n3. 使用滚花把手调节话筒角度。使用把手顶部的 45 度参考标记，设置所需角度。\n[图: image-be6c4233-0013]",
+    "token_count": 187,
+    "content_hash": "175450d6abe9f918a50916d780cfef3d5ce4ceb6444c3cfd77c1445348aca000",
+    "prev_chunk_id": "text-be6c4233-0010",
+    "next_chunk_id": "image-be6c4233-0012",
+    "related_chunk_ids": [
+      "image-be6c4233-0012",
+      "image-be6c4233-0013"
+    ],
+    "parser_version": "1.0.0",
+    "extraction_method": "live_text",
+    "is_ocr": false,
+    "ocr_confidence": null,
+    "contains_code": false,
+    "code_languages": []
+  },
+  {
+    "chunk_id": "text-be6c4233-0014",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "text",
+    "chunk_index": 14,
+    "page_start": 6,
+    "page_end": 6,
+    "book_page_start": 6,
+    "book_page_end": 6,
+    "bbox": [
+      [
+        53.28,
+        576.49,
+        210.78,
+        599.05
+      ],
+      [
+        53.28,
+        607.14,
+        552.11,
+        631.06
+      ],
+      [
+        152.45,
+        649.05,
+        439.33,
+        727.8
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 6,
+        "book_page": 6,
+        "bbox": [
+          53.28,
+          576.49,
+          210.78,
+          599.05
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 6,
+        "book_page": 6,
+        "bbox": [
+          53.28,
+          607.14,
+          552.11,
+          631.06
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 6,
+        "book_page": 6,
+        "bbox": [
+          152.45,
+          649.05,
+          439.33,
+          727.8
+        ],
+        "kind": "placeholder_image"
+      }
+    ],
+    "heading_path": [
+      "立体声录音技术"
+    ],
+    "content": "立体声录音技术\n\n下表显示了最常用的立体声技术。您应注意，话筒的使用技巧与个人的品味和喜好相关，没有一个绝对“正确”的话筒放置位置。有关详细信息，可在 www.shure.com (www.shure.com/stereo-tech) 搜索“Stereo Techniques（立体声技巧）”。\n[图: image-be6c4233-0015]",
+    "embedding_text": "立体声录音技术\n立体声录音技术\n\n下表显示了最常用的立体声技术。您应注意，话筒的使用技巧与个人的品味和喜好相关，没有一个绝对“正确”的话筒放置位置。有关详细信息，可在 www.shure.com (www.shure.com/stereo-tech) 搜索“Stereo Techniques（立体声技巧）”。\n[图: image-be6c4233-0015]",
+    "token_count": 106,
+    "content_hash": "d35c7eb5254ed368a08a17a8393fbd9436bd09d2e4fd6ba33a46459aae4e5474",
+    "prev_chunk_id": "image-be6c4233-0013",
+    "next_chunk_id": "image-be6c4233-0015",
+    "related_chunk_ids": [
+      "image-be6c4233-0015"
+    ],
+    "parser_version": "1.0.0",
+    "extraction_method": "live_text",
+    "is_ocr": false,
+    "ocr_confidence": null,
+    "contains_code": false,
+    "code_languages": []
+  },
+  {
+    "chunk_id": "text-be6c4233-0016",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "text",
+    "chunk_index": 16,
+    "page_start": 7,
+    "page_end": 9,
+    "book_page_start": 7,
+    "book_page_end": 9,
+    "bbox": [
+      [
+        53.28,
+        113.5,
+        113.28,
+        125.54
+      ],
+      [
+        60.78,
+        129.94,
+        123.78,
+        140.47
+      ],
+      [
+        53.28,
+        157.45,
+        113.28,
+        169.49
+      ],
+      [
+        60.78,
+        173.89,
+        113.28,
+        184.42
+      ],
+      [
+        53.28,
+        201.4,
+        101.28,
+        213.44
+      ],
+      [
+        60.78,
+        217.72,
+        144.78,
+        228.37
+      ],
+      [
+        53.28,
+        245.35,
+        101.28,
+        257.39
+      ],
+      [
+        60.78,
+        261.67,
+        89.05,
+        272.17
+      ],
+      [
+        53.28,
+        289.3,
+        89.28,
+        301.34
+      ],
+      [
+        52.8,
+        303.14,
+        139.06,
+        310.77
+      ],
+      [
+        60.78,
+        317.62,
+        194.91,
+        328.27
+      ],
+      [
+        53.28,
+        345.25,
+        113.28,
+        357.29
+      ],
+      [
+        53.28,
+        359.09,
+        122.82,
+        366.71
+      ],
+      [
+        53.28,
+        368.7,
+        558.72,
+        508.95
+      ],
+      [
+        53.28,
+        515.24,
+        100.45,
+        527.99
+      ],
+      [
+        60.78,
+        532.27,
+        88.2,
+        542.77
+      ],
+      [
+        53.28,
+        559.9,
+        101.28,
+        571.94
+      ],
+      [
+        53.28,
+        573.74,
+        85.75,
+        581.36
+      ],
+      [
+        53.28,
+        583.35,
+        558.72,
+        653.85
+      ],
+      [
+        53.28,
+        660.85,
+        101.28,
+        672.89
+      ],
+      [
+        53.28,
+        674.69,
+        155.62,
+        682.32
+      ],
+      [
+        53.28,
+        684.3,
+        558.72,
+        754.8
+      ],
+      [
+        53.28,
+        58.75,
+        89.28,
+        70.79
+      ],
+      [
+        52.8,
+        72.59,
+        137.84,
+        80.21
+      ],
+      [
+        60.78,
+        87.07,
+        127.86,
+        97.72
+      ],
+      [
+        53.28,
+        114.7,
+        101.28,
+        126.74
+      ],
+      [
+        53.28,
+        128.54,
+        126.48,
+        136.17
+      ],
+      [
+        60.78,
+        143.02,
+        93.95,
+        153.52
+      ],
+      [
+        53.28,
+        170.65,
+        101.28,
+        182.69
+      ],
+      [
+        60.78,
+        186.97,
+        133.06,
+        197.47
+      ],
+      [
+        53.28,
+        214.6,
+        125.28,
+        226.64
+      ],
+      [
+        60.78,
+        229.41,
+        395.3,
+        241.57
+      ],
+      [
+        53.28,
+        258.55,
+        101.28,
+        270.59
+      ],
+      [
+        60.78,
+        273.36,
+        236.83,
+        285.52
+      ],
+      [
+        53.28,
+        302.5,
+        77.28,
+        314.54
+      ],
+      [
+        60.78,
+        318.82,
+        325.59,
+        329.47
+      ],
+      [
+        53.28,
+        346.45,
+        101.28,
+        358.49
+      ],
+      [
+        60.78,
+        362.77,
+        233.8,
+        373.42
+      ],
+      [
+        60.78,
+        389.02,
+        131.33,
+        399.67
+      ],
+      [
+        53.28,
+        416.65,
+        77.28,
+        428.69
+      ],
+      [
+        60.78,
+        432.97,
+        143.01,
+        443.62
+      ],
+      [
+        60.78,
+        459.22,
+        153.19,
+        469.72
+      ],
+      [
+        60.78,
+        483.96,
+        438.67,
+        496.12
+      ],
+      [
+        60.78,
+        511.72,
+        364.66,
+        522.37
+      ],
+      [
+        60.78,
+        536.46,
+        550.67,
+        564.37
+      ],
+      [
+        191.02,
+        589.35,
+        400.76,
+        716.85
+      ],
+      [
+        182.73,
+        66.75,
+        409.04,
+        204.75
+      ],
+      [
+        177.63,
+        267.75,
+        414.14,
+        357.75
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          53.28,
+          113.5,
+          113.28,
+          125.54
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          60.78,
+          129.94,
+          123.78,
+          140.47
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          53.28,
+          157.45,
+          113.28,
+          169.49
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          60.78,
+          173.89,
+          113.28,
+          184.42
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          53.28,
+          201.4,
+          101.28,
+          213.44
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          60.78,
+          217.72,
+          144.78,
+          228.37
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          53.28,
+          245.35,
+          101.28,
+          257.39
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          60.78,
+          261.67,
+          89.05,
+          272.17
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          53.28,
+          289.3,
+          89.28,
+          301.34
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          52.8,
+          303.14,
+          139.06,
+          310.77
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          60.78,
+          317.62,
+          194.91,
+          328.27
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          53.28,
+          345.25,
+          113.28,
+          357.29
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          53.28,
+          359.09,
+          122.82,
+          366.71
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          53.28,
+          368.7,
+          558.72,
+          508.95
+        ],
+        "kind": "placeholder_table"
+      },
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          53.28,
+          515.24,
+          100.45,
+          527.99
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          60.78,
+          532.27,
+          88.2,
+          542.77
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          53.28,
+          559.9,
+          101.28,
+          571.94
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          53.28,
+          573.74,
+          85.75,
+          581.36
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          53.28,
+          583.35,
+          558.72,
+          653.85
+        ],
+        "kind": "placeholder_table"
+      },
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          53.28,
+          660.85,
+          101.28,
+          672.89
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          53.28,
+          674.69,
+          155.62,
+          682.32
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          53.28,
+          684.3,
+          558.72,
+          754.8
+        ],
+        "kind": "placeholder_table"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          53.28,
+          58.75,
+          89.28,
+          70.79
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          52.8,
+          72.59,
+          137.84,
+          80.21
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          60.78,
+          87.07,
+          127.86,
+          97.72
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          53.28,
+          114.7,
+          101.28,
+          126.74
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          53.28,
+          128.54,
+          126.48,
+          136.17
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          60.78,
+          143.02,
+          93.95,
+          153.52
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          53.28,
+          170.65,
+          101.28,
+          182.69
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          60.78,
+          186.97,
+          133.06,
+          197.47
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          53.28,
+          214.6,
+          125.28,
+          226.64
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          60.78,
+          229.41,
+          395.3,
+          241.57
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          53.28,
+          258.55,
+          101.28,
+          270.59
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          60.78,
+          273.36,
+          236.83,
+          285.52
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          53.28,
+          302.5,
+          77.28,
+          314.54
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          60.78,
+          318.82,
+          325.59,
+          329.47
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          53.28,
+          346.45,
+          101.28,
+          358.49
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          60.78,
+          362.77,
+          233.8,
+          373.42
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          60.78,
+          389.02,
+          131.33,
+          399.67
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          53.28,
+          416.65,
+          77.28,
+          428.69
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          60.78,
+          432.97,
+          143.01,
+          443.62
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          60.78,
+          459.22,
+          153.19,
+          469.72
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          60.78,
+          483.96,
+          438.67,
+          496.12
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          60.78,
+          511.72,
+          364.66,
+          522.37
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          60.78,
+          536.46,
+          550.67,
+          564.37
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          191.02,
+          589.35,
+          400.76,
+          716.85
+        ],
+        "kind": "placeholder_image"
+      },
+      {
+        "page": 9,
+        "book_page": 9,
+        "bbox": [
+          182.73,
+          66.75,
+          409.04,
+          204.75
+        ],
+        "kind": "placeholder_image"
+      },
+      {
+        "page": 9,
+        "book_page": 9,
+        "bbox": [
+          177.63,
+          267.75,
+          414.14,
+          357.75
+        ],
+        "kind": "placeholder_image"
+      }
+    ],
+    "heading_path": [
+      "规格"
+    ],
+    "content": "话筒头类型\n\n驻极体电容器\n\n指向性形状\n\n心形指向性\n\n频率响应\n\n20 到 20,000 赫兹\n\n输出阻抗\n\n150 Ω\n\n灵敏度\n\n开路电压, @ 1 千赫, 典型\n\n–37 分贝伏/帕[1] (14.1 毫伏)\n\n最大声压级\n\n1% THD 下 1 千赫[2]\n[表: table-be6c4233-0017]\n\n信噪比[3]\n\n80 dB\n\n动态范围\n\n@ 1 千赫\n[表: table-be6c4233-0018]\n\n削波电平\n\n20 赫兹 到 20 千赫茲, 1% THD\n[表: table-be6c4233-0019]\n\n自噪声\n\n等同声压级, A-加权, 典型\n\n14 分贝声压级\n\n共模抑制\n\n10 到 100,000 千赫茲\n\n≥50 dB\n\n衰减开关\n\n0 , -15 , -25 dB\n\n低频滤波开关\n\n平直的，低于 115 赫兹时 –6 分贝/倍频，或低于 80 赫兹时–18 分贝/倍频\n\n接头插头\n\n三针脚专业音频 (XLR)，插头，平衡式\n\n极性\n\n震膜上的正压力能够在针脚 2 上产生相对针脚 3 的正电压\n\n电源要求\n\n11–52 V DC[4] 幻像电源 (IEC-61938)\n\n4.7 mA, 最大值\n\n净重\n\n100 克 (3.5 盎司)\n\n[1] 1 Pa=94 dB SPL\n\n[2]在指定的声压级下，输入信号等于话筒头输出时话筒前置放大器的总谐波失真。\n\n[3]信噪比是 94 dB 声压级和自身噪声A权重同等声压级之间的差额\n\n[4]所有产品规格测量均为使用 48 伏直流幻像电源得出。话筒可在更低的电压下工作，但是动态余量和灵敏度会略微降低。\n[图: image-be6c4233-0020]\n[图: image-be6c4233-0021]\n[图: image-be6c4233-0022]",
+    "embedding_text": "规格\n话筒头类型\n\n驻极体电容器\n\n指向性形状\n\n心形指向性\n\n频率响应\n\n20 到 20,000 赫兹\n\n输出阻抗\n\n150 Ω\n\n灵敏度\n\n开路电压, @ 1 千赫, 典型\n\n–37 分贝伏/帕[1] (14.1 毫伏)\n\n最大声压级\n\n1% THD 下 1 千赫[2]\n[表: table-be6c4233-0017]\n\n信噪比[3]\n\n80 dB\n\n动态范围\n\n@ 1 千赫\n[表: table-be6c4233-0018]\n\n削波电平\n\n20 赫兹 到 20 千赫茲, 1% THD\n[表: table-be6c4233-0019]\n\n自噪声\n\n等同声压级, A-加权, 典型\n\n14 分贝声压级\n\n共模抑制\n\n10 到 100,000 千赫茲\n\n≥50 dB\n\n衰减开关\n\n0 , -15 , -25 dB\n\n低频滤波开关\n\n平直的，低于 115 赫兹时 –6 分贝/倍频，或低于 80 赫兹时–18 分贝/倍频\n\n接头插头\n\n三针脚专业音频 (XLR)，插头，平衡式\n\n极性\n\n震膜上的正压力能够在针脚 2 上产生相对针脚 3 的正电压\n\n电源要求\n\n11–52 V DC[4] 幻像电源 (IEC-61938)\n\n4.7 mA, 最大值\n\n净重\n\n100 克 (3.5 盎司)\n\n[1] 1 Pa=94 dB SPL\n\n[2]在指定的声压级下，输入信号等于话筒头输出时话筒前置放大器的总谐波失真。\n\n[3]信噪比是 94 dB 声压级和自身噪声A权重同等声压级之间的差额\n\n[4]所有产品规格测量均为使用 48 伏直流幻像电源得出。话筒可在更低的电压下工作，但是动态余量和灵敏度会略微降低。\n[图: image-be6c4233-0020]\n[图: image-be6c4233-0021]\n[图: image-be6c4233-0022]",
+    "token_count": 503,
+    "content_hash": "d64e253984626bca2bb8a6460e8c8cc71fc0a27c4a314af52dca9efeb8300f35",
+    "prev_chunk_id": "image-be6c4233-0015",
+    "next_chunk_id": "table-be6c4233-0017",
+    "related_chunk_ids": [
+      "table-be6c4233-0017",
+      "table-be6c4233-0018",
+      "table-be6c4233-0019",
+      "image-be6c4233-0020",
+      "image-be6c4233-0021",
+      "image-be6c4233-0022"
+    ],
+    "parser_version": "1.0.0",
+    "extraction_method": "live_text",
+    "is_ocr": false,
+    "ocr_confidence": null,
+    "contains_code": false,
+    "code_languages": []
+  },
+  {
+    "chunk_id": "text-be6c4233-0023",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "text",
+    "chunk_index": 23,
+    "page_start": 9,
+    "page_end": 9,
+    "book_page_start": 9,
+    "book_page_end": 9,
+    "bbox": [
+      [
+        53.28,
+        468.75,
+        143.28,
+        486.8
+      ],
+      [
+        53.28,
+        488.55,
+        558.72,
+        582.3
+      ],
+      [
+        53.28,
+        597.3,
+        143.28,
+        615.35
+      ],
+      [
+        53.28,
+        617.1,
+        558.72,
+        664.35
+      ],
+      [
+        53.28,
+        672.83,
+        166.53,
+        681.16
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 9,
+        "book_page": 9,
+        "bbox": [
+          53.28,
+          468.75,
+          143.28,
+          486.8
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 9,
+        "book_page": 9,
+        "bbox": [
+          53.28,
+          488.55,
+          558.72,
+          582.3
+        ],
+        "kind": "placeholder_table"
+      },
+      {
+        "page": 9,
+        "book_page": 9,
+        "bbox": [
+          53.28,
+          597.3,
+          143.28,
+          615.35
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 9,
+        "book_page": 9,
+        "bbox": [
+          53.28,
+          617.1,
+          558.72,
+          664.35
+        ],
+        "kind": "placeholder_table"
+      },
+      {
+        "page": 9,
+        "book_page": 9,
+        "bbox": [
+          53.28,
+          672.83,
+          166.53,
+          681.16
+        ],
+        "kind": "paragraph"
+      }
+    ],
+    "heading_path": [
+      "附件"
+    ],
+    "content": "提供的附件\n[表: table-be6c4233-0024]\n\n可选配附件\n[表: table-be6c4233-0025]\n\n注意：仅限于 KSM137/SL 立体声。",
+    "embedding_text": "附件\n提供的附件\n[表: table-be6c4233-0024]\n\n可选配附件\n[表: table-be6c4233-0025]\n\n注意：仅限于 KSM137/SL 立体声。",
+    "token_count": 52,
+    "content_hash": "14dd44d7c20faf5dc3a0d9c5e6b54aff13add831d1efb3eba115b955a13c51af",
+    "prev_chunk_id": "image-be6c4233-0022",
+    "next_chunk_id": "table-be6c4233-0024",
+    "related_chunk_ids": [
+      "table-be6c4233-0024",
+      "table-be6c4233-0025"
+    ],
+    "parser_version": "1.0.0",
+    "extraction_method": "live_text",
+    "is_ocr": false,
+    "ocr_confidence": null,
+    "contains_code": false,
+    "code_languages": []
+  },
+  {
+    "chunk_id": "text-be6c4233-0026",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "text",
+    "chunk_index": 26,
+    "page_start": 10,
+    "page_end": 10,
+    "book_page_start": 10,
+    "book_page_end": 10,
+    "bbox": [
+      [
+        53.28,
+        58.69,
+        98.28,
+        81.26
+      ],
+      [
+        53.28,
+        89.34,
+        321.68,
+        99.76
+      ],
+      [
+        53.28,
+        106.59,
+        341.73,
+        117.01
+      ],
+      [
+        53.28,
+        123.84,
+        177.66,
+        242.26
+      ],
+      [
+        53.28,
+        250.38,
+        560.62,
+        299.88
+      ],
+      [
+        53.28,
+        308.13,
+        196.73,
+        317.13
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 10,
+        "book_page": 10,
+        "bbox": [
+          53.28,
+          58.69,
+          98.28,
+          81.26
+        ],
+        "kind": "heading"
+      },
+      {
+        "page": 10,
+        "book_page": 10,
+        "bbox": [
+          53.28,
+          89.34,
+          321.68,
+          99.76
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 10,
+        "book_page": 10,
+        "bbox": [
+          53.28,
+          106.59,
+          341.73,
+          117.01
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 10,
+        "book_page": 10,
+        "bbox": [
+          53.28,
+          123.84,
+          177.66,
+          242.26
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 10,
+        "book_page": 10,
+        "bbox": [
+          53.28,
+          250.38,
+          560.62,
+          299.88
+        ],
+        "kind": "paragraph"
+      },
+      {
+        "page": 10,
+        "book_page": 10,
+        "bbox": [
+          53.28,
+          308.13,
+          196.73,
+          317.13
+        ],
+        "kind": "paragraph"
+      }
+    ],
+    "heading_path": [
+      "认证"
+    ],
+    "content": "认证\n\n本产品符合所有相关欧盟指令的基本要求，并且允许使用 CE 标志。\n\n可从以下地址获得“CE 符合性声明”：www.shure.com/europe/compliance\n\n授权的欧洲代表：\nShure Europe GmbH\n欧洲、中东、非洲总部\n部门：欧洲、中东、非洲审批部\nJakob-Dieffenbacher-Str.12\n75031 Eppingen, Germany\n电话：+49-7262-92 49 0\n传真：+49-7262-92 49 11 4\n电子邮件：info@shure.de\n\nTrademark Notices: The circular S logo, the stylized Shure logo, the word “Shure,” and “ShureLock” are registered trademarks of Shure Incorporated in the United States. “Popper Stopper” is a trademark of Shure Incorporated in the United States. “Mylar” is a registered trademark of E.I. DuPont de Nemours and Company in the United States. These marks may be registered in other jurisdictions.\n\nPatent Notice: Patent Des. 479, 837",
+    "embedding_text": "认证\n认证\n\n本产品符合所有相关欧盟指令的基本要求，并且允许使用 CE 标志。\n\n可从以下地址获得“CE 符合性声明”：www.shure.com/europe/compliance\n\n授权的欧洲代表：\nShure Europe GmbH\n欧洲、中东、非洲总部\n部门：欧洲、中东、非洲审批部\nJakob-Dieffenbacher-Str.12\n75031 Eppingen, Germany\n电话：+49-7262-92 49 0\n传真：+49-7262-92 49 11 4\n电子邮件：info@shure.de\n\nTrademark Notices: The circular S logo, the stylized Shure logo, the word “Shure,” and “ShureLock” are registered trademarks of Shure Incorporated in the United States. “Popper Stopper” is a trademark of Shure Incorporated in the United States. “Mylar” is a registered trademark of E.I. DuPont de Nemours and Company in the United States. These marks may be registered in other jurisdictions.\n\nPatent Notice: Patent Des. 479, 837",
+    "token_count": 243,
+    "content_hash": "db361d853d2d07a79f60752be6da629bd32c812a28a405271fec20eb4c3a9c4d",
+    "prev_chunk_id": "table-be6c4233-0025",
+    "next_chunk_id": null,
+    "related_chunk_ids": [],
+    "parser_version": "1.0.0",
+    "extraction_method": "live_text",
+    "is_ocr": false,
+    "ocr_confidence": null,
+    "contains_code": false,
+    "code_languages": []
+  }
+]

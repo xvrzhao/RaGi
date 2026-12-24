@@ -1,0 +1,396 @@
+[
+  {
+    "chunk_id": "image-be6c4233-0008",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "image",
+    "chunk_index": 8,
+    "page_start": 5,
+    "page_end": 5,
+    "book_page_start": 5,
+    "book_page_end": 5,
+    "bbox": [
+      [
+        184.33,
+        66.75,
+        407.46,
+        244.5
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 5,
+        "book_page": 5,
+        "bbox": [
+          184.33,
+          66.75,
+          407.46,
+          244.5
+        ],
+        "kind": "image"
+      }
+    ],
+    "heading_path": [
+      "选择低频响应"
+    ],
+    "content": "[图: image-be6c4233-0008]\n图内文字：+5\ndB\n-10\n2\n1000\n20\n50\n100\nHz\nFlat Response\nLow Frequency Cutoff\nLow Frequency Rolloff\n前文：低频滚降。可提供 115 赫兹下每倍频程 6 dB 的低频滚降。可以用它来补偿近讲效应，或减少使乐器声变得低沉或浑浊的低频。",
+    "embedding_text": "选择低频响应\n[图: image-be6c4233-0008]\n图内文字：+5\ndB\n-10\n2\n1000\n20\n50\n100\nHz\nFlat Response\nLow Frequency Cutoff\nLow Frequency Rolloff\n前文：低频滚降。可提供 115 赫兹下每倍频程 6 dB 的低频滚降。可以用它来补偿近讲效应，或减少使乐器声变得低沉或浑浊的低频。",
+    "token_count": 102,
+    "content_hash": "d929555b0f56ba14908d5b15f3b1d648f58cd2146c9fe7726163bda1d7097f23",
+    "prev_chunk_id": "text-be6c4233-0007",
+    "next_chunk_id": "text-be6c4233-0009",
+    "related_chunk_ids": [
+      "text-be6c4233-0007"
+    ],
+    "parser_version": "1.0.0",
+    "extraction_method": "embedded_image_plus_ocr_text",
+    "is_ocr": true,
+    "ocr_confidence": 0.7917,
+    "image_uri": "assets/images/image-be6c4233-0008.png",
+    "caption": "",
+    "context_before": "低频滚降。可提供 115 赫兹下每倍频程 6 dB 的低频滚降。可以用它来补偿近讲效应，或减少使乐器声变得低沉或浑浊的低频。",
+    "context_after": "",
+    "ocr_text": "+5\ndB\n-10\n2\n1000\n20\n50\n100\nHz\nFlat Response\nLow Frequency Cutoff\nLow Frequency Rolloff",
+    "source_xref": 116,
+    "width_px": 1000,
+    "height_px": 796
+  },
+  {
+    "chunk_id": "image-be6c4233-0012",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "image",
+    "chunk_index": 12,
+    "page_start": 6,
+    "page_end": 6,
+    "book_page_start": 6,
+    "book_page_end": 6,
+    "bbox": [
+      [
+        183.69,
+        66.75,
+        408.09,
+        247.5
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 6,
+        "book_page": 6,
+        "bbox": [
+          183.69,
+          66.75,
+          408.09,
+          247.5
+        ],
+        "kind": "image"
+      }
+    ],
+    "heading_path": [
+      "立体声配对话筒夹",
+      "安装"
+    ],
+    "content": "[图: image-be6c4233-0012]\n后文：1. 如图所示，调节垂直间隔。",
+    "embedding_text": "立体声配对话筒夹 > 安装\n[图: image-be6c4233-0012]\n后文：1. 如图所示，调节垂直间隔。",
+    "token_count": 39,
+    "content_hash": "640c75b1ef2b4d3896e8cfc15607d3d8ad70ee60d04fbd1afa9428d56184856d",
+    "prev_chunk_id": "text-be6c4233-0011",
+    "next_chunk_id": "image-be6c4233-0013",
+    "related_chunk_ids": [
+      "text-be6c4233-0011"
+    ],
+    "parser_version": "1.0.0",
+    "extraction_method": "embedded_image",
+    "is_ocr": false,
+    "ocr_confidence": null,
+    "image_uri": "assets/images/image-be6c4233-0012.png",
+    "caption": "",
+    "context_before": "",
+    "context_after": "1. 如图所示，调节垂直间隔。",
+    "ocr_text": "",
+    "source_xref": 121,
+    "width_px": 454,
+    "height_px": 365
+  },
+  {
+    "chunk_id": "image-be6c4233-0013",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "image",
+    "chunk_index": 13,
+    "page_start": 6,
+    "page_end": 6,
+    "book_page_start": 6,
+    "book_page_end": 6,
+    "bbox": [
+      [
+        183.69,
+        366.3,
+        408.09,
+        523.05
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 6,
+        "book_page": 6,
+        "bbox": [
+          183.69,
+          366.3,
+          408.09,
+          523.05
+        ],
+        "kind": "image"
+      }
+    ],
+    "heading_path": [
+      "立体声配对话筒夹",
+      "安装"
+    ],
+    "content": "[图: image-be6c4233-0013]\n图内文字：A27M\n前文：3. 使用滚花把手调节话筒角度。使用把手顶部的 45 度参考标记，设置所需角度。",
+    "embedding_text": "立体声配对话筒夹 > 安装\n[图: image-be6c4233-0013]\n图内文字：A27M\n前文：3. 使用滚花把手调节话筒角度。使用把手顶部的 45 度参考标记，设置所需角度。",
+    "token_count": 65,
+    "content_hash": "ae188d9165ceed87481824ebd507d4c47a8e6e70e7785a9575f8e10b41052e5d",
+    "prev_chunk_id": "image-be6c4233-0012",
+    "next_chunk_id": "text-be6c4233-0014",
+    "related_chunk_ids": [
+      "text-be6c4233-0011"
+    ],
+    "parser_version": "1.0.0",
+    "extraction_method": "embedded_image_plus_ocr_text",
+    "is_ocr": true,
+    "ocr_confidence": 1.0,
+    "image_uri": "assets/images/image-be6c4233-0013.png",
+    "caption": "",
+    "context_before": "3. 使用滚花把手调节话筒角度。使用把手顶部的 45 度参考标记，设置所需角度。",
+    "context_after": "",
+    "ocr_text": "A27M",
+    "source_xref": 122,
+    "width_px": 454,
+    "height_px": 317
+  },
+  {
+    "chunk_id": "image-be6c4233-0015",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "image",
+    "chunk_index": 15,
+    "page_start": 6,
+    "page_end": 6,
+    "book_page_start": 6,
+    "book_page_end": 6,
+    "bbox": [
+      [
+        152.45,
+        649.05,
+        439.33,
+        727.8
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 6,
+        "book_page": 6,
+        "bbox": [
+          152.45,
+          649.05,
+          439.33,
+          727.8
+        ],
+        "kind": "image"
+      }
+    ],
+    "heading_path": [
+      "立体声录音技术"
+    ],
+    "content": "[图: image-be6c4233-0015]\n图内文字：110°\n90°\n30 cm\n17cm\nA27M\n前文：下表显示了最常用的立体声技术。您应注意，话筒的使用技巧与个人的品味和喜好相关，没有一个绝对“正确”的话筒放置位置。有关详细信息，可在 www.shure.com (www.shure.com/stereo-tech) 搜索“Stereo Techniques（立体声技巧）”。",
+    "embedding_text": "立体声录音技术\n[图: image-be6c4233-0015]\n图内文字：110°\n90°\n30 cm\n17cm\nA27M\n前文：下表显示了最常用的立体声技术。您应注意，话筒的使用技巧与个人的品味和喜好相关，没有一个绝对“正确”的话筒放置位置。有关详细信息，可在 www.shure.com (www.shure.com/stereo-tech) 搜索“Stereo Techniques（立体声技巧）”。",
+    "token_count": 116,
+    "content_hash": "c83d5d74c8a202b95e3aa5807e0794ab5894bdda76258a694678026e1023fca8",
+    "prev_chunk_id": "text-be6c4233-0014",
+    "next_chunk_id": "text-be6c4233-0016",
+    "related_chunk_ids": [
+      "text-be6c4233-0014"
+    ],
+    "parser_version": "1.0.0",
+    "extraction_method": "embedded_image_plus_ocr_text",
+    "is_ocr": true,
+    "ocr_confidence": 0.6,
+    "image_uri": "assets/images/image-be6c4233-0015.png",
+    "caption": "",
+    "context_before": "下表显示了最常用的立体声技术。您应注意，话筒的使用技巧与个人的品味和喜好相关，没有一个绝对“正确”的话筒放置位置。有关详细信息，可在 www.shure.com (www.shure.com/stereo-tech) 搜索“Stereo Techniques（立体声技巧）”。",
+    "context_after": "",
+    "ocr_text": "110°\n90°\n30 cm\n17cm\nA27M",
+    "source_xref": 124,
+    "width_px": 1312,
+    "height_px": 360
+  },
+  {
+    "chunk_id": "image-be6c4233-0020",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "image",
+    "chunk_index": 20,
+    "page_start": 8,
+    "page_end": 8,
+    "book_page_start": 8,
+    "book_page_end": 8,
+    "bbox": [
+      [
+        191.02,
+        589.35,
+        400.76,
+        716.85
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 8,
+        "book_page": 8,
+        "bbox": [
+          191.02,
+          589.35,
+          400.76,
+          716.85
+        ],
+        "kind": "image"
+      }
+    ],
+    "heading_path": [
+      "规格"
+    ],
+    "content": "[图: image-be6c4233-0020]\n图题：典型频率响应\n图内文字：+20\n+10\n15 cm\ndB\n-10\n-20\n20\n100\n200\n10k\n20k\n50\n500\n2k\n5k\n1k\n- Hz\n前文：[4]所有产品规格测量均为使用 48 伏直流幻像电源得出。话筒可在更低的电压下工作，但是动态余量和灵敏度会略微降低。",
+    "embedding_text": "规格\n[图: image-be6c4233-0020]\n图题：典型频率响应\n图内文字：+20\n+10\n15 cm\ndB\n-10\n-20\n20\n100\n200\n10k\n20k\n50\n500\n2k\n5k\n1k\n- Hz\n前文：[4]所有产品规格测量均为使用 48 伏直流幻像电源得出。话筒可在更低的电压下工作，但是动态余量和灵敏度会略微降低。",
+    "token_count": 104,
+    "content_hash": "81ad4b2b8fe8cd90a7ffdbab979269fe6d44893cf5828a41adf56335747cda09",
+    "prev_chunk_id": "table-be6c4233-0019",
+    "next_chunk_id": "image-be6c4233-0021",
+    "related_chunk_ids": [
+      "text-be6c4233-0016"
+    ],
+    "parser_version": "1.0.0",
+    "extraction_method": "embedded_image_plus_ocr_text",
+    "is_ocr": true,
+    "ocr_confidence": 0.7941,
+    "image_uri": "assets/images/image-be6c4233-0020.png",
+    "caption": "典型频率响应",
+    "context_before": "[4]所有产品规格测量均为使用 48 伏直流幻像电源得出。话筒可在更低的电压下工作，但是动态余量和灵敏度会略微降低。",
+    "context_after": "",
+    "ocr_text": "+20\n+10\n15 cm\ndB\n-10\n-20\n20\n100\n200\n10k\n20k\n50\n500\n2k\n5k\n1k\n- Hz",
+    "source_xref": 138,
+    "width_px": 940,
+    "height_px": 572
+  },
+  {
+    "chunk_id": "image-be6c4233-0021",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "image",
+    "chunk_index": 21,
+    "page_start": 9,
+    "page_end": 9,
+    "book_page_start": 9,
+    "book_page_end": 9,
+    "bbox": [
+      [
+        182.73,
+        66.75,
+        409.04,
+        204.75
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 9,
+        "book_page": 9,
+        "bbox": [
+          182.73,
+          66.75,
+          409.04,
+          204.75
+        ],
+        "kind": "image"
+      }
+    ],
+    "heading_path": [
+      "规格"
+    ],
+    "content": "[图: image-be6c4233-0021]\n图题：典型指向性图案\n图内文字：1800\n1500\n1200\n900\n900 900\n900\n=20 dB\n-15 dB\n-10 dB\n600\n-5dB\n300\n00\n2500 Hz\n250 Hz\n6400 Hz -\n1000 Hz•\n10000 Hz\n前文：[4]所有产品规格测量均为使用 48 伏直流幻像电源得出。话筒可在更低的电压下工作，但是动态余量和灵敏度会略微降低。",
+    "embedding_text": "规格\n[图: image-be6c4233-0021]\n图题：典型指向性图案\n图内文字：1800\n1500\n1200\n900\n900 900\n900\n=20 dB\n-15 dB\n-10 dB\n600\n-5dB\n300\n00\n2500 Hz\n250 Hz\n6400 Hz -\n1000 Hz•\n10000 Hz\n前文：[4]所有产品规格测量均为使用 48 伏直流幻像电源得出。话筒可在更低的电压下工作，但是动态余量和灵敏度会略微降低。",
+    "token_count": 117,
+    "content_hash": "cee299b65933eeeb01f4a1e88cae79f95cd1a9f612258faab3315f6c07171748",
+    "prev_chunk_id": "image-be6c4233-0020",
+    "next_chunk_id": "image-be6c4233-0022",
+    "related_chunk_ids": [
+      "text-be6c4233-0016"
+    ],
+    "parser_version": "1.0.0",
+    "extraction_method": "embedded_image_plus_ocr_text",
+    "is_ocr": true,
+    "ocr_confidence": 0.5556,
+    "image_uri": "assets/images/image-be6c4233-0021.png",
+    "caption": "典型指向性图案",
+    "context_before": "[4]所有产品规格测量均为使用 48 伏直流幻像电源得出。话筒可在更低的电压下工作，但是动态余量和灵敏度会略微降低。",
+    "context_after": "",
+    "ocr_text": "1800\n1500\n1200\n900\n900 900\n900\n=20 dB\n-15 dB\n-10 dB\n600\n-5dB\n300\n00\n2500 Hz\n250 Hz\n6400 Hz -\n1000 Hz•\n10000 Hz",
+    "source_xref": 145,
+    "width_px": 1016,
+    "height_px": 620
+  },
+  {
+    "chunk_id": "image-be6c4233-0022",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "image",
+    "chunk_index": 22,
+    "page_start": 9,
+    "page_end": 9,
+    "book_page_start": 9,
+    "book_page_end": 9,
+    "bbox": [
+      [
+        177.63,
+        267.75,
+        414.14,
+        357.75
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 9,
+        "book_page": 9,
+        "bbox": [
+          177.63,
+          267.75,
+          414.14,
+          357.75
+        ],
+        "kind": "image"
+      }
+    ],
+    "heading_path": [
+      "规格"
+    ],
+    "content": "[图: image-be6c4233-0022]\n图题：整体尺寸\n图内文字：20mm\nAAA\n122 mm\n前文：[4]所有产品规格测量均为使用 48 伏直流幻像电源得出。话筒可在更低的电压下工作，但是动态余量和灵敏度会略微降低。",
+    "embedding_text": "规格\n[图: image-be6c4233-0022]\n图题：整体尺寸\n图内文字：20mm\nAAA\n122 mm\n前文：[4]所有产品规格测量均为使用 48 伏直流幻像电源得出。话筒可在更低的电压下工作，但是动态余量和灵敏度会略微降低。",
+    "token_count": 78,
+    "content_hash": "0a5c3a0c699a58d9bc93edcb0f3e83f94913a31a58b933e71e159c00fa4b12cb",
+    "prev_chunk_id": "image-be6c4233-0021",
+    "next_chunk_id": "text-be6c4233-0023",
+    "related_chunk_ids": [
+      "text-be6c4233-0016"
+    ],
+    "parser_version": "1.0.0",
+    "extraction_method": "embedded_image_plus_ocr_text",
+    "is_ocr": true,
+    "ocr_confidence": 0.5,
+    "image_uri": "assets/images/image-be6c4233-0022.png",
+    "caption": "整体尺寸",
+    "context_before": "[4]所有产品规格测量均为使用 48 伏直流幻像电源得出。话筒可在更低的电压下工作，但是动态余量和灵敏度会略微降低。",
+    "context_after": "",
+    "ocr_text": "20mm\nAAA\n122 mm",
+    "source_xref": 148,
+    "width_px": 1060,
+    "height_px": 404
+  }
+]

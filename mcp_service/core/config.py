@@ -36,13 +36,6 @@ class Settings(BaseSettings):
     RETRIEVAL_CANDIDATE_K: int | None = None
     RETRIEVAL_RRF_K: int = 60
 
-    # ---- 图片 ----
-    # 本地图片回退目录（按 {image_id}.png/.jpg/.jpeg/.webp 查找）
-    IMAGE_ASSET_DIR: str = "./examples/pdf-rag-chunker/rag_output/assets/images"
-    # 本地图片 builder 的根目录（用于解析 image_uri 相对路径）
-    IMAGE_BASE_DIR: str = "./examples/pdf-rag-chunker/rag_output"
-    IMAGE_SCORE_THRESHOLD: float | None = None
-
     # ---- 日志 ----
     LOG_DIR: str = "logs"
     LOG_FILE_NAME: str = "mcp.log"
@@ -59,14 +52,6 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.ENV == Environment.PRODUCTION
-
-    @property
-    def image_asset_path(self) -> Path:
-        return Path(self.IMAGE_ASSET_DIR).resolve()
-
-    @property
-    def image_base_path(self) -> Path:
-        return Path(self.IMAGE_BASE_DIR).resolve()
 
     @property
     def log_dir_path(self) -> Path:

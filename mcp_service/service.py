@@ -8,7 +8,6 @@ from mcp.types import CallToolResult
 
 from milvus import MilvusOperator
 from prompt_builder import (
-    build_local_image_content_builder,
     build_mcp_tool_result,
     complete_grouped_main_results_with_tables,
 )
@@ -27,9 +26,6 @@ class RetrievalService:
     def __init__(self, operator: MilvusOperator, settings: Settings) -> None:
         self.operator = operator
         self.settings = settings
-        self.image_content_builder = build_local_image_content_builder(
-            settings.image_base_path
-        )
 
     @staticmethod
     def _normalize_queries(queries: list[str]) -> list[str]:
@@ -63,26 +59,17 @@ class RetrievalService:
 
         main_groups = await complete_grouped_main_results_with_tables(
             main_groups,
-            self.operator.get_tables_by_ids,
+            self.operator.get_tables_by_chunk_ids,
         )
 
-        # 图片检索结果相关性并不好，暂时不进行图片的检索
-        # image_groups = await self.operator.image_hybrid_search(
-        #     query_list,
-        #     top_k=settings.RETRIEVAL_TOP_K,
-        #     candidate_k=settings.RETRIEVAL_CANDIDATE_K,
-        #     rrf_k=settings.RETRIEVAL_RRF_K,
-        # )
-
-        # 本次仅使用主集合检索结果；text 中的图片占位符通过本地图片回退加载。
-        result = await build_mcp_tool_result(
-            main_groups,
-            # image_groups,
-            [],
-            image_score_threshold=settings.IMAGE_SCORE_THRESHOLD,
-            image_content_builder=self.image_content_builder,
-            image_asset_dir=settings.image_asset_path,
+        image_groups = await self.operator.image_hybrid_search(
+            query_list,
+            top_k=settings.RETRIEVAL_TOP_K,
+            candidate_k=settings.RETRIEVAL_CANDIDATE_K,
+            rrf_k=settings.RETRIEVAL_RRF_K,
         )
+
+        result = await build_mcp_tool_result(main_groups, image_groups)
 
         sources = (result.structured_content or {}).get("sources", {})
         logger.info(

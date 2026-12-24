@@ -1,0 +1,791 @@
+{
+  "parser_version": "1.0.0",
+  "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+  "source_file": "KSM137-user-guide.pdf",
+  "configuration": {
+    "embedding_model": "BAAI/bge-m3",
+    "tokenizer": "BAAI/bge-m3",
+    "target_min_tokens": 500,
+    "target_max_tokens": 800,
+    "hard_max_tokens": 8192,
+    "min_chunk_tokens": 100,
+    "overlap_ratio": 0.1,
+    "image_render_scale": 4.5,
+    "table_render_scale": 3.0,
+    "parser_version": "1.0.0"
+  },
+  "counts": {
+    "text": 15,
+    "table": 5,
+    "image": 7,
+    "total": 27
+  },
+  "document_features": {
+    "page_count": 10,
+    "title": "KSM137",
+    "creator": "RealObjects PDFreactor(R) 10.0.10722.2, Serial No: 4363, Licensed for: Shure Incorporated",
+    "has_bookmarks": true,
+    "toc_entry_count": 38,
+    "text_layer": true,
+    "scanned_document": false,
+    "double_column": false,
+    "language": "zh-CN / en",
+    "tables_detected": 5,
+    "figures_detected": 7,
+    "filtered_inline_images": 3
+  },
+  "page_analysis": [
+    {
+      "pdf_page": 1,
+      "book_page": 1,
+      "role": "front_cover",
+      "excluded_reason": "front cover (non-content)",
+      "extraction": "excluded",
+      "live_text_chars": 0,
+      "line_accounting": {
+        "header_footer_lines": 0,
+        "body_lines": 0,
+        "table_lines": 0,
+        "caption_lines": 0
+      }
+    },
+    {
+      "pdf_page": 2,
+      "book_page": 2,
+      "role": "toc",
+      "excluded_reason": "table of contents (removed per spec)",
+      "extraction": "excluded",
+      "live_text_chars": 0,
+      "line_accounting": {
+        "header_footer_lines": 0,
+        "body_lines": 0,
+        "table_lines": 0,
+        "caption_lines": 0
+      }
+    },
+    {
+      "pdf_page": 3,
+      "book_page": 3,
+      "role": "content",
+      "extraction": "live_text",
+      "live_text_chars": 684,
+      "line_accounting": {
+        "header_footer_lines": 2,
+        "body_lines": 24,
+        "table_lines": 0,
+        "caption_lines": 0
+      },
+      "tables_detected": 0,
+      "figures_detected": 0,
+      "filtered_inline_images": 0
+    },
+    {
+      "pdf_page": 4,
+      "book_page": 4,
+      "role": "content",
+      "extraction": "live_text",
+      "live_text_chars": 681,
+      "line_accounting": {
+        "header_footer_lines": 2,
+        "body_lines": 20,
+        "table_lines": 0,
+        "caption_lines": 0
+      },
+      "tables_detected": 0,
+      "figures_detected": 0,
+      "filtered_inline_images": 3
+    },
+    {
+      "pdf_page": 5,
+      "book_page": 5,
+      "role": "content",
+      "extraction": "live_text",
+      "live_text_chars": 401,
+      "line_accounting": {
+        "header_footer_lines": 2,
+        "body_lines": 9,
+        "table_lines": 0,
+        "caption_lines": 0
+      },
+      "tables_detected": 0,
+      "figures_detected": 1,
+      "filtered_inline_images": 0
+    },
+    {
+      "pdf_page": 6,
+      "book_page": 6,
+      "role": "content",
+      "extraction": "live_text",
+      "live_text_chars": 264,
+      "line_accounting": {
+        "header_footer_lines": 2,
+        "body_lines": 6,
+        "table_lines": 0,
+        "caption_lines": 0
+      },
+      "tables_detected": 0,
+      "figures_detected": 3,
+      "filtered_inline_images": 0
+    },
+    {
+      "pdf_page": 7,
+      "book_page": 7,
+      "role": "content",
+      "extraction": "live_text",
+      "live_text_chars": 416,
+      "line_accounting": {
+        "header_footer_lines": 2,
+        "body_lines": 20,
+        "table_lines": 38,
+        "caption_lines": 0
+      },
+      "tables_detected": 3,
+      "figures_detected": 0,
+      "filtered_inline_images": 0
+    },
+    {
+      "pdf_page": 8,
+      "book_page": 8,
+      "role": "content",
+      "extraction": "live_text",
+      "live_text_chars": 443,
+      "line_accounting": {
+        "header_footer_lines": 2,
+        "body_lines": 23,
+        "table_lines": 0,
+        "caption_lines": 1
+      },
+      "tables_detected": 0,
+      "figures_detected": 1,
+      "filtered_inline_images": 0
+    },
+    {
+      "pdf_page": 9,
+      "book_page": 9,
+      "role": "content",
+      "extraction": "live_text",
+      "live_text_chars": 214,
+      "line_accounting": {
+        "header_footer_lines": 2,
+        "body_lines": 4,
+        "table_lines": 24,
+        "caption_lines": 2
+      },
+      "tables_detected": 2,
+      "figures_detected": 2,
+      "filtered_inline_images": 0
+    },
+    {
+      "pdf_page": 10,
+      "book_page": 10,
+      "role": "content",
+      "extraction": "live_text",
+      "live_text_chars": 710,
+      "line_accounting": {
+        "header_footer_lines": 2,
+        "body_lines": 6,
+        "table_lines": 0,
+        "caption_lines": 0
+      },
+      "tables_detected": 0,
+      "figures_detected": 0,
+      "filtered_inline_images": 0
+    }
+  ],
+  "token_distribution": {
+    "overall": {
+      "count": 27,
+      "min": 39,
+      "max": 503,
+      "mean": 132.1,
+      "median": 106,
+      "p90": 212.0,
+      "p95": 238.2,
+      "total": 3567,
+      "buckets": {
+        "0-99": 11,
+        "100-499": 15,
+        "500-800": 1
+      }
+    },
+    "text": {
+      "count": 15,
+      "min": 52,
+      "max": 503,
+      "mean": 152.0,
+      "median": 115,
+      "p90": 226.6,
+      "p95": 321.0,
+      "total": 2280,
+      "buckets": {
+        "0-99": 6,
+        "100-499": 8,
+        "500-800": 1
+      }
+    },
+    "table": {
+      "count": 5,
+      "min": 91,
+      "max": 227,
+      "mean": 133.2,
+      "median": 116,
+      "p90": 189.8,
+      "p95": 208.4,
+      "total": 666,
+      "buckets": {
+        "0-99": 2,
+        "100-499": 3
+      }
+    },
+    "image": {
+      "count": 7,
+      "min": 39,
+      "max": 117,
+      "mean": 88.7,
+      "median": 102,
+      "p90": 116.4,
+      "p95": 116.7,
+      "total": 621,
+      "buckets": {
+        "0-99": 3,
+        "100-499": 4
+      }
+    }
+  },
+  "overlap": {
+    "ratio": 0.1,
+    "chunks_with_overlap": []
+  },
+  "merged_chapters": [
+    {
+      "chapter": "立体声配对话筒夹",
+      "source_text_chunks": 2,
+      "merged_text_chunks": 1,
+      "groups_merged": 1
+    },
+    {
+      "chapter": "规格",
+      "source_text_chunks": 18,
+      "merged_text_chunks": 1,
+      "groups_merged": 1
+    },
+    {
+      "chapter": "附件",
+      "source_text_chunks": 2,
+      "merged_text_chunks": 1,
+      "groups_merged": 1
+    }
+  ],
+  "tables": [
+    {
+      "chunk_id": "table-be6c4233-0017",
+      "title": "最大声压级",
+      "caption": "最大声压级",
+      "page": 7,
+      "heading_path": [
+        "规格",
+        "最大声压级"
+      ],
+      "rows": 6,
+      "columns": [
+        "状态",
+        "负载",
+        "最大声压级"
+      ],
+      "has_printed_header": false,
+      "image_uri": "assets/tables/table-be6c4233-0017.png"
+    },
+    {
+      "chunk_id": "table-be6c4233-0018",
+      "title": "动态范围",
+      "caption": "动态范围",
+      "page": 7,
+      "heading_path": [
+        "规格",
+        "动态范围"
+      ],
+      "rows": 3,
+      "columns": [
+        "负载",
+        "动态范围"
+      ],
+      "has_printed_header": false,
+      "image_uri": "assets/tables/table-be6c4233-0018.png"
+    },
+    {
+      "chunk_id": "table-be6c4233-0019",
+      "title": "削波电平",
+      "caption": "削波电平",
+      "page": 7,
+      "heading_path": [
+        "规格",
+        "削波电平"
+      ],
+      "rows": 3,
+      "columns": [
+        "负载",
+        "削波电平"
+      ],
+      "has_printed_header": false,
+      "image_uri": "assets/tables/table-be6c4233-0019.png"
+    },
+    {
+      "chunk_id": "table-be6c4233-0024",
+      "title": "提供的附件",
+      "caption": "提供的附件",
+      "page": 9,
+      "heading_path": [
+        "附件",
+        "提供的附件"
+      ],
+      "rows": 4,
+      "columns": [
+        "附件",
+        "型号"
+      ],
+      "has_printed_header": false,
+      "image_uri": "assets/tables/table-be6c4233-0024.png"
+    },
+    {
+      "chunk_id": "table-be6c4233-0025",
+      "title": "可选配附件",
+      "caption": "可选配附件",
+      "page": 9,
+      "heading_path": [
+        "附件",
+        "可选配附件"
+      ],
+      "rows": 2,
+      "columns": [
+        "附件",
+        "型号"
+      ],
+      "has_printed_header": false,
+      "image_uri": "assets/tables/table-be6c4233-0025.png"
+    }
+  ],
+  "table_notes": [
+    {
+      "chunk_id": "table-be6c4233-0017",
+      "notes": [
+        "printed table has no header row; column labels come from the section heading/condition text"
+      ]
+    },
+    {
+      "chunk_id": "table-be6c4233-0018",
+      "notes": [
+        "printed table has no header row; column labels come from the section heading/condition text"
+      ]
+    },
+    {
+      "chunk_id": "table-be6c4233-0019",
+      "notes": [
+        "printed table has no header row; column labels come from the section heading/condition text"
+      ]
+    },
+    {
+      "chunk_id": "table-be6c4233-0024",
+      "notes": [
+        "printed table has no header row; column labels come from the section heading/condition text"
+      ]
+    },
+    {
+      "chunk_id": "table-be6c4233-0025",
+      "notes": [
+        "printed table has no header row; column labels come from the section heading/condition text"
+      ]
+    }
+  ],
+  "images": [
+    {
+      "chunk_id": "image-be6c4233-0008",
+      "caption": "",
+      "page": 5,
+      "heading_path": [
+        "选择低频响应"
+      ],
+      "image_uri": "assets/images/image-be6c4233-0008.png",
+      "source_xref": 116,
+      "width_px": 1000,
+      "height_px": 796,
+      "has_ocr_text": true,
+      "ocr_text_chars": 86
+    },
+    {
+      "chunk_id": "image-be6c4233-0012",
+      "caption": "",
+      "page": 6,
+      "heading_path": [
+        "立体声配对话筒夹",
+        "安装"
+      ],
+      "image_uri": "assets/images/image-be6c4233-0012.png",
+      "source_xref": 121,
+      "width_px": 454,
+      "height_px": 365,
+      "has_ocr_text": false,
+      "ocr_text_chars": 0
+    },
+    {
+      "chunk_id": "image-be6c4233-0013",
+      "caption": "",
+      "page": 6,
+      "heading_path": [
+        "立体声配对话筒夹",
+        "安装"
+      ],
+      "image_uri": "assets/images/image-be6c4233-0013.png",
+      "source_xref": 122,
+      "width_px": 454,
+      "height_px": 317,
+      "has_ocr_text": true,
+      "ocr_text_chars": 4
+    },
+    {
+      "chunk_id": "image-be6c4233-0015",
+      "caption": "",
+      "page": 6,
+      "heading_path": [
+        "立体声录音技术"
+      ],
+      "image_uri": "assets/images/image-be6c4233-0015.png",
+      "source_xref": 124,
+      "width_px": 1312,
+      "height_px": 360,
+      "has_ocr_text": true,
+      "ocr_text_chars": 24
+    },
+    {
+      "chunk_id": "image-be6c4233-0020",
+      "caption": "典型频率响应",
+      "page": 8,
+      "heading_path": [
+        "规格"
+      ],
+      "image_uri": "assets/images/image-be6c4233-0020.png",
+      "source_xref": 138,
+      "width_px": 940,
+      "height_px": 572,
+      "has_ocr_text": true,
+      "ocr_text_chars": 64
+    },
+    {
+      "chunk_id": "image-be6c4233-0021",
+      "caption": "典型指向性图案",
+      "page": 9,
+      "heading_path": [
+        "规格"
+      ],
+      "image_uri": "assets/images/image-be6c4233-0021.png",
+      "source_xref": 145,
+      "width_px": 1016,
+      "height_px": 620,
+      "has_ocr_text": true,
+      "ocr_text_chars": 110
+    },
+    {
+      "chunk_id": "image-be6c4233-0022",
+      "caption": "整体尺寸",
+      "page": 9,
+      "heading_path": [
+        "规格"
+      ],
+      "image_uri": "assets/images/image-be6c4233-0022.png",
+      "source_xref": 148,
+      "width_px": 1060,
+      "height_px": 404,
+      "has_ocr_text": true,
+      "ocr_text_chars": 15
+    }
+  ],
+  "code_summary": {
+    "contains_code_chunks": [],
+    "code_languages": []
+  },
+  "excluded_halves": [],
+  "excluded_pages": [
+    {
+      "page": 1,
+      "reason": "front cover (non-content)"
+    },
+    {
+      "page": 2,
+      "reason": "table of contents (removed per spec)"
+    }
+  ],
+  "excluded_margins": [
+    {
+      "page": 1,
+      "header_footer_lines": 0
+    },
+    {
+      "page": 2,
+      "header_footer_lines": 0
+    },
+    {
+      "page": 3,
+      "header_footer_lines": 2,
+      "removed_header_footer_text": [
+        "Shure Incorporated",
+        "3/10"
+      ]
+    },
+    {
+      "page": 4,
+      "header_footer_lines": 2,
+      "removed_header_footer_text": [
+        "Shure Incorporated",
+        "4/10"
+      ]
+    },
+    {
+      "page": 5,
+      "header_footer_lines": 2,
+      "removed_header_footer_text": [
+        "Shure Incorporated",
+        "5/10"
+      ]
+    },
+    {
+      "page": 6,
+      "header_footer_lines": 2,
+      "removed_header_footer_text": [
+        "Shure Incorporated",
+        "6/10"
+      ]
+    },
+    {
+      "page": 7,
+      "header_footer_lines": 2,
+      "removed_header_footer_text": [
+        "Shure Incorporated",
+        "7/10"
+      ]
+    },
+    {
+      "page": 8,
+      "header_footer_lines": 2,
+      "removed_header_footer_text": [
+        "Shure Incorporated",
+        "8/10"
+      ]
+    },
+    {
+      "page": 9,
+      "header_footer_lines": 2,
+      "removed_header_footer_text": [
+        "Shure Incorporated",
+        "9/10"
+      ]
+    },
+    {
+      "page": 10,
+      "header_footer_lines": 2,
+      "removed_header_footer_text": [
+        "Shure Incorporated",
+        "10/10"
+      ]
+    }
+  ],
+  "filtered_assets": [
+    {
+      "page": 4,
+      "xref": 106,
+      "bbox": [
+        53.28,
+        482.25,
+        80.28,
+        486.75
+      ],
+      "width_px": 36,
+      "height_px": 6,
+      "reason": "inline low-frequency switch response glyph (icon/decoration)"
+    },
+    {
+      "page": 4,
+      "xref": 108,
+      "bbox": [
+        53.28,
+        507.75,
+        82.53,
+        524.25
+      ],
+      "width_px": 39,
+      "height_px": 22,
+      "reason": "inline low-frequency switch response glyph (icon/decoration)"
+    },
+    {
+      "page": 4,
+      "xref": 110,
+      "bbox": [
+        53.28,
+        558.75,
+        87.78,
+        572.25
+      ],
+      "width_px": 46,
+      "height_px": 18,
+      "reason": "inline low-frequency switch response glyph (icon/decoration)"
+    }
+  ],
+  "ocr": {
+    "engine": "macos_vision",
+    "body_pages_ocrd": [],
+    "body_text_source": "live PDF text layer",
+    "figure_images_attempted": 7,
+    "figure_images_with_text": 6,
+    "languages": [
+      "zh-Hans",
+      "en-US"
+    ],
+    "note": "Vision OCR is only used to read text inside raster figures; body pages use live text."
+  },
+  "warnings": [
+    "Page 1 excluded: front cover (non-content).",
+    "Page 2 excluded: table of contents (removed per spec).",
+    "Page 6 stereo recording techniques are printed as a single raster table image without live text cells; treated as an image chunk (OCR text retained).",
+    "Footnotes and the three diagrams after the specification entries have no printed heading; assigned to the parent heading path ['规格'].",
+    "text chunk text-be6c4233-0002 below min_chunk_tokens (77 < 100); no same-chapter text neighbour (chapter boundary)",
+    "text chunk text-be6c4233-0003 below min_chunk_tokens (68 < 100); no same-chapter text neighbour (chapter boundary)",
+    "text chunk text-be6c4233-0005 below min_chunk_tokens (93 < 100); no same-chapter text neighbour (chapter boundary)",
+    "text chunk text-be6c4233-0006 below min_chunk_tokens (88 < 100); no same-chapter text neighbour (chapter boundary)",
+    "text chunk text-be6c4233-0010 below min_chunk_tokens (86 < 100); no same-chapter text neighbour (chapter boundary)",
+    "text chunk text-be6c4233-0023 below min_chunk_tokens (52 < 100); no same-chapter text neighbour (chapter boundary)"
+  ],
+  "validation": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "chunk_ids_unique",
+        "passed": true,
+        "detail": "27 chunks"
+      },
+      {
+        "name": "chunk_id_format_and_type_index",
+        "passed": true,
+        "detail": "bad=[]"
+      },
+      {
+        "name": "chunk_index_contiguous",
+        "passed": true,
+        "detail": "indices 0..26"
+      },
+      {
+        "name": "chunk_type_partition",
+        "passed": true,
+        "detail": "each output file contains only its chunk type"
+      },
+      {
+        "name": "required_fields_present",
+        "passed": true,
+        "detail": "missing=[]"
+      },
+      {
+        "name": "no_legacy_or_part_fields",
+        "passed": true,
+        "detail": "forbidden=[]"
+      },
+      {
+        "name": "no_chunk_over_hard_max",
+        "passed": true,
+        "detail": "hard_max=8192; over=[]"
+      },
+      {
+        "name": "token_count_matches_tokenizer",
+        "passed": true,
+        "detail": "mismatches=[]"
+      },
+      {
+        "name": "embedding_text_is_heading_path_plus_content",
+        "passed": true,
+        "detail": "mismatches=[]"
+      },
+      {
+        "name": "content_hash_matches",
+        "passed": true,
+        "detail": "mismatches=[]"
+      },
+      {
+        "name": "code_fences_balanced",
+        "passed": true,
+        "detail": "unbalanced=[]"
+      },
+      {
+        "name": "no_empty_content",
+        "passed": true,
+        "detail": "empty=[]"
+      },
+      {
+        "name": "prev_next_chain_consistent",
+        "passed": true,
+        "detail": "broken=[]"
+      },
+      {
+        "name": "related_chunk_ids_exist",
+        "passed": true,
+        "detail": "bad=[]"
+      },
+      {
+        "name": "media_self_markers_use_chunk_id",
+        "passed": true,
+        "detail": "bad=[]"
+      },
+      {
+        "name": "placeholders_and_related_ids_bidirectional",
+        "passed": true,
+        "detail": "problems=[]"
+      },
+      {
+        "name": "no_unresolved_placeholders",
+        "passed": true,
+        "detail": "leftover=[]"
+      },
+      {
+        "name": "assets_use_chunk_id_and_exist",
+        "passed": true,
+        "detail": "problems=[]"
+      },
+      {
+        "name": "table_structure_and_content",
+        "passed": true,
+        "detail": "problems=[]"
+      },
+      {
+        "name": "image_metadata_types",
+        "passed": true,
+        "detail": "problems=[]"
+      },
+      {
+        "name": "doc_id_source_parser_consistent",
+        "passed": true,
+        "detail": "bad=[]"
+      },
+      {
+        "name": "page_ranges_valid",
+        "passed": true,
+        "detail": "bad=[]"
+      },
+      {
+        "name": "text_metadata_consistent",
+        "passed": true,
+        "detail": "bad=[]"
+      },
+      {
+        "name": "within_target_max_preferred",
+        "passed": true,
+        "detail": "chunks above target_max=800 (warning only): []"
+      }
+    ],
+    "errors": [],
+    "chunk_count": 27
+  },
+  "outputs": {
+    "text_chunks": "text_chunks.json",
+    "table_chunks": "table_chunks.json",
+    "image_chunks": "image_chunks.json",
+    "preview": "preview.md",
+    "report": "report.json",
+    "image_assets": 7,
+    "table_assets": 5
+  }
+}

@@ -1,0 +1,308 @@
+[
+  {
+    "chunk_id": "table-be6c4233-0017",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "table",
+    "chunk_index": 17,
+    "page_start": 7,
+    "page_end": 7,
+    "book_page_start": 7,
+    "book_page_end": 7,
+    "bbox": [
+      [
+        53.28,
+        368.7,
+        558.72,
+        508.95
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          53.28,
+          368.7,
+          558.72,
+          508.95
+        ],
+        "kind": "table"
+      }
+    ],
+    "heading_path": [
+      "规格",
+      "最大声压级"
+    ],
+    "content": "[表: table-be6c4233-0017]\n表题：最大声压级\n说明：1% THD 下 1 千赫[2]\n行数据：\n- 状态：衰减开启 | 负载：5000 欧姆负载 | 最大声压级：170 dB\n- 状态：衰减开启 | 负载：2500 欧姆负载 | 最大声压级：164 dB\n- 状态：衰减开启 | 负载：1000 欧姆负载 | 最大声压级：159 dB\n- 状态：衰减关闭 | 负载：5000 欧姆负载 | 最大声压级：145 dB\n- 状态：衰减关闭 | 负载：2500 欧姆负载 | 最大声压级：139 dB\n- 状态：衰减关闭 | 负载：1000 欧姆负载 | 最大声压级：134 dB",
+    "embedding_text": "规格 > 最大声压级\n[表: table-be6c4233-0017]\n表题：最大声压级\n说明：1% THD 下 1 千赫[2]\n行数据：\n- 状态：衰减开启 | 负载：5000 欧姆负载 | 最大声压级：170 dB\n- 状态：衰减开启 | 负载：2500 欧姆负载 | 最大声压级：164 dB\n- 状态：衰减开启 | 负载：1000 欧姆负载 | 最大声压级：159 dB\n- 状态：衰减关闭 | 负载：5000 欧姆负载 | 最大声压级：145 dB\n- 状态：衰减关闭 | 负载：2500 欧姆负载 | 最大声压级：139 dB\n- 状态：衰减关闭 | 负载：1000 欧姆负载 | 最大声压级：134 dB",
+    "token_count": 227,
+    "content_hash": "1eff3cba2902851dcc5093d9576b3e006b3cf9e35f0343acfcc1fa436f2c81d2",
+    "prev_chunk_id": "text-be6c4233-0016",
+    "next_chunk_id": "table-be6c4233-0018",
+    "related_chunk_ids": [
+      "text-be6c4233-0016"
+    ],
+    "parser_version": "1.0.0",
+    "extraction_method": "live_text_table",
+    "is_ocr": false,
+    "ocr_confidence": null,
+    "table_title": "最大声压级",
+    "caption": "最大声压级",
+    "table_image_uri": "assets/tables/table-be6c4233-0017.png",
+    "table_html": "<table>\n  <tbody>\n    <tr>\n      <td rowspan=\"3\">衰减开启</td>\n      <td>5000 欧姆负载</td>\n      <td>170 dB</td>\n    </tr>\n    <tr>\n      <td>2500 欧姆负载</td>\n      <td>164 dB</td>\n    </tr>\n    <tr>\n      <td>1000 欧姆负载</td>\n      <td>159 dB</td>\n    </tr>\n    <tr>\n      <td rowspan=\"3\">衰减关闭</td>\n      <td>5000 欧姆负载</td>\n      <td>145 dB</td>\n    </tr>\n    <tr>\n      <td>2500 欧姆负载</td>\n      <td>139 dB</td>\n    </tr>\n    <tr>\n      <td>1000 欧姆负载</td>\n      <td>134 dB</td>\n    </tr>\n  </tbody>\n</table>",
+    "columns": [
+      "状态",
+      "负载",
+      "最大声压级"
+    ],
+    "has_printed_header": false,
+    "row_count": 6,
+    "context_before": "1% THD 下 1 千赫[2]",
+    "context_after": ""
+  },
+  {
+    "chunk_id": "table-be6c4233-0018",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "table",
+    "chunk_index": 18,
+    "page_start": 7,
+    "page_end": 7,
+    "book_page_start": 7,
+    "book_page_end": 7,
+    "bbox": [
+      [
+        53.28,
+        583.35,
+        558.72,
+        653.85
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          53.28,
+          583.35,
+          558.72,
+          653.85
+        ],
+        "kind": "table"
+      }
+    ],
+    "heading_path": [
+      "规格",
+      "动态范围"
+    ],
+    "content": "[表: table-be6c4233-0018]\n表题：动态范围\n说明：@ 1 千赫\n行数据：\n- 负载：5000 欧姆负载 | 动态范围：131 dB\n- 负载：2500 欧姆负载 | 动态范围：125 dB\n- 负载：1000 欧姆负载 | 动态范围：120 dB",
+    "embedding_text": "规格 > 动态范围\n[表: table-be6c4233-0018]\n表题：动态范围\n说明：@ 1 千赫\n行数据：\n- 负载：5000 欧姆负载 | 动态范围：131 dB\n- 负载：2500 欧姆负载 | 动态范围：125 dB\n- 负载：1000 欧姆负载 | 动态范围：120 dB",
+    "token_count": 98,
+    "content_hash": "d674a594fde6eb30214237988fc4d1cf536e3843a3524b30d98c7f4b89a60014",
+    "prev_chunk_id": "table-be6c4233-0017",
+    "next_chunk_id": "table-be6c4233-0019",
+    "related_chunk_ids": [
+      "text-be6c4233-0016"
+    ],
+    "parser_version": "1.0.0",
+    "extraction_method": "live_text_table",
+    "is_ocr": false,
+    "ocr_confidence": null,
+    "table_title": "动态范围",
+    "caption": "动态范围",
+    "table_image_uri": "assets/tables/table-be6c4233-0018.png",
+    "table_html": "<table>\n  <tbody>\n    <tr>\n      <td>5000 欧姆负载</td>\n      <td>131 dB</td>\n    </tr>\n    <tr>\n      <td>2500 欧姆负载</td>\n      <td>125 dB</td>\n    </tr>\n    <tr>\n      <td>1000 欧姆负载</td>\n      <td>120 dB</td>\n    </tr>\n  </tbody>\n</table>",
+    "columns": [
+      "负载",
+      "动态范围"
+    ],
+    "has_printed_header": false,
+    "row_count": 3,
+    "context_before": "@ 1 千赫",
+    "context_after": ""
+  },
+  {
+    "chunk_id": "table-be6c4233-0019",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "table",
+    "chunk_index": 19,
+    "page_start": 7,
+    "page_end": 7,
+    "book_page_start": 7,
+    "book_page_end": 7,
+    "bbox": [
+      [
+        53.28,
+        684.3,
+        558.72,
+        754.8
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 7,
+        "book_page": 7,
+        "bbox": [
+          53.28,
+          684.3,
+          558.72,
+          754.8
+        ],
+        "kind": "table"
+      }
+    ],
+    "heading_path": [
+      "规格",
+      "削波电平"
+    ],
+    "content": "[表: table-be6c4233-0019]\n表题：削波电平\n说明：20 赫兹 到 20 千赫茲, 1% THD\n行数据：\n- 负载：5000 欧姆负载 | 削波电平：15 dBV\n- 负载：2500 欧姆负载 | 削波电平：9 dBV\n- 负载：1000 欧姆负载 | 削波电平：3 dBV",
+    "embedding_text": "规格 > 削波电平\n[表: table-be6c4233-0019]\n表题：削波电平\n说明：20 赫兹 到 20 千赫茲, 1% THD\n行数据：\n- 负载：5000 欧姆负载 | 削波电平：15 dBV\n- 负载：2500 欧姆负载 | 削波电平：9 dBV\n- 负载：1000 欧姆负载 | 削波电平：3 dBV",
+    "token_count": 116,
+    "content_hash": "d27946d7dc9174738c43ae78980494e4082acb21f561c8f6be8d0f7afc1ca67a",
+    "prev_chunk_id": "table-be6c4233-0018",
+    "next_chunk_id": "image-be6c4233-0020",
+    "related_chunk_ids": [
+      "text-be6c4233-0016"
+    ],
+    "parser_version": "1.0.0",
+    "extraction_method": "live_text_table",
+    "is_ocr": false,
+    "ocr_confidence": null,
+    "table_title": "削波电平",
+    "caption": "削波电平",
+    "table_image_uri": "assets/tables/table-be6c4233-0019.png",
+    "table_html": "<table>\n  <tbody>\n    <tr>\n      <td>5000 欧姆负载</td>\n      <td>15 dBV</td>\n    </tr>\n    <tr>\n      <td>2500 欧姆负载</td>\n      <td>9 dBV</td>\n    </tr>\n    <tr>\n      <td>1000 欧姆负载</td>\n      <td>3 dBV</td>\n    </tr>\n  </tbody>\n</table>",
+    "columns": [
+      "负载",
+      "削波电平"
+    ],
+    "has_printed_header": false,
+    "row_count": 3,
+    "context_before": "20 赫兹 到 20 千赫茲, 1% THD",
+    "context_after": ""
+  },
+  {
+    "chunk_id": "table-be6c4233-0024",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "table",
+    "chunk_index": 24,
+    "page_start": 9,
+    "page_end": 9,
+    "book_page_start": 9,
+    "book_page_end": 9,
+    "bbox": [
+      [
+        53.28,
+        488.55,
+        558.72,
+        582.3
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 9,
+        "book_page": 9,
+        "bbox": [
+          53.28,
+          488.55,
+          558.72,
+          582.3
+        ],
+        "kind": "table"
+      }
+    ],
+    "heading_path": [
+      "附件",
+      "提供的附件"
+    ],
+    "content": "[表: table-be6c4233-0024]\n表题：提供的附件\n行数据：\n- 附件：便携盒可装入两个 KSM137 或 KSM141 话筒和 A27M 立体声棒 | 型号：A100C\n- 附件：适用于 KSM141 和 KSM137 的泡沫防风罩 | 型号：A100WS\n- 附件：话筒夹 | 型号：A57F\n- 附件：立体声话筒转接器 | 型号：A27M",
+    "embedding_text": "附件 > 提供的附件\n[表: table-be6c4233-0024]\n表题：提供的附件\n行数据：\n- 附件：便携盒可装入两个 KSM137 或 KSM141 话筒和 A27M 立体声棒 | 型号：A100C\n- 附件：适用于 KSM141 和 KSM137 的泡沫防风罩 | 型号：A100WS\n- 附件：话筒夹 | 型号：A57F\n- 附件：立体声话筒转接器 | 型号：A27M",
+    "token_count": 134,
+    "content_hash": "712906c6693a41b0bac8693189b8d6e53b1cfbd278491921515acd805ee8db92",
+    "prev_chunk_id": "text-be6c4233-0023",
+    "next_chunk_id": "table-be6c4233-0025",
+    "related_chunk_ids": [
+      "text-be6c4233-0023"
+    ],
+    "parser_version": "1.0.0",
+    "extraction_method": "live_text_table",
+    "is_ocr": false,
+    "ocr_confidence": null,
+    "table_title": "提供的附件",
+    "caption": "提供的附件",
+    "table_image_uri": "assets/tables/table-be6c4233-0024.png",
+    "table_html": "<table>\n  <tbody>\n    <tr>\n      <td>便携盒可装入两个 KSM137 或 KSM141 话筒和 A27M 立体声棒</td>\n      <td>A100C</td>\n    </tr>\n    <tr>\n      <td>适用于 KSM141 和 KSM137 的泡沫防风罩</td>\n      <td>A100WS</td>\n    </tr>\n    <tr>\n      <td>话筒夹</td>\n      <td>A57F</td>\n    </tr>\n    <tr>\n      <td>立体声话筒转接器</td>\n      <td>A27M</td>\n    </tr>\n  </tbody>\n</table>",
+    "columns": [
+      "附件",
+      "型号"
+    ],
+    "has_printed_header": false,
+    "row_count": 4,
+    "context_before": "",
+    "context_after": ""
+  },
+  {
+    "chunk_id": "table-be6c4233-0025",
+    "doc_id": "be6c423316c8360620261f6c815eb3957ad1d5e5c62393adb82a4f86ad22c05e",
+    "source_file": "KSM137-user-guide.pdf",
+    "chunk_type": "table",
+    "chunk_index": 25,
+    "page_start": 9,
+    "page_end": 9,
+    "book_page_start": 9,
+    "book_page_end": 9,
+    "bbox": [
+      [
+        53.28,
+        617.1,
+        558.72,
+        664.35
+      ]
+    ],
+    "bbox_details": [
+      {
+        "page": 9,
+        "book_page": 9,
+        "bbox": [
+          53.28,
+          617.1,
+          558.72,
+          664.35
+        ],
+        "kind": "table"
+      }
+    ],
+    "heading_path": [
+      "附件",
+      "可选配附件"
+    ],
+    "content": "[表: table-be6c4233-0025]\n表题：可选配附件\n行数据：\n- 附件：隔振装置 | 型号：A53M\n- 附件：Popper Stopper 防噗声滤网® | 型号：PS-6\n后文：注意：仅限于 KSM137/SL 立体声。",
+    "embedding_text": "附件 > 可选配附件\n[表: table-be6c4233-0025]\n表题：可选配附件\n行数据：\n- 附件：隔振装置 | 型号：A53M\n- 附件：Popper Stopper 防噗声滤网® | 型号：PS-6\n后文：注意：仅限于 KSM137/SL 立体声。",
+    "token_count": 91,
+    "content_hash": "46fe3796176b80f9e151efa6ba931a2361a191f69f52fa50c6c9f12086985319",
+    "prev_chunk_id": "table-be6c4233-0024",
+    "next_chunk_id": "text-be6c4233-0026",
+    "related_chunk_ids": [
+      "text-be6c4233-0023"
+    ],
+    "parser_version": "1.0.0",
+    "extraction_method": "live_text_table",
+    "is_ocr": false,
+    "ocr_confidence": null,
+    "table_title": "可选配附件",
+    "caption": "可选配附件",
+    "table_image_uri": "assets/tables/table-be6c4233-0025.png",
+    "table_html": "<table>\n  <tbody>\n    <tr>\n      <td>隔振装置</td>\n      <td>A53M</td>\n    </tr>\n    <tr>\n      <td>Popper Stopper 防噗声滤网®</td>\n      <td>PS-6</td>\n    </tr>\n  </tbody>\n</table>",
+    "columns": [
+      "附件",
+      "型号"
+    ],
+    "has_printed_header": false,
+    "row_count": 2,
+    "context_before": "",
+    "context_after": "注意：仅限于 KSM137/SL 立体声。"
+  }
+]
