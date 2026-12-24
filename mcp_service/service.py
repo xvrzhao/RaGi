@@ -66,9 +66,18 @@ class RetrievalService:
             self.operator.get_tables_by_ids,
         )
 
+        # 图片检索结果相关性并不好，暂时不进行图片的检索
+        # image_groups = await self.operator.image_hybrid_search(
+        #     query_list,
+        #     top_k=settings.RETRIEVAL_TOP_K,
+        #     candidate_k=settings.RETRIEVAL_CANDIDATE_K,
+        #     rrf_k=settings.RETRIEVAL_RRF_K,
+        # )
+
         # 本次仅使用主集合检索结果；text 中的图片占位符通过本地图片回退加载。
         result = await build_mcp_tool_result(
             main_groups,
+            # image_groups,
             [],
             image_score_threshold=settings.IMAGE_SCORE_THRESHOLD,
             image_content_builder=self.image_content_builder,
