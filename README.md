@@ -1,6 +1,6 @@
-# GreenDolphin
+# RaGi
 
-GreenDolphin 是一个多模态 RAG 检索后端。
+RaGi 是一个多模态 RAG 检索后端。
 
 ## 核心能力
 
