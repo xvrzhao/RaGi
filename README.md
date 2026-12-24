@@ -9,8 +9,8 @@ GreenDolphin 是一个多模态 RAG 检索后端。
 - **混合检索**：文本/表格使用 dense + sparse + RRF，图片使用 caption dense + CLIP 文本搜图 + RRF。
 - **按需补查表格**：文本块中保留通过表格、图片占位，构建上下文时补查、召回、填充。
 - **图文混排返回**：MCP 返回结果支持召回资料的图文混排，图片会解析为 MCP `ImageContent`。
-- **引用可追溯**：支持 LLM 回答标记资料引用，Agent 层通过 `structuredContent.sources` 获取引用详情供前端渲染。
-- **模型接口抽象**：`ModelClient` 统一封装 text embedding、VLM 和 CLIP，替换模型实现时不影响检索和入库流程。
+- **引用可追溯**：支持 LLM 回答标记资料引用，Agent 层通过 `structuredContent` 获取引用详情供前端渲染。
+- **模型接口抽象**：`ModelClient` 统一封装 text embedding、VLM 和 CLIP，模型可插拔。
 - **可观测性**：支持 `X-Trace-Id`、开发环境彩色日志、生产环境 JSON 日志与文件轮转。
 
 ## 链路流程
