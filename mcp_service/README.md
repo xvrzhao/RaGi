@@ -62,12 +62,19 @@
       "page_end": 1,
       "book_page_start": 1,
       "book_page_end": 1,
-      "score": 0.83,
+      "score": 0.03278688524590164,
+      "rrf_score": 0.03278688524590164,
+      "dense_score": 0.82,
+      "sparse_score": 0.45,
+      "dense_rank": 1,
+      "sparse_rank": 2,
       "content": "..."
     }
   }
 }
 ```
+
+主检索来源保留 `dense_score`、`sparse_score` 与对应排名；image 来源保留 `dense_score`、`clip_score` 与对应排名；两者都保留 `score` 和 `rrf_score`（`score == rrf_score`）。
 
 同一来源跨 query 重复出现时复用同一序号，`sources` 只保留一份，`queries` 合并记录。LLM 回答引用格式为 `[N]`，多个来源写成 `[1][2]`。
 

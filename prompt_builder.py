@@ -69,6 +69,23 @@ IMAGE_PLACEHOLDER_PATTERN = re.compile(r"\[图:\s*([^\]]+?)\s*\]")
 # 本地回退查找图片时依次尝试的扩展名
 LOCAL_IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".webp")
 
+# 混合检索结果中需要写入 structuredContent.sources 的分路分数字段与排名字段
+_MAIN_ROUTE_SCORE_FIELDS = ("dense_score", "sparse_score")
+_MAIN_ROUTE_RANK_FIELDS = ("dense_rank", "sparse_rank")
+_IMAGE_ROUTE_SCORE_FIELDS = ("dense_score", "clip_score")
+_IMAGE_ROUTE_RANK_FIELDS = ("dense_rank", "clip_rank")
+
+# 分数越高越好，排名越小越好；同一来源重复出现时按该规则聚合
+_MAX_SCORE_FIELDS = frozenset(
+    {
+        "score",
+        "rrf_score",
+        *_MAIN_ROUTE_SCORE_FIELDS,
+        *_IMAGE_ROUTE_SCORE_FIELDS,
+    }
+)
+_MIN_RANK_FIELDS = frozenset({*_MAIN_ROUTE_RANK_FIELDS, *_IMAGE_ROUTE_RANK_FIELDS})
+
 
 # ---------------------------------------------------------------------------
 # 一、检索阶段：补查表格
@@ -260,8 +277,8 @@ class _SourceRegistry:
         """登记一个来源并返回它的全局序号。
 
         - 首次出现：分配新序号，写入 metadata、index 和 queries；
-        - 再次出现：复用序号，补充 queries，并用非空值补齐缺失字段，
-          score 取出现的最大值。
+        - 再次出现：复用序号，补充 queries，并用非空值补齐缺失字段；
+        - 分数类字段取出现的最大值，排名类字段取最小值。
         """
         existing_index = self._key_to_index.get(key)
         if existing_index is None:
@@ -282,16 +299,18 @@ class _SourceRegistry:
             queries.append(query)
 
         for field, value in metadata.items():
-            if field in ("index", "queries", "score"):
+            if field in ("index", "queries") or value is None:
                 continue
-            if value is not None and entry.get(field) is None:
+            if field in _MAX_SCORE_FIELDS:
+                old_value = entry.get(field)
+                if old_value is None or _to_number(value) > _to_number(old_value):
+                    entry[field] = value
+            elif field in _MIN_RANK_FIELDS:
+                old_value = entry.get(field)
+                if old_value is None or _to_number(value) < _to_number(old_value):
+                    entry[field] = value
+            elif entry.get(field) is None:
                 entry[field] = value
-
-        new_score = metadata.get("score")
-        if new_score is not None:
-            old_score = entry.get("score")
-            if old_score is None or _to_number(new_score) > _to_number(old_score):
-                entry["score"] = new_score
 
         return existing_index
 
@@ -350,34 +369,51 @@ def _numeric_values(rows: list[dict[str, Any]], field: str) -> list[int | float]
     return values
 
 
-def _max_score(rows: list[dict[str, Any]]) -> Any:
-    """取 rows 中最大的 score；没有有效 score 时返回 None。"""
-    valid_scores = [
-        row.get("score")
+def _aggregate_score_field(rows: list[dict[str, Any]], field: str) -> Any:
+    """取 rows 中某分数类字段的最大值；没有有效值时返回 None。"""
+    valid_values = [
+        row.get(field)
         for row in rows
-        if row.get("score") is not None
-        and _to_number(row.get("score")) != float("-inf")
+        if row.get(field) is not None
+        and _to_number(row.get(field)) != float("-inf")
     ]
-    if not valid_scores:
+    if not valid_values:
         return None
-    return max(valid_scores, key=_to_number)
+    return max(valid_values, key=_to_number)
+
+
+def _aggregate_rank_field(rows: list[dict[str, Any]], field: str) -> Any:
+    """取 rows 中某排名字段的最小值；没有有效值时返回 None。"""
+    valid_values = [
+        row.get(field)
+        for row in rows
+        if row.get(field) is not None
+        and _to_number(row.get(field)) != float("-inf")
+    ]
+    if not valid_values:
+        return None
+    return min(valid_values, key=_to_number)
 
 
 def _build_common_source_metadata(
     rows: list[dict[str, Any]],
     source_type: str,
+    *,
+    route_score_fields: tuple[str, ...] = (),
+    route_rank_fields: tuple[str, ...] = (),
 ) -> dict[str, Any]:
     """构造所有来源共有的 metadata 字段。
 
     rows 对 text/image 是单条结果，对多 part 表格是全部 part。
     缺省字段显式保留为 None，保证前端拿到的 sources 结构稳定。
+    分数类字段取最大值，排名类字段取最小值。
     """
     page_starts = _numeric_values(rows, "page_start")
     page_ends = _numeric_values(rows, "page_end")
     book_page_starts = _numeric_values(rows, "book_page_start")
     book_page_ends = _numeric_values(rows, "book_page_end")
 
-    return {
+    metadata: dict[str, Any] = {
         "source_type": source_type,
         "chunk_id": _as_optional_str(_first_present(rows, "chunk_id")),
         "doc_id": _as_optional_str(_first_present(rows, "doc_id")),
@@ -387,13 +423,26 @@ def _build_common_source_metadata(
         "page_end": max(page_ends) if page_ends else None,
         "book_page_start": min(book_page_starts) if book_page_starts else None,
         "book_page_end": max(book_page_ends) if book_page_ends else None,
-        "score": _max_score(rows),
+        "score": _aggregate_score_field(rows, "score"),
+        "rrf_score": _aggregate_score_field(rows, "rrf_score"),
     }
+
+    for field in route_score_fields:
+        metadata[field] = _aggregate_score_field(rows, field)
+    for field in route_rank_fields:
+        metadata[field] = _aggregate_rank_field(rows, field)
+
+    return metadata
 
 
 def _build_text_source_metadata(row: dict[str, Any]) -> dict[str, Any]:
     """构造 text 来源的元数据（含原始 content）。"""
-    metadata = _build_common_source_metadata([row], "text")
+    metadata = _build_common_source_metadata(
+        [row],
+        "text",
+        route_score_fields=_MAIN_ROUTE_SCORE_FIELDS,
+        route_rank_fields=_MAIN_ROUTE_RANK_FIELDS,
+    )
     content = row.get("content")
     metadata["content"] = content if isinstance(content, str) else None
     return metadata
@@ -408,7 +457,12 @@ def _build_table_source_metadata(
     同一 table_id 的多 part 合并为一个来源：chunk_ids 记录全部 part，
     content 按 part 顺序拼接原始内容。
     """
-    metadata = _build_common_source_metadata(parts, "table")
+    metadata = _build_common_source_metadata(
+        parts,
+        "table",
+        route_score_fields=_MAIN_ROUTE_SCORE_FIELDS,
+        route_rank_fields=_MAIN_ROUTE_RANK_FIELDS,
+    )
     normalized_table_id = _as_optional_str(table_id) or _as_optional_str(
         _first_present(parts, "table_id")
     )
@@ -432,7 +486,12 @@ def _build_table_source_metadata(
 
 def _build_image_source_metadata(image_result: dict[str, Any]) -> dict[str, Any]:
     """构造独立 image 来源的元数据（不包含图片 base64）。"""
-    metadata = _build_common_source_metadata([image_result], "image")
+    metadata = _build_common_source_metadata(
+        [image_result],
+        "image",
+        route_score_fields=_IMAGE_ROUTE_SCORE_FIELDS,
+        route_rank_fields=_IMAGE_ROUTE_RANK_FIELDS,
+    )
     metadata["image_id"] = _as_optional_str(image_result.get("image_id"))
     metadata["image_uri"] = _as_optional_str(image_result.get("image_uri"))
     metadata["caption"] = _as_optional_str(image_result.get("caption"))
@@ -1025,10 +1084,7 @@ async def _build_query_group_blocks(
             index = source_registry.register(image_key, metadata, query)
             content_blocks.append(_make_source_marker(index))
 
-            caption = str(image_result.get("caption") or "").strip()
-            # 有 caption 时用文本块补充说明（便于不支持图片的模型/调试时阅读）
-            if caption:
-                append_text_block(f"图片 {image_id}：{caption}")
+            # caption 只用于辅助检索，不加入给 LLM 的参考资料文本；只附加原始图片。
             content_blocks.append(image_content)
 
     # ---------- 5) 返回当前 query 分组的参考资料块 ----------
@@ -1056,8 +1112,9 @@ async def build_mcp_tool_result(
       只作为该 text 内容的一部分，不额外编号；
     - ``structuredContent``：``{"sources": {"1": {...}, "2": {...}}}``。
       每个条目对应一个全局唯一序号，包含来源类型、关联 queries、chunk/table/
-      image ID、文件、标题路径、页码、score、原文 content / caption 等元数据；
-      同一来源在多个 query 中重复出现时复用同一个序号，sources 只保留一份。
+      image ID、文件、标题路径、页码、score、rrf_score、各路 score/rank、
+      原文 content / caption 等元数据；同一来源在多个 query 中重复出现时复用
+      同一个序号，sources 只保留一份（分数取最大值，排名取最小值）。
 
     参数：
     - main_groups: 主 collection 多 query 检索结果，形态为

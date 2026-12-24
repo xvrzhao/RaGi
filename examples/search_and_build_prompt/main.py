@@ -1,4 +1,4 @@
-import asyncio
+import asyncio, json
 from os import path
 
 from milvus import MilvusOperator
@@ -24,7 +24,7 @@ async def main() -> None:
     await model_client.initialize()
     operator = MilvusOperator(model_client=model_client)
     try:
-        # 默认使用 Milvus 内置 hybrid_search + RRFRanker；返回每个 query 独立的分组
+        # 默认使用客户端手动 RRF（dense + sparse）；返回每个 query 独立的分组
         main_groups = await operator.main_hybrid_search(queries)
 
         # 逐组补查 [表: ...] 占位符对应的 table chunk（不同 query 互不影响）
@@ -32,12 +32,14 @@ async def main() -> None:
             main_groups, operator.get_tables_by_ids
         )
 
+        image_groups = await operator.image_hybrid_search(queries)
+
         # image collection 尚未入库，image_groups 传空列表：
         # text 中的 [图: ...] 占位符会回退到 image_asset_dir 从本地文件系统加载图片（MCP ImageContent）。
         # 后续 image collection 入库并完成图片检索后，把高分图片分组结果传入，会优先使用检索结果。
         tool_result = await build_mcp_tool_result(
             main_groups,
-            [],
+            image_groups,
             image_content_builder=build_local_image_content_builder(
                 "./examples/pdf-rag-chunker/rag_output"
             ),

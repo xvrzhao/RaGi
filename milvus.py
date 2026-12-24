@@ -74,6 +74,53 @@ def _normalize_queries(queries: str | list[str]) -> list[str]:
     return query_list
 
 
+def _fuse_route_hits(
+    route_hits: list[tuple[str, list[dict[str, Any]]]],
+    *,
+    id_field: str,
+    rrf_k: int,
+    top_k: int,
+) -> list[dict[str, Any]]:
+    """对单个 query 的多路检索结果做客户端 RRF 融合。
+
+    ``route_hits`` 中每一路应已按该路的相似度阈值过滤，列表顺序即该路排名顺序。
+    融合结果保留每路的 ``{route}_score`` / ``{route}_rank``、``rrf_score``，并将
+    ``score`` 统一设为 ``rrf_score``，方便调用方按统一字段排序。
+    """
+    route_names = [route_name for route_name, _ in route_hits]
+    fused: dict[Any, dict[str, Any]] = {}
+
+    for route_name, hits in route_hits:
+        for rank, hit in enumerate(hits, start=1):
+            item_id = hit[id_field]
+            item = fused.get(item_id)
+            if item is None:
+                # 复制基础字段（去掉单路原始 score，稍后用融合分作为 score）
+                base = {k: v for k, v in hit.items() if k != "score"}
+                item = {
+                    **base,
+                    "score": 0.0,
+                    "rrf_score": 0.0,
+                }
+                for name in route_names:
+                    item[f"{name}_score"] = None
+                    item[f"{name}_rank"] = None
+                fused[item_id] = item
+
+            item[f"{route_name}_rank"] = rank
+            item[f"{route_name}_score"] = hit["score"]
+            item["rrf_score"] += 1.0 / (rrf_k + rank)
+
+    results = sorted(
+        fused.values(),
+        key=lambda item: item["rrf_score"],
+        reverse=True,
+    )
+    for item in results:
+        item["score"] = item["rrf_score"]
+    return results[:top_k]
+
+
 class MilvusOperator:
     """主 collection 与 image collection 的统一操作类。
 
@@ -514,7 +561,7 @@ class MilvusOperator:
             for query, results in zip(query_list, results_per_query)
         ]
 
-    async def main_hybrid_search_manually(
+    async def main_hybrid_search(
         self,
         queries: str | list[str],
         top_k: int = 3,
@@ -522,7 +569,7 @@ class MilvusOperator:
         rrf_k: int = 60,
         filter: str = "",
     ) -> list[QuerySearchResult]:
-        """主 collection 混合检索（手动实现 RRF，支持多 query）。
+        """主 collection 混合检索（默认手动实现 RRF，支持多 query）。
 
         RRF（Reciprocal Rank Fusion，倒数排名融合）公式：
 
@@ -533,7 +580,9 @@ class MilvusOperator:
         分数不在同一个量纲上，不能直接相加；RRF 只使用排名，天然规避这个问题。
 
         多 query 时**每个 query 独立做 dense+sparse 的 RRF 融合**，query 与 query
-        之间不融合；每个 query 的候选数由 candidate_k 控制。
+        之间不融合；每个 query 的候选数由 candidate_k 控制。每条结果保留
+        ``dense_score`` / ``sparse_score``、对应 rank、``rrf_score``，并将
+        ``score`` 统一设为 ``rrf_score``。
         """
         query_list = _normalize_queries(queries)
         if candidate_k is None:
@@ -558,47 +607,17 @@ class MilvusOperator:
         for query, dense_hits, sparse_hits in zip(
             query_list, dense_hits_per_query, sparse_hits_per_query
         ):
-            # 用 chunk_id 作为当前 query 内部融合的 key
-            fused: dict[str, dict[str, Any]] = {}
-
-            def merge(route_name: str, hits: list[dict[str, Any]]) -> None:
-                for rank, hit in enumerate(hits, start=1):
-                    chunk_id = hit["chunk_id"]
-                    item = fused.get(chunk_id)
-                    if item is None:
-                        # 复制基础字段（去掉单路原始 score，稍后用 rrf_score 作为 score）
-                        base = {k: v for k, v in hit.items() if k != "score"}
-                        item = {
-                            **base,
-                            "score": 0.0,
-                            "rrf_score": 0.0,
-                            "dense_rank": None,
-                            "dense_score": None,
-                            "sparse_rank": None,
-                            "sparse_score": None,
-                        }
-                        fused[chunk_id] = item
-                    item[f"{route_name}_rank"] = rank
-                    item[f"{route_name}_score"] = hit["score"]
-                    item["rrf_score"] += 1.0 / (rrf_k + rank)
-
-            merge("dense", dense_hits)
-            merge("sparse", sparse_hits)
-
-            results = sorted(
-                fused.values(),
-                key=lambda item: item["rrf_score"],
-                reverse=True,
+            results = _fuse_route_hits(
+                [("dense", dense_hits), ("sparse", sparse_hits)],
+                id_field="chunk_id",
+                rrf_k=rrf_k,
+                top_k=top_k,
             )
-            for item in results:
-                # 统一把融合分放在 score 字段，方便调用方统一按 score 过滤
-                item["score"] = item["rrf_score"]
-
-            groups.append({"query": query, "results": results[:top_k]})
+            groups.append({"query": query, "results": results})
 
         return groups
 
-    async def main_hybrid_search(
+    async def main_hybrid_search_native(
         self,
         queries: str | list[str],
         top_k: int = 3,
@@ -606,11 +625,13 @@ class MilvusOperator:
         rrf_k: int = 60,
         filter: str = "",
     ) -> list[QuerySearchResult]:
-        """主 collection 混合检索（默认方式：Milvus 内置 hybrid_search + RRFRanker）。
+        """主 collection 混合检索（Milvus 内置 hybrid_search + RRFRanker）。
 
         支持多 query：每个 query 分别构造自己的 dense + sparse 两个
         AnnSearchRequest，并单独调用 Milvus 内置融合；不同 query 的结果彼此隔离。
         两路检索和 RRF 融合都在 Milvus 服务端完成，客户端只拿每个 query 的最终 top_k。
+        该实现拿不到分路原始分数和排名，仅返回融合后的 ``score`` 并同步到
+        ``rrf_score``。
         """
         query_list = _normalize_queries(queries)
         if candidate_k is None:
@@ -652,12 +673,14 @@ class MilvusOperator:
                 )
             )[0]
 
-            groups.append(
-                {
-                    "query": query,
-                    "results": self._format_hits(hits, "chunk_id"),
-                }
-            )
+            results = self._format_hits(hits, "chunk_id")
+            for item in results:
+                # Milvus 内置 RRF 只返回融合分，同步到 rrf_score；分路字段置空保持结构一致
+                item["rrf_score"] = item["score"]
+                for field in ("dense_score", "sparse_score", "dense_rank", "sparse_rank"):
+                    item.setdefault(field, None)
+
+            groups.append({"query": query, "results": results})
 
         return groups
 
@@ -1033,82 +1056,68 @@ class MilvusOperator:
         candidate_k: int | None = None,
         rrf_k: int = 60,
         filter: str = "",
-        score_threshold: float | None = None,
+        dense_score_threshold: float | None = None,
+        clip_score_threshold: float | None = None,
     ) -> list[QuerySearchResult]:
-        """image collection 三路检索 + Milvus 内置 RRF 融合（支持多 query）。
+        """image collection 手动两路检索 + RRF 融合（支持多 query）。
 
-        对**每个 query 独立地**做多路检索与融合：
-        1. dense  ：文本 embedding 稠密向量 → ``dense_embedding``（caption 向量，COSINE）；
-        2. sparse ：文本 embedding 稀疏向量 → ``sparse_embedding``（caption 向量，IP）；
-        3. 多模态 ：CLIP 文本向量 → ``image_embedding``（图片向量，COSINE）。
+        对**每个 query 独立地**做两路检索与融合：
+        1. dense：文本 embedding 稠密向量 → ``dense_embedding``（caption 向量，COSINE）；
+        2. clip ：CLIP 文本向量 → ``image_embedding``（图片向量，COSINE）。
 
-        文本向量和 CLIP 文本向量都由类内注入的 ModelClient 生成，调用方不再传向量。
-        多 query 时每个 query 单独构造自己的 AnnSearchRequest 并调用一次
-        Milvus 内置 ``hybrid_search`` + ``RRFRanker``；不同 query 的结果不融合。
-        返回与输入 queries 顺序一致的分组列表，每组结果按融合分 ``score`` 降序排列，
-        ``rrf_score`` 与 ``score`` 相同；``score_threshold`` 按每个 query 独立过滤。
+        sparse 路由不参与 image hybrid：caption 由 VLM 生成，关键词匹配不可靠。
+        两路分别在 RRF 融合前按自身阈值过滤：
+
+        - ``dense_score_threshold`` 过滤 dense 余弦分数；
+        - ``clip_score_threshold`` 过滤 CLIP 余弦分数。
+
+        阈值为 None 时不启用该路过滤；过滤后结果少于 top_k 时不回填未达标结果。
+        每条结果保留 ``dense_score`` / ``clip_score``、``dense_rank`` / ``clip_rank``、
+        ``rrf_score``，且 ``score == rrf_score``。
         """
         query_list = _normalize_queries(queries)
         if candidate_k is None:
             candidate_k = top_k * 4
 
-        client = self._ensure_client()
         embedding = await self.model_client.embed_texts(query_list)
         multimodal_vectors = await self.model_client.embed_clip_texts(query_list)
+        await self._ensure_client().load_collection(self.image_collection_name)
 
-        await client.load_collection(self.image_collection_name)
+        # 两路分别批量检索全部 query，并在融合前应用各自的相似度阈值。
+        dense_hits_per_query = await self._search_image_vectors(
+            embedding.dense,
+            anns_field=self.DENSE_FIELD,
+            search_params={
+                "metric_type": "COSINE",
+                "params": {"ef": 64},
+            },
+            top_k=candidate_k,
+            filter=filter,
+            score_threshold=dense_score_threshold,
+        )
+        clip_hits_per_query = await self._search_image_vectors(
+            multimodal_vectors,
+            anns_field=self.IMAGE_VECTOR_FIELD,
+            search_params={
+                "metric_type": "COSINE",
+                "params": {"ef": 64},
+            },
+            top_k=candidate_k,
+            filter=filter,
+            score_threshold=clip_score_threshold,
+        )
 
         groups: list[QuerySearchResult] = []
-        for query, dense_vector, sparse_vector, multimodal_vector in zip(
-            query_list, embedding.dense, embedding.sparse, multimodal_vectors
+        for query, dense_hits, clip_hits in zip(
+            query_list, dense_hits_per_query, clip_hits_per_query
         ):
-            # 当前 query 的三路检索封装为 AnnSearchRequest
-            requests = [
-                AnnSearchRequest(
-                    data=[dense_vector],
-                    anns_field=self.DENSE_FIELD,
-                    param={"metric_type": "COSINE", "params": {"ef": 64}},
-                    limit=candidate_k,
-                    filter=filter or None,
-                ),
-                AnnSearchRequest(
-                    data=[sparse_vector],
-                    anns_field=self.SPARSE_FIELD,
-                    param={"metric_type": "IP", "params": {"drop_ratio_search": 0.2}},
-                    limit=candidate_k,
-                    filter=filter or None,
-                ),
-                AnnSearchRequest(
-                    data=[multimodal_vector],
-                    anns_field=self.IMAGE_VECTOR_FIELD,
-                    param={"metric_type": "COSINE", "params": {"ef": 64}},
-                    limit=candidate_k,
-                    filter=filter or None,
-                ),
-            ]
-
-            # Milvus 原生 hybrid_search：服务端执行当前 query 的多路检索并 RRF 融合
-            hits = (
-                await client.hybrid_search(
-                    collection_name=self.image_collection_name,
-                    reqs=requests,
-                    ranker=RRFRanker(k=rrf_k),
-                    limit=top_k,
-                    output_fields=self.IMAGE_OUTPUT_FIELDS,
-                )
-            )[0]
-
-            results = self._format_hits(hits, "image_id")
-            for item in results:
-                # 融合分同时放到 rrf_score，方便与手动 RRF 的字段保持一致
-                item["rrf_score"] = item["score"]
-
-            groups.append(
-                {
-                    "query": query,
-                    "results": self._apply_score_threshold(results, score_threshold),
-                }
+            results = _fuse_route_hits(
+                [("dense", dense_hits), ("clip", clip_hits)],
+                id_field="image_id",
+                rrf_k=rrf_k,
+                top_k=top_k,
             )
+            groups.append({"query": query, "results": results})
 
         return groups
 
@@ -1233,12 +1242,12 @@ async def _run_demo(operator: MilvusOperator) -> None:
         await operator.main_sparse_search(queries, top_k=2),
     )
     print_chunk_groups(
-        "主 collection：混合检索（默认 native）",
+        "主 collection：混合检索（默认手动 RRF）",
         await operator.main_hybrid_search(queries, top_k=2),
     )
     print_chunk_groups(
-        "主 collection：混合检索（手动 RRF）",
-        await operator.main_hybrid_search_manually(queries, top_k=2),
+        "主 collection：混合检索（Milvus 内置 RRF）",
+        await operator.main_hybrid_search_native(queries, top_k=2),
     )
     print("\n===== 主 collection：按 table_id 补查表格 =====")
     for row in await operator.get_tables_by_ids(["table_p01_01"]):
