@@ -1,34 +1,6 @@
-# Embedding RAG MCP Service
+# GreenDolphin
 
-一个本地部署的多模态 RAG 检索后端：把 PDF 等文档拆分为文本、表格和图片 chunk 并写入 Milvus，再通过基于 FastMCP 的异步检索服务，把召回内容、表格和图片组装成带来源编号的 MCP tool 结果，供 LLM/Agent 直接使用。
-
-核心流程：
-
-```text
-PDF
- │
- │  阶段一：pdf-rag-chunker skill（只解析、分块，不调用 VLM/向量模型）
- ▼
-pdf-rag-chunker-{hash8}/
- ├── chunker_code/                 # 本文档专用的解析与分块代码
- └── chunk_output/
-     ├── text_chunks.json
-     ├── table_chunks.json
-     ├── image_chunks.json
-     ├── preview.md / report.json
-     └── assets/{images,tables}/{chunk_id}.png
- │
- │  阶段二：rag-ingestor skill（校验 → 向量化/VLM → 写入 Milvus）
- ▼
-Milvus
- ├── chunks        # text + table：BGE-M3 dense/sparse
- └── image_chunks  # image：caption 文本向量 + CLIP 图片向量
- │
- │  阶段三：mcp_service（多 query 混合检索 + 表格补查 + 上下文构建）
- ▼
-MCP tool: search_knowledge_base(queries)
- └── CallToolResult: content（文本/图片块） + structuredContent.sources（引用来源）
-```
+GreenDolphin 是一个多模态 RAG 检索后端。
 
 ## 核心能力
 
@@ -41,6 +13,10 @@ MCP tool: search_knowledge_base(queries)
 - **模型接口抽象**：`ModelClient` 统一封装 text embedding、VLM 和 CLIP，替换模型实现时不影响检索和入库流程。
 - **可观测性**：支持 `X-Trace-Id`、开发环境彩色日志、生产环境 JSON 日志与文件轮转。
 
+## 链路流程
+
+![Embedding RAG MCP 核心流程图](docs/architecture.png)
+
 ## 目录结构
 
 ```text
@@ -48,6 +24,9 @@ MCP tool: search_knowledge_base(queries)
 ├── model_client.py              # ModelClient 接口与 DefaultModelClient 默认实现
 ├── milvus.py                    # MilvusOperator：schema、建表、插入、检索、表格补查
 ├── prompt_builder.py            # 表格补查、占位符替换、图片加载、MCP 结果构建
+├── docs/
+│   ├── architecture.png         # README 核心流程图（渲染结果）
+│   └── architecture.excalidraw  # Excalidraw 可编辑源文件
 ├── mcp_service/                 # FastMCP 服务、配置、日志、trace 中间件
 │   ├── main.py                  # Uvicorn 启动入口
 │   ├── app.py                   # FastMCP server、lifespan、search_knowledge_base
@@ -64,8 +43,6 @@ MCP tool: search_knowledge_base(queries)
 ├── .env.example                 # 环境变量示例
 └── TODO.md                      # 后续迭代记录
 ```
-
-实际处理一份新文档时，`pdf-rag-chunker` skill 会在项目根目录生成 `pdf-rag-chunker-{hash8}/`，并在其中保留 `chunker_code/`、`chunk_output/`，入库后再生成 `ingest_code/ingest.py`。`examples/` 下的目录是一份可参考的完整示例。
 
 ## 快速开始
 
