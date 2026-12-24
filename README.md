@@ -4,12 +4,12 @@ GreenDolphin 是一个多模态 RAG 检索后端。
 
 ## 核心能力
 
-- **多模态知识库**：统一处理 text、table、image 三类内容，表格保留结构化行文本与截图，图片保留 OCR/描述与本地原图。
-- **多 query 检索**：一次 tool 调用可传多个 query，每个 query 独立检索与输出，互不融合。
-- **混合检索**：主 collection 使用 BGE-M3 dense + sparse 两路检索手动 RRF 融合；image collection 使用 caption dense + CLIP 文本搜图两路 RRF 融合，并保留分路分数与排名。
-- **按需补查表格**：文本中的 `[表: {chunk_id}]` 占位符会按 `chunk_id` 批量补查未召回的 table chunk。
-- **图文混排返回**：`[图: {chunk_id}]` 会解析为 MCP `ImageContent`，图片也只以原始图片块进入 LLM 上下文，不把 caption 混入正文。
-- **引用可追溯**：每个独立资料单元标记为 `[资料N]`，对应 `structuredContent.sources["N"]`；同一来源跨 query 复用同一序号。
+- **多模态知识库**：统一处理文本、表格、图片三类内容。
+- **多 query 检索**：一次 tool 调用可传多个 query，适合 Multi-Query 场景。
+- **混合检索**：文本/表格使用 dense + sparse + RRF，图片使用 caption dense + CLIP 文本搜图 + RRF。
+- **按需补查表格**：文本块中保留通过表格、图片占位，构建上下文时补查、召回、填充。
+- **图文混排返回**：MCP 返回结果支持召回资料的图文混排，图片会解析为 MCP `ImageContent`。
+- **引用可追溯**：支持 LLM 回答标记资料引用，Agent 层通过 `structuredContent.sources` 获取引用详情供前端渲染。
 - **模型接口抽象**：`ModelClient` 统一封装 text embedding、VLM 和 CLIP，替换模型实现时不影响检索和入库流程。
 - **可观测性**：支持 `X-Trace-Id`、开发环境彩色日志、生产环境 JSON 日志与文件轮转。
 
