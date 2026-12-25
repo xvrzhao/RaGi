@@ -2,6 +2,8 @@
 
 RaGi 是一个多模态 RAG 检索后端。该项目内置 skills 可对文档进行定制化 chunking、人工审阅、入库，并且提供多模态、多路混合检索的能力。
 
+![Embedding RAG MCP 核心流程图](docs/architecture.png)
+
 ## 关键特性
 
 - **多模态知识库**：支持解析、存储和召回文本、表格、图片三类内容。
@@ -10,10 +12,6 @@ RaGi 是一个多模态 RAG 检索后端。该项目内置 skills 可对文档�
 - **图文混排**：MCP 返回结果支持召回资料的图文混排，还原资料原始样貌。
 - **引用标记**：MCP 工具已提示 LLM 回答中标记引用，并且 MCP 返回中包含各项引用完整元数据。
 - **模型抽象**：项目中使用的 Embedding、VLM、CLIP 模型均接口化编码，可通过实现接口调用自己的模型。
-
-## 链路流程
-
-![Embedding RAG MCP 核心流程图](docs/architecture.png)
 
 ## 目录结构
 
