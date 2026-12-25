@@ -2,8 +2,6 @@
 
 RaGi 是一个多模态 RAG 检索后端。该项目内置 skills 可对文档进行定制化 chunking、人工审阅、入库，并且提供多模态、多路混合检索的能力。
 
-![Embedding RAG MCP 核心流程图](docs/architecture.png)
-
 ## 关键特性
 
 - **多模态知识库**：支持解析、存储和召回文本、表格、图片三类内容。
@@ -12,6 +10,10 @@ RaGi 是一个多模态 RAG 检索后端。该项目内置 skills 可对文档�
 - **图文混排**：MCP 返回结果支持召回资料的图文混排，还原资料原始样貌。
 - **引用标记**：MCP 工具已提示 LLM 回答中标记引用，并且 MCP 返回中包含各项引用完整元数据。
 - **模型抽象**：项目中使用的 Embedding、VLM、CLIP 模型均接口化编码，可通过实现接口调用自己的模型。
+
+## 链路流程
+
+![Embedding RAG MCP 核心流程图](docs/architecture.png)
 
 ## 目录结构
 
@@ -47,7 +49,7 @@ RaGi 是一个多模态 RAG 检索后端。该项目内置 skills 可对文档�
 
 > 模型调用统一走 `model_client.py` 的 `DefaultModelClient`，该类实现了 `ModelClient` 接口，接入自己的模型只需修改该实现类即可。
 
-### 2. 安装与配置
+### 2. 依赖安装与环境变量
 
 ```bash
 python -m venv .venv
@@ -60,18 +62,14 @@ cp .env.example .env
 
 项目根目录的 `.env` 会被 MCP 服务、入库脚本等读取。常用配置见下文[配置说明](#配置说明)。
 
-### 3. 跑通三个阶段
+### 3. 分块入库与服务启动
 
 ```bash
-# 阶段一：在 Claude Code 中对 PDF 执行分块 skill（生成 ./pdf-rag-chunker-{hash8}/）
-/pdf-rag-chunker @KSM137-user-guide.pdf
+# 阶段一：在 Coding Agent 中执行分块 skill（生成 ./pdf-rag-chunker-{hash8}/）
+/pdf-rag-chunker @your_file.pdf
 
-# 阶段二：对分块结果编写并执行入库脚本
-/rag-ingestor @pdf-rag-chunker-be6c4233/
-
-# 也可以手动校验和入库（路径按实际文档目录替换）
-.venv/bin/python pdf-rag-chunker-be6c4233/ingest_code/ingest.py --dry-run
-.venv/bin/python pdf-rag-chunker-be6c4233/ingest_code/ingest.py
+# 阶段二：在 Coding Agent 中执行 skill，编写入库脚本，并执行入库
+/rag-ingestor @pdf-rag-chunker-{hash8}/
 
 # 阶段三：先用示例脚本检查检索与上下文构建
 .venv/bin/python -m examples.search_and_build_prompt.main
@@ -80,13 +78,13 @@ cp .env.example .env
 .venv/bin/python -m mcp_service.main
 ```
 
-首次入库时，脚本会自动创建 Milvus 中不存在的 `chunks` / `image_chunks` collection 与索引；已存在的 collection 会复用并检查主键必须为 `chunk_id`，不会自动删除或重建。
+首次入库时，脚本会自动创建 Milvus 中不存在的 `chunks` / `image_chunks` collection 与索引；已存在的 collection 会复用，不会自动删除或重建。
 
 ## 阶段一：PDF 解析与分块
 
 阶段一只做版面分析、清理、分块、素材提取与输出校验，**不入库、不生成向量、不调用 VLM**，结果供人工检查和后续入库使用。
 
-在 Claude Code 中调用：
+在 Coding Agent 中调用：
 
 ```text
 /pdf-rag-chunker @<pdf路径>
