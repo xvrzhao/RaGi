@@ -20,46 +20,34 @@ RaGi 是一个多模态 RAG 检索后端。该项目内置 skills 可对文档�
 ```text
 .
 ├── model_client.py              # ModelClient 接口与 DefaultModelClient 默认实现
-├── milvus.py                    # MilvusOperator：schema、建表、插入、检索、表格补查
+├── milvus.py                    # MilvusOperator：schema、建表、插入、检索
 ├── prompt_builder.py            # 表格补查、占位符替换、图片加载、MCP 结果构建
 ├── docs/
-│   ├── architecture.png         # README 核心流程图（渲染结果）
-│   └── architecture.excalidraw  # Excalidraw 可编辑源文件
-├── mcp_service/                 # FastMCP 服务、配置、日志、trace 中间件
+├── mcp_service/                 # FastMCP 服务、配置、日志、中间件
 │   ├── main.py                  # Uvicorn 启动入口
-│   ├── app.py                   # FastMCP server、lifespan、search_knowledge_base
-│   ├── service.py               # 检索业务编排
-│   ├── tool_description.py      # 暴露给 LLM 的 tool 描述与引用规则
-│   └── core/                    # 配置、日志、trace 中间件
+│   ├── app.py                   # FastMCP server、lifespan、tools
+│   ├── service.py               # 检索业务逻辑
+│   ├── tool_description.py      # 暴露给 LLM 的 tool 描述
+│   └── core/                    # 配置、日志、中间件
 ├── .claude/skills/
 │   ├── pdf-rag-chunker/         # 阶段一 skill：PDF 版面分析与分块规范
 │   └── rag-ingestor/            # 阶段二 skill：分块结果入库规范
 ├── examples/
-│   ├── pdf-rag-chunker-be6c4233/  # 已完成的 KSM137 示例（代码 + 分块输出 + 入库脚本）
-│   └── search_and_build_prompt/   # 检索并构建 MCP tool 结果的可视化调试示例
-├── requirements.txt             # 入库与 MCP 服务所需 Python 依赖
-├── .env.example                 # 环境变量示例
-└── TODO.md                      # 后续迭代记录
+│   ├── pdf-rag-chunker-be6c4233/  # PDF 分块入库示例
+│   └── search_and_build_prompt/   # 检索并构建上下文示例
+├── requirements.txt               # 入库与 MCP 服务所需 Python 依赖
+└── .env.example                   # 环境变量示例
 ```
 
 ## 快速开始
 
 ### 1. 前置环境
 
-- **Python**：建议 Python 3.10+（当前验证环境为 3.14）。
-- **Milvus**：默认连接 `http://localhost:19530`，需提前启动可访问的 Milvus 实例。
-- **Ollama（VLM）**：默认调用 `http://localhost:11434` 的 `gemma3:4b` 模型，用于图片描述生成。确保 Ollama 已启动并已拉取模型：
+- **Python**：Python 3.10+
+- **Milvus**：需提前启动可访问的 Milvus 实例
+- **模型服务**：包括 Text Embedding、VLM、CLIP 三种模型服务
 
-  ```bash
-  ollama pull gemma3:4b
-  ```
-
-- **CLIP 服务**：默认调用 `http://localhost:8001` 的 `chinese-clip` 服务，本仓库不包含该服务实现，需要单独启动。接口约定：
-  - `POST /embed/text`：请求 `{"input": ["文本1", ...]}`，返回 `{"embeddings": [[...], ...]}`（默认 512 维）；
-  - `POST /embed/image`：multipart 图片上传，返回 `{"embeddings": [[...]]}` 或单条 `{"embeddings": [...]}`（默认 512 维）。
-- **BGE-M3**：由 `DefaultModelClient` 在进程内通过 `FlagEmbedding` 加载 `BAAI/bge-m3` 生成 dense（1024 维）+ sparse 向量；首次启动会从 Hugging Face 下载/加载模型，无需额外服务。
-
-> 当前默认模型地址写在 `model_client.py` 的 `DefaultModelClient` 中；需要更换模型服务时修改该实现类即可，调用方只依赖 `ModelClient` 接口。
+> 模型调用统一走 `model_client.py` 的 `DefaultModelClient`，该类实现了 `ModelClient` 接口，接入自己的模型只需修改该实现类即可。
 
 ### 2. 安装与配置
 
@@ -68,8 +56,8 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-cp .env.example .env
 # 按实际环境修改 .env
+cp .env.example .env
 ```
 
 项目根目录的 `.env` 会被 MCP 服务、入库脚本等读取。常用配置见下文[配置说明](#配置说明)。
